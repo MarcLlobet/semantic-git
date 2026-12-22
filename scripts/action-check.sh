@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# What the GitHub Action runs. Checks the commits of a pull request and its title.
-# Environment, set by action.yml: RANGE, COMMITS, TITLE, BASE_REF, PR_TITLE, and
+# What the GitHub Action runs. On a pull request it checks its commits and its
+# title, which squash merges use as the commit message. Elsewhere, the commits
+# that `git semantic check` checks by default.
+# Environment, set by action.yml: BASE_REF, HEAD_SHA, PR_TITLE, and
 # SEMANTIC_GIT_AUTHOR (read by check-message).
 set -euo pipefail
 
@@ -8,25 +10,32 @@ semantic="$(cd "$(dirname "$0")/.." && pwd)/bin/git-semantic"
 
 # "[skip]" anywhere in the pull request title turns the whole check off
 shopt -s nocasematch
-if [[ "${PR_TITLE:-} ${TITLE:-}" == *"[skip]"* ]]; then
+if [[ ${PR_TITLE:-} == *"[skip]"* ]]; then
   echo "[skip] in the pull request title: nothing to check"
   exit 0
 fi
 shopt -u nocasematch
 
-status=0
+# actions/checkout fetches one commit. Fetch the pull request's own commits, and
+# the tip of its base, so that the workflow needs no fetch-depth.
+fetch_pull_request() {
+  [ "$(git rev-parse --is-shallow-repository)" = true ] || return 0
+  git fetch -q --no-tags --depth=1 origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+  git fetch -q --no-tags --shallow-exclude="refs/heads/${BASE_REF}" origin "$HEAD_SHA" ||
+    git fetch -q --no-tags --unshallow origin
+}
 
-if [ "${COMMITS:-true}" = "true" ]; then
-  range="${RANGE:-}"
-  if [ -z "$range" ] && [ -n "${BASE_REF:-}" ]; then
-    range="origin/${BASE_REF}..HEAD"
-  fi
-  "$semantic" check "$range" || status=1
+status=0
+if [ -n "${BASE_REF:-}" ]; then
+  fetch_pull_request
+  "$semantic" check "origin/${BASE_REF}..${HEAD_SHA:-HEAD}" || status=1
+else
+  "$semantic" check || status=1
 fi
 
-if [ -n "${TITLE:-}" ]; then
+if [ -n "${PR_TITLE:-}" ]; then
   file="$(mktemp)"
-  printf '%s\n' "$TITLE" >"$file"
+  printf '%s\n' "$PR_TITLE" >"$file"
   "$semantic" check-message "$file" || status=1
   rm -f "$file"
 fi

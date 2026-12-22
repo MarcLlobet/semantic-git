@@ -40,8 +40,33 @@ wherever you keep them; semantic-git only carries their keys into your commits.
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. |
+| 🛡️ **Local and CI in sync** | The commit hook and the CI check read the same committed file. |
 | 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
+
+## The same rules, locally and in CI
+
+Your types live in one committed file. Your machine and your CI both read it, so
+what passes locally passes in CI:
+
+```mermaid
+flowchart LR
+  file[".semantic-git<br>your types, committed"]
+  local["Your machine<br>git feat, git fix<br>commit-msg hook"]
+  ci["CI<br>the GitHub Action"]
+  main["main<br>only commits that<br>follow the list"]
+  file --> local
+  file --> ci
+  local -- push --> ci
+  ci --> main
+```
+
+- **Locally**, `git feat` and `git fix` write the message, and the commit hook
+  stops any other (its own hook, or [one line in Husky's](team.md#in-an-npm-project)).
+- **In CI**, one line checks every commit of a pull request, and its title:
+
+  ```yaml
+  - uses: MarcLlobet/semantic-git@v0
+  ```
 
 ## Quick start
 

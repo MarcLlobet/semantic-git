@@ -8,6 +8,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The GitHub Action has no inputs.** `uses: MarcLlobet/semantic-git@v0` checks the
+  commits and the title of a pull request, and fetches the commits it needs, so
+  `actions/checkout` needs no `fetch-depth`. Remove `commits`, `title` and `range`
+  from your workflow: they are no longer read.
+
+### Changed
+
 - **No built-in types.** A repository allows exactly the types its `.semantic-git`
   lists. Without the file, or with an empty `[types]`, there are no `git <type>`
   commands and every commit is rejected, with a message that says how to start.
