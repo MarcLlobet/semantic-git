@@ -20,8 +20,8 @@ export default withMermaid(
     themeConfig: {
       logo: "/favicon.svg",
       nav: [
-        { text: "Examples", link: "/examples" },
-        { text: "Docs", link: "/installation" },
+        { text: "Guide", link: "/guide/first-commit" },
+        { text: "Reference", link: "/usage" },
         {
           text: `v${version}`,
           items: [
@@ -32,23 +32,49 @@ export default withMermaid(
       ],
       sidebar: [
         {
-          text: "Start",
+          text: "Get started",
           items: [
-            { text: "Examples", link: "/examples" },
             { text: "Installation", link: "/installation" },
             { text: "Starter configuration", link: "/starter" },
           ],
         },
         {
-          text: "Use it",
+          text: "The basics",
           items: [
-            { text: "Commands", link: "/usage" },
-            { text: "Local and CI in sync", link: "/team" },
+            { text: "1. Your first commit", link: "/guide/first-commit" },
+            { text: "2. Preview a message", link: "/guide/preview" },
+            { text: "3. Choose your types", link: "/guide/types" },
+            { text: "4. Your own words", link: "/guide/own-types" },
+            { text: "5. Wrong messages are stopped", link: "/guide/stopped" },
+          ],
+        },
+        {
+          text: "Tickets",
+          items: [
+            { text: "6. Tickets from the branch", link: "/guide/tickets" },
+            { text: "7. Let the branch write it", link: "/guide/branch-message" },
+            { text: "8. Require a ticket", link: "/guide/require-ticket" },
+          ],
+        },
+        {
+          text: "More",
+          items: [
+            { text: "9. Options for git commit", link: "/guide/git-options" },
+            { text: "10. Skip bots", link: "/guide/bots" },
+          ],
+        },
+        {
+          text: "Your team",
+          items: [
+            { text: "11. Your team", link: "/guide/team" },
+            { text: "12. Check pull requests", link: "/guide/ci" },
+            { text: "13. Husky and other hooks", link: "/guide/hooks" },
           ],
         },
         {
           text: "Reference",
           items: [
+            { text: "Commands", link: "/usage" },
             { text: "Configuration", link: "/configuration" },
             { text: "Troubleshooting", link: "/troubleshooting" },
           ],

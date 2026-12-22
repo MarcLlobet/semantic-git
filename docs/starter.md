@@ -22,7 +22,7 @@ It does three things:
 
 1. **Creates `.semantic-git`** with two types, `feat` and `fix`. The others teams
    often use are there as comments: remove the `#` to allow one, or write your own.
-   See [Examples](examples.md).
+   See [Choose your types](guide/types.md).
 2. **Adds `git semantic setup` to the `prepare` script** of your `package.json`.
    `npm install` runs it, so your teammates and your CI get the same commands and
    the same hook without doing anything. A `prepare` you already had keeps its
@@ -51,6 +51,5 @@ Outside an npm project there's no `package.json` to edit: each teammate runs
 
 ## Next
 
-- [Examples](examples.md): change the types, step by step
-- [Local and CI in sync](team.md): the hook and the one-line GitHub Action
-- [Configuration](configuration.md): everything `.semantic-git` can hold
+Make your [first commit](guide/first-commit.md). The guide then goes through
+everything else, one thing per page.

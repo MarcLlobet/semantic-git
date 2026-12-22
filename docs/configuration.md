@@ -85,7 +85,7 @@ or pick a one-word type of your own. A type can't be named like a git command
 allowed, and you commit with `git semantic commit merge`.
 
 The commands are generated into `.git/semantic-git/bin`, local to your clone and
-never committed (see [how they get generated](team.md#how-the-commands-get-generated)).
+never committed (see [how they get generated](usage.md#how-the-commands-get-generated)).
 Run `git semantic setup` after changing the list; put it in your `prepare` script so
 it runs on every `npm install`. A type you drop loses its command. Your own aliases
 are never overwritten. CI doesn't need the commands: the checks read the file
@@ -107,7 +107,7 @@ An entry matches the start of the commit author's name (`dependabot` covers
 GitHub Action, the pull request's author counts for its title too.
 
 `[skip]` is optional: leave it empty or delete it, and nobody is skipped. To skip a
-single pull request, put [`[skip]` in its title](team.md#skip-one-pull-request). Merge commits, reverts and `fixup!` / `squash!` commits made by
+single pull request, put [`[skip]` in its title](guide/ci.md#skip-one-pull-request). Merge commits, reverts and `fixup!` / `squash!` commits made by
 git itself always pass, so you don't list them.
 
 ## Tickets
