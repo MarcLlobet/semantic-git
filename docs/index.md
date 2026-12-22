@@ -67,14 +67,12 @@ other. In CI, one line checks every commit of a pull request, and its title:
 ## Quick start
 
 ```sh
-npm install --save-dev semantic-git
-npm pkg set scripts.prepare="git semantic setup"
-git semantic init        # .semantic-git with feat and fix; edit it as you like
-npm run prepare          # installs the hook, generates one git command per type
+npm install --save-dev semantic-git    # install
+npx git-semantic init                  # starter configuration: feat, fix, hook, commands
 
 git switch -c ABC-123/fix-login-redirect
 git add .
-git fix                  # fix(ABC-123): fix login redirect
+git fix                                # fix(ABC-123): fix login redirect
 ```
 
 New to it? The [examples](./examples.md) start from a single type.

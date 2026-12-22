@@ -254,10 +254,23 @@ semantic_alias_value() {
   printf '!: %s; exec "%s/git-%s"' "$SEMANTIC_GIT_ALIAS_MARKER" "$1" "$2"
 }
 
-# Names of the aliases that semantic-git created in this clone.
+# Names of the type aliases that semantic-git created in this clone (not
+# alias.semantic, which is not a type).
 semantic_managed_aliases() {
   git config --local --get-regexp '^alias\.' 2>/dev/null |
-    sed -n "s/^alias\\.\\([^ ]*\\) .*$SEMANTIC_GIT_ALIAS_MARKER.*/\\1/p" || true
+    sed -n "s/^alias\\.\\([^ ]*\\) .*$SEMANTIC_GIT_ALIAS_MARKER.*/\\1/p" |
+    grep -vx semantic || true
+}
+
+# alias.semantic, so that `git semantic` works in this clone even when
+# git-semantic isn't on PATH (installed in node_modules). Git runs an alias only
+# when no git-semantic is found, so a global install still wins.
+semantic_alias_self() {
+  local current desired
+  current="$(git config --local --get alias.semantic 2>/dev/null || true)"
+  [ -z "$current" ] || [[ $current == *"$SEMANTIC_GIT_ALIAS_MARKER"* ]] || return 0
+  desired="$(printf '!: %s; exec "%s/bin/git-semantic"' "$SEMANTIC_GIT_ALIAS_MARKER" "$SEMANTIC_GIT_ROOT")"
+  [ "$current" = "$desired" ] || git config --local alias.semantic "$desired"
 }
 
 # semantic_write_command <dir> <type>: writes <dir>/git-<type>.
@@ -300,7 +313,7 @@ semantic_sync() {
   while IFS= read -r type; do
     [ -n "$type" ] || continue
     # git's own commands win over aliases, so a short command is impossible
-    if printf '%s\n' "$builtin_cmds" | grep -qx -- "$type"; then
+    if [ "$type" = semantic ] || printf '%s\n' "$builtin_cmds" | grep -qx -- "$type"; then
       echo "! skipped \"$type\": git already has a '$type' command; use: git semantic commit $type" >&2
       continue
     fi
@@ -320,6 +333,7 @@ semantic_sync() {
     [ "$existed" -eq 1 ] || echo "+ added: git $type"
   done <<<"$allowed"
   [ -n "$allowed" ] || echo "i no types in .semantic-git: no git <type> commands"
+  semantic_alias_self
   return 0
 }
 
@@ -353,15 +367,48 @@ semantic_commit_cmd() {
   semantic_git_main "$type" "$@"
 }
 
+# The starter configuration, in one command, and safe to run again:
+# 1. a .semantic-git with feat and fix (an existing one is kept)
+# 2. in an npm project, "git semantic setup" in the prepare script, so that
+#    every `npm install` prepares the clone (an existing prepare keeps its steps)
+# 3. the hook and the git <type> commands in this clone (setup)
 semantic_check_init() {
-  local file
-  file="$(git rev-parse --show-toplevel)/.semantic-git"
+  local top file
+  top="$(git rev-parse --show-toplevel)"
+  file="$top/.semantic-git"
   if [ -e "$file" ]; then
-    echo ".semantic-git already exists: $file" >&2
-    return 1
+    echo "✔ kept .semantic-git: it already exists"
+  else
+    cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
+    echo "✔ created .semantic-git with feat and fix: edit [types] to choose yours"
   fi
-  cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
-  echo "✔ created $file with feat and fix: edit [types] to choose yours"
+  [ ! -f "$top/package.json" ] || semantic_prepare_script "$top/package.json" || return 1
+  semantic_setup
+}
+
+# semantic_prepare_script <package.json>: adds "git semantic setup" to its prepare
+# script. It keeps the file's indentation and any other prepare step.
+semantic_prepare_script() {
+  if ! command -v node >/dev/null 2>&1; then
+    echo "! no node here to edit package.json: add \"prepare\": \"git semantic setup\" yourself" >&2
+    return 0
+  fi
+  node - "$1" <<'JS'
+const fs = require("fs");
+const file = process.argv[2];
+const text = fs.readFileSync(file, "utf8");
+const pkg = JSON.parse(text);
+const step = "git semantic setup";
+const prepare = (pkg.scripts && pkg.scripts.prepare) || "";
+if (prepare.includes(step)) {
+  console.log("✔ kept the prepare script: it already runs " + step);
+  process.exit(0);
+}
+pkg.scripts = { ...pkg.scripts, prepare: prepare ? `${prepare} && ${step}` : step };
+const indent = (text.match(/^[ \t]+(?=")/m) || ["  "])[0];
+fs.writeFileSync(file, JSON.stringify(pkg, null, indent) + (text.endsWith("\n") ? "\n" : ""));
+console.log(`✔ added "${step}" to the prepare script in package.json`);
+JS
 }
 
 semantic_config_show() {

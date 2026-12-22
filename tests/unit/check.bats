@@ -92,11 +92,11 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 @test "init skips dependabot commits, by author" {
   rm .semantic-git
   git semantic init
-  git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
+  git commit -q --no-verify --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
   run git semantic check
   [ "$status" -eq 0 ]
   # the same message from a person is checked
-  git commit -q --allow-empty -m "Bump lodash from 1 to 2"
+  git commit -q --no-verify --allow-empty -m "Bump lodash from 1 to 2"
   run git semantic check
   [ "$status" -eq 1 ]
 }
@@ -235,8 +235,65 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   run git semantic init
   [ "$status" -eq 0 ]
   cmp .semantic-git "$REPO_ROOT/config/default.semantic-git"
+}
+
+@test "init keeps an existing .semantic-git, and can run again" {
+  write_config '[types]' 'feed'
   run git semantic init
-  [ "$status" -eq 1 ]
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"kept .semantic-git"* ]] || false
+  [ "$(cat .semantic-git)" = "$(printf '[types]\nfeed')" ]
+  run git semantic init
+  [ "$status" -eq 0 ]
+}
+
+@test "init prepares the clone: hook and commands, in one step" {
+  rm .semantic-git
+  rm -rf .git/semantic-git .git/hooks/commit-msg
+  git config --local --remove-section alias 2>/dev/null || true
+  run git semantic init
+  [ "$status" -eq 0 ]
+  [ -x .git/hooks/commit-msg ]
+  run git feat --dry-run "add login"
+  [ "$output" = "feat: add login" ]
+}
+
+@test "init adds setup to the prepare script of an npm project" {
+  printf '{\n    "name": "app",\n    "scripts": {\n        "test": "x"\n    }\n}\n' >package.json
+  run git semantic init
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'added "git semantic setup" to the prepare script'* ]] || false
+  [ "$(node -p 'require("./package.json").scripts.prepare')" = "git semantic setup" ]
+  [ "$(node -p 'require("./package.json").scripts.test')" = "x" ]
+  grep -q '^        "prepare"' package.json # keeps the 4-space indentation
+  run git semantic init
+  [[ "$output" == *"kept the prepare script"* ]] || false
+  [ "$(grep -c 'git semantic setup' package.json)" -eq 1 ]
+}
+
+@test "init keeps the steps of an existing prepare script" {
+  printf '{"scripts":{"prepare":"husky"}}\n' >package.json
+  git semantic init
+  [ "$(node -p 'require("./package.json").scripts.prepare')" = "husky && git semantic setup" ]
+}
+
+@test "init outside an npm project creates no package.json" {
+  git semantic init
+  [ ! -e package.json ]
+}
+
+@test "after setup, git semantic works without git-semantic on PATH" {
+  PATH="/usr/bin:/bin" run git semantic types
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"feat"* ]] || false
+  git config --local --get alias.semantic | grep -q semantic-git-alias
+}
+
+@test "a type named semantic gets no command, and alias.semantic stays" {
+  write_config '[types]' 'feat' 'semantic'
+  run git semantic sync
+  [[ "$output" == *'skipped "semantic"'* ]] || false
+  git config --local --get alias.semantic | grep -q 'bin/git-semantic"'
 }
 
 @test "init allows feat and fix, and leaves the others as comments to pick from" {
@@ -268,7 +325,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
     run git semantic sync
     [ "$status" -eq 0 ]
     [ -z "$(ls .git/semantic-git/bin)" ]
-    [ -z "$(git config --local --get-regexp '^alias\.' || true)" ]
+    [ -z "$(git config --local --get-regexp '^alias\.' | grep -v '^alias\.semantic ' || true)" ]
     for msg in "feat: x" "fix(ABC-1): x" ": x" "x"; do
       echo "$msg" >msg
       run git semantic check-message msg

@@ -136,7 +136,8 @@
   margin-top: -8px;
 }
 .vp-doc div.language-text > span.lang { display: none; }
-.vp-doc div.language-text pre { padding: 10px 20px; }
+.vp-doc div.language-text pre { padding: 10px 20px; white-space: pre-wrap; }
+.vp-doc div.language-text code { white-space: pre-wrap; }
 
 /* Mermaid diagrams: the brand line on the boxes */
 .vp-doc .mermaid { margin: 24px 0; text-align: center; }
