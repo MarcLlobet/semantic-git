@@ -21,9 +21,9 @@ Changelog) and by what a release tool usually does with them (`minor`, `patch`,
 
 ```ini
 [ticket]
-# How to spot a ticket at the start of a branch name (a regular expression).
+# Regex that finds the ticket at the start of your branch name (ABC-123/fix-it).
 pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
-# Reject commits and branches that have no ticket?
+# Reject commits that carry no ticket?
 required = false
 
 [types]
@@ -33,11 +33,9 @@ fix       A bug fix
 feed      Changes to the content feed
 
 [skip]
-# Branches that are never checked (shell-style patterns, one per line).
-main
-develop
-release/*
-dependabot/*
+# Commits that start with one of these pass every check (tools write them).
+dependabot
+Bump
 ```
 
 ## The file format
@@ -54,7 +52,10 @@ dependabot/*
 | Key        | Default                  | What it does                                                  |
 | ---------- | ------------------------ | ------------------------------------------------------------- |
 | `pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+` | Regex that finds the ticket at the start of the branch name.  |
-| `required` | `false`                  | `git <type>` and the checks fail when there's no ticket. Accepts `true`/`false`, `yes`/`no`, `on`/`off`, `1`/`0`. |
+| `required` | `false`                  | Commits without a ticket in the scope are rejected, and `git <type>` refuses to run on a branch with no ticket. Accepts `true`/`false`, `yes`/`no`, `on`/`off`, `1`/`0`. |
+
+The branch name is only read, to get the ticket for the message. semantic-git
+never checks branch names.
 
 The default fits Jira and Linear keys (`ABC-123`). For GitHub issue numbers, with
 branches like `42-fix-login`, use `pattern = ^[0-9]+`. The environment variable
@@ -82,7 +83,7 @@ That one list is used everywhere:
 | Where                                             | What happens                                                           |
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | `git semantic check`, the hook, the GitHub Action | `feed: …` passes, anything not listed is rejected.                     |
-| `git semantic sync` (or `setup`)                  | You get a `git feed` command, with the description in `git feed -h`.   |
+| `git semantic setup` (or `sync`)                  | You get a `git feed` command, with the description in `git feed -h`, and **only** commands for listed types. |
 | `git semantic types`                              | Lists every allowed type and its description.                          |
 | Anywhere, no setup                                | `git semantic commit feed "message"` always works.                     |
 
@@ -93,25 +94,32 @@ or pick a one-word type of your own. A type can't be named like a git command
 (`merge`, `log`, …), because git always runs its own command first. It stays
 allowed, and you commit with `git semantic commit merge`.
 
-`git semantic sync` stores the commands as git aliases in this clone's
-`.git/config`, so they're local to your machine, never committed, and removed
-again when you drop a type. It never overwrites an alias you wrote yourself. Put
-`git semantic setup` in your `prepare` script to run it on every `npm install`.
-CI doesn't need it: the checks read the file directly.
+The commands are generated into `.git/semantic-git/bin`, local to your clone and
+never committed (see [how they get generated](team.md#how-the-commands-get-generated)).
+Run `git semantic setup` after changing the list; put it in your `prepare` script so
+it runs on every `npm install`. A type you drop loses its command. Your own aliases
+are never overwritten. CI doesn't need the commands: the checks read the file
+directly.
 
 ## `[skip]`
 
-Branches that are never checked, one shell-style pattern per line: `main`,
-`release/*`, `dependabot/*`. If you leave the section out, `main`, `master` and
-`develop` are skipped.
-
-## `[branch]`
-
-By default a branch must look like `<ticket>/<kebab-case>` (for example
-`ABC-123/fix-login`), unless it matches a `[skip]` pattern. To use your own rule
-instead:
+Tools such as dependabot and renovate write their own commit messages. List the
+start of those messages, one prefix per line, and commits that begin with it pass
+every check: the type list and the ticket rule:
 
 ```ini
-[branch]
-pattern = ^(feature|bugfix)/[a-z0-9-]+$
+[skip]
+dependabot
+Bump
+Update dependency
+chore(deps)
 ```
+
+A prefix is literal text, matched at the start of the subject: `Bump` skips
+`Bump lodash from 4.17.20 to 4.17.21`, and `chore(deps)` skips
+`chore(deps): update foo` but not `chore(deps-dev): …`. Merge commits, reverts and
+`fixup!` / `squash!` commits made by git itself always pass, so you don't list them.
+
+Many tools can be told which prefix to use, which is often easier than skipping:
+this repository sets `commit-message.prefix` in its `dependabot.yml`, so its bot
+commits already read `ci: bump …` and `build: bump …`.

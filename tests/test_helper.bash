@@ -18,6 +18,9 @@ setup_repo() {
   cd "$WORK"
   git init -q
   git commit -q --allow-empty -m "initial"
+  # Nothing ships a `git <type>` command: they are generated from .semantic-git
+  # (here, the ten defaults), exactly like `prepare` does in a real project.
+  git semantic sync >/dev/null
 }
 
 checkout() { git checkout -q -B "$1"; }

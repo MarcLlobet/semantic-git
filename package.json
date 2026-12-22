@@ -1,7 +1,7 @@
 {
   "name": "semantic-git",
   "version": "0.1.0",
-  "description": "Semantic commit messages for git projects: git feat, git fix, ... write Conventional Commits, with ticket support built in.",
+  "description": "Semantic commit messages for git projects, with ticket support: your .semantic-git file defines the git <type> commands and the checks.",
   "license": "MIT",
   "author": "Marc Llobet",
   "homepage": "https://marcllobet.github.io/semantic-git/",
@@ -24,16 +24,6 @@
     "cli"
   ],
   "bin": {
-    "git-feat": "bin/git-feat",
-    "git-fix": "bin/git-fix",
-    "git-chore": "bin/git-chore",
-    "git-test": "bin/git-test",
-    "git-refactor": "bin/git-refactor",
-    "git-docs": "bin/git-docs",
-    "git-style": "bin/git-style",
-    "git-perf": "bin/git-perf",
-    "git-build": "bin/git-build",
-    "git-ci": "bin/git-ci",
     "git-semantic": "bin/git-semantic"
   },
   "files": [

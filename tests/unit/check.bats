@@ -63,42 +63,43 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-# --- check-branch ---------------------------------------------------------------
+# --- [skip]: tools that write their own messages ---------------------------------
 
-@test "check-branch accepts exempt and ticket branches" {
-  for b in main master develop ABC-1/some-thing XY-99_other-thing; do
-    run git semantic check-branch "$b"
+@test "[skip] prefixes pass every check, even when a ticket is required" {
+  write_config '[ticket]' 'required = true' '[skip]' 'dependabot' 'Bump' 'Update dependency' 'chore(deps)'
+  for msg in "dependabot: bump x" "Bump lodash from 1 to 2" "Update dependency foo to v2" "chore(deps): update bar"; do
+    echo "$msg" >msg
+    run git semantic check-message msg
     [ "$status" -eq 0 ]
   done
-}
-
-@test "check-branch rejects other names" {
-  for b in my-feature feature/ABC-1 ABC-1/Bad_Case abc-1/lower; do
-    run git semantic check-branch "$b"
+  for msg in "feat: no ticket" "random message" "chore(deps-dev): not skipped"; do
+    echo "$msg" >msg
+    run git semantic check-message msg
     [ "$status" -eq 1 ]
-    [[ "$output" == *"Invalid branch name"* ]]
   done
 }
 
-@test "check-branch defaults to the current branch" {
-  checkout oops
-  run git semantic check-branch
+@test "a [skip] prefix is literal text, not a pattern" {
+  write_config '[skip]' 'chore(deps)'
+  echo "chore(deps): bump x" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 0 ]
+  echo "choreXdepsX: bump x" >msg
+  run git semantic check-message msg
   [ "$status" -eq 1 ]
-  checkout ABC-1/fine
-  run git semantic check-branch
+}
+
+@test "skipped commits count as conforming in a range check" {
+  write_config '[skip]' 'Bump'
+  git commit -q --allow-empty -m "Bump lodash from 1 to 2"
+  git commit -q --allow-empty -m "fix: real change"
+  run git semantic check HEAD~2..HEAD
   [ "$status" -eq 0 ]
 }
 
-@test "[skip] globs and branch.pattern are configurable" {
-  write_config '[skip]' 'trunk' 'release/*' '[branch]' 'pattern = ^(feature|bugfix)/[a-z0-9-]+$'
-  run git semantic check-branch trunk
-  [ "$status" -eq 0 ]
-  run git semantic check-branch release/1.2
-  [ "$status" -eq 0 ]
-  run git semantic check-branch feature/new-thing
-  [ "$status" -eq 0 ]
-  run git semantic check-branch ABC-1/thing
-  [ "$status" -eq 1 ]
+@test "branch names are not checked at all" {
+  run git semantic check-branch main
+  [ "$status" -eq 2 ]
 }
 
 # --- check <range> --------------------------------------------------------------
@@ -313,13 +314,50 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" == *"Changes to the content feed"* ]]
 }
 
-@test "sync is idempotent and does not touch built-in types" {
+@test "sync generates exactly the listed types, and nothing else" {
+  write_config '[types]' 'fit' 'fix' 'tour'
+  run git semantic sync
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"+ added: git fit"* ]]
+  [[ "$output" == *"+ added: git tour"* ]]
+  [[ "$output" == *"- removed: git feat"* ]]
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-fit git-fix git-tour " ]
+  run git tour --allow-empty
+  [ "$status" -eq 0 ]
+  [ "$(last_message)" = "tour: add tour" ]
+  run git feat --dry-run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a git command"* ]]
+}
+
+@test "sync is idempotent" {
   write_config '[types]' 'feat' 'feed  x'
   git semantic sync
   run git semantic sync
   [ "$status" -eq 0 ]
   [[ "$output" != *"added"* ]]
-  [ -z "$(git config --local --get alias.feat || true)" ]
+  [[ "$output" != *"removed"* ]]
+}
+
+@test "the generated commands live in .git, so nothing can be committed by accident" {
+  write_config '[types]' 'feed  x'
+  git semantic sync
+  [ -x .git/semantic-git/bin/git-feed ]
+  git add -A
+  run git status --short
+  [[ "$output" != *"semantic-git/bin"* ]]
+}
+
+@test "generated commands and the hook work with an empty PATH setup (paths are baked in)" {
+  write_config '[types]' 'feed  x'
+  git semantic setup
+  git_bin="$(command -v git)"
+  PATH="$(dirname "$git_bin"):/usr/bin:/bin"
+  run git commit --allow-empty -m "random"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"Invalid commit message"* ]]
+  run git feed --allow-empty "ok"
+  [ "$status" -eq 0 ]
 }
 
 @test "sync removes commands of types that were dropped, and keeps foreign aliases" {
@@ -367,7 +405,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 @test "init ships the defaults on and many other types ready to uncomment" {
   git semantic init
-  grep -q 'git semantic sync' .semantic-git
+  grep -q 'git semantic setup' .semantic-git
   # the commented examples are grouped
   grep -q '^# Keep a Changelog' .semantic-git
   grep -q '^# More types' .semantic-git
@@ -395,7 +433,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 # --- the .semantic-git file format ------------------------------------------------
 
 @test "comments, blank lines, tabs, CRLF and section case are all fine" {
-  printf '# top comment\r\n\r\n[Types]   # trailing comment\r\n\tfeat\t\tA new feature  # why\r\n  # a comment line\r\n\thotfix\r\n[SKIP]\r\nmain\r\n' >.semantic-git
+  printf '# top comment\r\n\r\n[Types]   # trailing comment\r\n\tfeat\t\tA new feature  # why\r\n  # a comment line\r\n\thotfix\r\n[SKIP]\r\nBump\r\n' >.semantic-git
   run git semantic types
   [[ "$output" == *"feat "*"A new feature"* ]]
   [[ "$output" != *"why"* ]]
@@ -403,9 +441,11 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   echo "hotfix: x" >msg
   run git semantic check-message msg
   [ "$status" -eq 0 ]
-  run git semantic check-branch main
+  echo "Bump x from 1 to 2" >msg
+  run git semantic check-message msg
   [ "$status" -eq 0 ]
-  run git semantic check-branch develop
+  echo "Other x" >msg
+  run git semantic check-message msg
   [ "$status" -eq 1 ]
 }
 

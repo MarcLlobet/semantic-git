@@ -19,7 +19,7 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | ----------------------- | --------------------------------------------------------- |
 | `lib/semantic-git.sh`   | Commit messages, argument parsing, config.                |
 | `lib/semantic-check.sh` | `git semantic`: checks, hooks, init, config.              |
-| `bin/git-<type>`        | Thin wrappers that source the libraries.                  |
+| `bin/git-semantic`      | The one executable. `git <type>` commands are generated.  |
 | `action.yml`            | GitHub Action that runs the checks.                       |
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
@@ -27,8 +27,10 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
 | `scripts/`              | `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
 
-To add a commit type: copy a `bin/git-<type>` wrapper, add it to `package.json`
-`bin`, the README table and the loop in `tests/unit/semantic-git.bats`.
+There are no per-type files: `git semantic sync` generates the `git <type>` commands
+from the `[types]` list into `.git/semantic-git/bin`. To change the built-in
+defaults, edit `SEMANTIC_GIT_DEFAULT_TYPES` in `lib/semantic-check.sh`, the
+descriptions in `lib/semantic-git.sh`, and the template in `semantic_check_init`.
 
 ## Checks
 
@@ -44,10 +46,9 @@ no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
 ## Pull requests
 
 - Use a [Conventional Commits](https://www.conventionalcommits.org/) **PR title**
-  (e.g. `feat: add git docs`) and a branch named `<type>/<kebab-case>`
-  (e.g. `feat/add-git-docs`). Commits, title and branch are checked by
-  semantic-git itself (`.github/workflows/semantic.yml`, rules in
-  `.semantic-git`). We squash-merge, so the PR title is what lands on `main`.
+  (e.g. `feat: add git docs`). Commits and title are checked by semantic-git
+  itself (`.github/workflows/semantic.yml`, default rules). We squash-merge, so
+  the PR title is what lands on `main`.
 - Add or update tests, and a line under **Unreleased** in `CHANGELOG.md`.
 - The `CI OK` check must pass. A comment shows how the pull request changes the
   npm package size (it should stay tiny, with zero runtime dependencies).

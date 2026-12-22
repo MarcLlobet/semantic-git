@@ -2,23 +2,11 @@
 
 source "$BATS_TEST_DIRNAME/../test_helper.bash"
 
-types() { for f in "$REPO_ROOT"/bin/git-*; do t="${f##*/git-}"; [ "$t" = semantic ] || echo "$t"; done; }
-
-@test "every git-<type> wrapper is identical to git-feat except for its type" {
-  expected="$(sed 's/semantic_git_main feat /semantic_git_main TYPE /' "$REPO_ROOT/bin/git-feat")"
-  for t in $(types); do
-    actual="$(sed "s/semantic_git_main $t /semantic_git_main TYPE /" "$REPO_ROOT/bin/git-$t")"
-    [ "$actual" = "$expected" ] || {
-      echo "bin/git-$t differs from bin/git-feat (beyond the type)" >&2
-      return 1
-    }
-    # and it really passes its own type
-    grep -q "^semantic_git_main $t \"\$@\"\$" "$REPO_ROOT/bin/git-$t"
-  done
-}
-
-@test "wrappers are executable" {
-  for f in "$REPO_ROOT"/bin/git-*; do [ -x "$f" ]; done
+@test "only git-semantic ships: the git <type> commands are generated, not listed" {
+  [ "$(ls "$REPO_ROOT/bin")" = "git-semantic" ]
+  [ -x "$REPO_ROOT/bin/git-semantic" ]
+  run node -p 'Object.keys(require("./package.json").bin).join(",")'
+  [ "$output" = "git-semantic" ]
 }
 
 @test "package.json bin lists exactly the files in bin/" {

@@ -5,9 +5,15 @@ nav_order: 6
 
 # Troubleshooting
 
-- **`git: 'feat' is not a git command`**: the install folder isn't on your
-  `PATH`. Run `command -v git-feat` to see. For the install script add
-  `~/.local/bin`; for npm add its global `bin` folder.
+- **`git: 'feat' is not a git command`**: the repo hasn't been prepared, or `feat`
+  isn't in your `[types]` list. Run `git semantic setup` (it belongs in your
+  `prepare` script) and check `git semantic types`. If `git semantic` itself isn't
+  found, the install folder isn't on your `PATH`: run `command -v git-semantic`;
+  for the install script add `~/.local/bin`, for a global npm install add its
+  global `bin` folder.
+- **A commit isn't checked**: the hook only exists after `git semantic setup`, and
+  it stays quiet if the semantic-git install it points to was removed. Run `setup`
+  again after reinstalling or moving the package.
 - **`git test` (or another command) acts weird**: a git alias with the same name
   wins over `git-*` executables. Check `git config --get-regexp '^alias\.'`.
 - **`nothing to commit`**: these commands wrap `git commit`, so stage something

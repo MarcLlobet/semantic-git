@@ -29,27 +29,39 @@ JSON
   printf 'node_modules\n' >.gitignore
   printf '[types]\nfeat\nfix\nchore\nfeed  Changes to the content feed\n' >.semantic-git
   npm install --no-audit --no-fund --loglevel=error >/dev/null
-  # Commands run from inside the project, as they would in the team's shell.
-  export PATH="$PWD/node_modules/.bin:$PATH"
+  # From here on use only what npm installed, never the repo's own bin/.
+  export PATH="$PWD/node_modules/.bin:$(path_without_repo_bin)"
 }
 
 @test "package contents: executables and libraries ship, dev files do not" {
   # cd first: GNU tar treats "C:/..." as a remote host name on Windows.
   run bash -c 'cd "$(dirname "$1")" && tar -tzf "$(basename "$1")"' _ "$TARBALL"
-  [[ "$output" == *"package/bin/git-feat"* ]]
   [[ "$output" == *"package/bin/git-semantic"* ]]
+  # the git <type> commands are generated from .semantic-git, never shipped
+  [[ "$output" != *"package/bin/git-feat"* ]]
   [[ "$output" == *"package/lib/semantic-git.sh"* ]]
   [[ "$output" == *"package/lib/semantic-check.sh"* ]]
   [[ "$output" != *"package/tests/"* ]]
   [[ "$output" != *"package/.github/"* ]]
 }
 
-@test "npm install exposes the git subcommands" {
-  [ -x node_modules/.bin/git-feat ]
-  [ -x node_modules/.bin/git-semantic ]
+@test "npm installs only git-semantic; prepare generates the git <type> commands" {
+  [ "$(ls node_modules/.bin | grep '^git-' | tr '\n' ' ')" = "git-semantic " ] ||
+    [ "$(ls node_modules/.bin | grep '^git-' | grep -v '\.\(cmd\|ps1\)$' | tr '\n' ' ')" = "git-semantic " ]
+  run git semantic --version
+  [[ "$output" == semantic-git\ * ]]
   run git feat --version
   [ "$status" -eq 0 ]
   [[ "$output" == semantic-git\ * ]]
+  # the generated commands call the installed package, not a global one
+  grep -q "node_modules/semantic-git/bin/git-semantic" .git/semantic-git/bin/git-feat
+}
+
+@test "only the configured types get a command" {
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-chore git-feat git-feed git-fix " ]
+  run git perf --dry-run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"not a git command"* ]]
 }
 
 @test "the prepare script installs the commit-msg hook" {
@@ -92,8 +104,6 @@ JSON
   [ "$status" -ne 0 ]
   checkout ABC-1/with-ticket
   run git commit --allow-empty -m "feat(ABC-1): has ticket"
-  [ "$status" -eq 0 ]
-  run git semantic check-branch
   [ "$status" -eq 0 ]
 }
 

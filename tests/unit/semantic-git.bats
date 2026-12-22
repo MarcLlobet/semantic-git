@@ -132,7 +132,7 @@ setup() { setup_repo; }
 @test "outside a git repository fails with a clear error" {
   cd "$BATS_TEST_TMPDIR"
   mkdir plain && cd plain
-  run git feat
+  run git semantic commit feat
   [ "$status" -ne 0 ]
   [[ "$output" == *"not a git repository"* ]]
 }
@@ -141,8 +141,8 @@ setup() { setup_repo; }
   # Git Bash copies instead of linking; Windows uses install.sh shims / npm .cmd shims.
   case "$OSTYPE" in msys* | cygwin*) skip "symlinks are not available in Git Bash by default" ;; esac
   mkdir -p "$BATS_TEST_TMPDIR/linked"
-  ln -s "$REPO_ROOT/bin/git-feat" "$BATS_TEST_TMPDIR/linked/git-feat"
-  run "$BATS_TEST_TMPDIR/linked/git-feat" --dry-run
+  ln -s "$REPO_ROOT/bin/git-semantic" "$BATS_TEST_TMPDIR/linked/git-semantic"
+  run "$BATS_TEST_TMPDIR/linked/git-semantic" commit feat --dry-run
   [ "$status" -eq 0 ]
   [ "$output" = "feat: add feat" ]
 }

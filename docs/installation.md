@@ -5,32 +5,42 @@ nav_order: 2
 
 # Installation
 
-Whichever way you go, you end up with the same executables (`git-feat`,
-`git-fix`, … and `git-semantic`). Git treats any `git-<name>` on your `PATH` as
-a `git <name>` command, so there are no aliases to set up and your shell config
-is never touched.
+Whichever way you install it, you get one executable, `git-semantic`. It is not the
+`git feat` / `git fix` commands: those are **generated in each repo** from your
+`.semantic-git`, by `git semantic setup`. Nothing is generated until you run it.
 
 **You need:** `git` and `bash` 3.2 or newer (the one that ships with macOS is
 fine). On Windows, use Git Bash, which comes with Git for Windows; the test
 suite runs there in CI.
 
-| Method                         | Great for                   | Update                       | Uninstall                       |
-| ------------------------------ | --------------------------- | ---------------------------- | ------------------------------- |
-| [npm](#npm)                    | JavaScript / Node projects  | `npm update -g semantic-git` | `npm uninstall -g semantic-git` |
-| [Install script](#install-script) | Any macOS / Linux machine | run the script again         | `install.sh --uninstall`        |
-| [From a clone](#from-a-clone)  | Poking around, contributing | `git pull && ./install.sh`   | `./install.sh --uninstall`      |
+| Method                            | Great for                   | Update                       | Uninstall                       |
+| --------------------------------- | --------------------------- | ---------------------------- | ------------------------------- |
+| [npm](#npm)                       | JavaScript / Node projects  | `npm update -g semantic-git` | `npm uninstall -g semantic-git` |
+| [Install script](#install-script) | Any macOS / Linux machine   | run the script again         | `install.sh --uninstall`        |
+| [From a clone](#from-a-clone)     | Poking around, contributing | `git pull && ./install.sh`   | `./install.sh --uninstall`      |
 
 ## npm
 
+In a project, so the whole team gets it:
+
 ```sh
-npm install -g semantic-git          # just for you
-npm install --save-dev semantic-git  # for a project, so the whole team gets it
+npm install --save-dev semantic-git
+npm pkg set scripts.prepare="git semantic setup"
+npm run prepare
 ```
 
-For a global install, make sure npm's global `bin` folder is on your `PATH`. For
-a project install, see [Enforce it in your team](team.md#in-an-npm-project).
-`npx` won't help here: it runs one command once, and you want these commands
-around all the time.
+`prepare` runs after every `npm install` (and `npm ci`), so each teammate, and your
+CI, get the commit hook and the `git <type>` commands. See
+[Enforce it in your team](team.md).
+
+Or globally, for yourself (then run `git semantic setup` in each repo you use it in):
+
+```sh
+npm install -g semantic-git
+```
+
+For a global install, make sure npm's global `bin` folder is on your `PATH`.
+`npx` won't help here: you want these commands around all the time.
 
 ## Install script
 
@@ -38,7 +48,7 @@ around all the time.
 curl -fsSL https://raw.githubusercontent.com/MarcLlobet/semantic-git/main/install.sh | bash
 ```
 
-It installs into `~/.local` (files in `~/.local/share/semantic-git`, links in
+It installs into `~/.local` (files in `~/.local/share/semantic-git`, a link in
 `~/.local/bin`). If `~/.local/bin` isn't on your `PATH` yet:
 
 ```sh
@@ -51,6 +61,7 @@ export PATH="$HOME/.local/bin:$PATH"   # add this to ~/.zshrc or ~/.bashrc
 | `SEMANTIC_GIT_VERSION=v0.1.0` | pin a release instead of tracking `main` |
 
 Pinning looks like this: `curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.0 bash`.
+Then run `git semantic setup` in each repo.
 
 ## From a clone
 
@@ -63,7 +74,7 @@ cd semantic-git
 ## Did it work?
 
 ```sh
-command -v git-feat     # shows where it was installed
-git feat --version
-git feat -h             # usage and options
+git semantic --version
+cd your-repo && git semantic setup    # generates the git <type> commands
+git semantic types                    # lists them
 ```

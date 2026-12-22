@@ -25,10 +25,11 @@
 
 ## What is this?
 
-semantic-git adds a few tiny git commands (`git feat`, `git fix`, …) that write
-[Conventional Commits](https://www.conventionalcommits.org/) messages for you, so
-every commit in your project reads the same way. Optionally, it helps your whole
-team stick to that style with a commit hook and a CI check.
+You list the commit types your project allows in a small file, `.semantic-git`.
+semantic-git then gives you one git command per type (`git feat`, `git fix`, …)
+that writes a [Conventional Commits](https://www.conventionalcommits.org/) message
+for you, and checks the same list in a commit hook and in CI. List `fit`, `fix` and
+`tour`, and you get `git fit`, `git fix` and `git tour`, and nothing else.
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
@@ -41,15 +42,17 @@ keep them; semantic-git only carries their keys into your commits.
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 🛡️ **Team alignment** | A commit hook and a CI check catch the odd message out. |
-| 🪶 **Zero dependencies** | Plain bash and git. No aliases, no shell config, no runtime. The npm package is a few kB. |
+| 🧩 **Your own types** | The commands come from your config, not from a fixed list. |
+| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Bots like dependabot can be skipped. |
+| 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
 
 ## Quick start
 
 ```sh
-# 1. install it (npm shown here; there's a script and other ways too)
-npm install -g semantic-git
-git feat --version
+# 1. add it to your project, and prepare the repo
+npm install --save-dev semantic-git
+npm pkg set scripts.prepare="git semantic setup"
+npm run prepare          # installs the hook, generates one git command per type
 
 # 2. work on a branch named after your ticket
 git switch -c ABC-123/fix-login-redirect
@@ -63,11 +66,15 @@ git fix -a "handle null" # same, but stages tracked changes first
 
 Not sure what it'll write? Add `--dry-run` and it just prints the message.
 
-Commands: `git feat`, `fix`, `chore`, `test`, `refactor`, `docs`, `style`,
-`perf`, `build` and `ci`. On a branch without a ticket you get `fix: …`, so it
-works everywhere.
+The `git <type>` commands are **generated** by `git semantic setup`, so they only
+exist in a repo that has been prepared. Putting it in the `prepare` script means
+every teammate, and CI, gets them on `npm install`. Without it, nothing is
+generated, and `git semantic commit <type>` still always works.
 
 ## Install
+
+In an npm project, as above. Anywhere else, install once, then run `git semantic
+setup` in each repo you want to use it in:
 
 ```sh
 npm install -g semantic-git
@@ -79,28 +86,35 @@ You need `git` and `bash` 3.2 or newer (the one on macOS is fine). On Windows, u
 Git Bash. More ways, pinning versions and uninstalling are in the
 [installation docs](docs/installation.md).
 
-## Keep the whole team aligned
+## Choose your types
 
 ```sh
-npm install --save-dev semantic-git
+git semantic init        # writes a documented .semantic-git you can edit
 ```
 
-```json
-{ "scripts": { "prepare": "git semantic setup" } }
+```ini
+[types]
+feat   A new feature
+fix    A bug fix
+tour   Changes to the guided tour
+
+[skip]
+dependabot
 ```
 
-Every `npm install` now adds a `commit-msg` hook that rejects messages that don't
-follow the standard (and gives you a `git <type>` command for each custom type
-you define), and CI can run the same check with the
-[GitHub Action](docs/team.md#in-ci-github-actions). Rules (ticket pattern, allowed
-types, branch names) live in a committed [`.semantic-git`](docs/configuration.md) file.
+`[types]` is exactly what is allowed, and exactly which commands you get.
+`[skip]` lists the commit prefixes of tools such as dependabot and renovate, which
+pass every check. The generated file has many more types ready to uncomment. Then
+run `git semantic setup` again (it runs on `npm install` anyway). Details are in
+the [configuration docs](docs/configuration.md); for the hook and the GitHub
+Action, see [Enforce it in your team](docs/team.md).
 
 ## Learn more
 
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Usage](docs/usage.md): every command, option and example
-- [Enforce it in your team](docs/team.md): hooks, `git semantic`, GitHub Action
-- [Configuration](docs/configuration.md): ticket patterns, types, branch rules
+- [Enforce it in your team](docs/team.md): the hook, `git semantic`, GitHub Action
+- [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)
 
 ## Contributing

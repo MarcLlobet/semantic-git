@@ -1,27 +1,28 @@
 # shellcheck shell=bash
-# semantic-git checks, hooks and config helpers behind `git semantic`.
+# semantic-git checks, hooks and generated commands behind `git semantic`.
 # Requires lib/semantic-git.sh to be sourced first. Compatible with bash 3.2+.
 
 SEMANTIC_GIT_DEFAULT_TYPES="feat fix perf refactor docs style test build ci chore"
-SEMANTIC_GIT_DEFAULT_SKIPS="main master develop"
 SEMANTIC_GIT_HOOK_MARKER="# semantic-git-hook"
+SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
 
 semantic_check_usage() {
   cat <<'USAGE'
 Usage: git semantic <command> [options]
 
 Commands:
+  setup                   Install the commit-msg hook and generate a "git <type>"
+                          command for every type in .semantic-git. Run it from your
+                          "prepare" script.
+  sync                    Only generate the "git <type>" commands.
   check [<range>]         Check commit subjects in a range (default: commits not
                           yet pushed, or the last commit when there is no upstream).
   check-message <file>    Check the message in <file> (used by the commit-msg hook).
-  check-branch [<name>]   Check a branch name (default: the current branch).
-  hooks install [--force] Install a commit-msg hook that runs check-message.
-  hooks uninstall         Remove the hook installed by semantic-git.
-  hooks status            Show whether the hook is installed.
-  setup                   Install the hook and sync the commit commands (for "prepare").
-  sync                    Create "git <type>" commands for your custom types.
   commit <type> [args]    Commit with any allowed type, e.g. git semantic commit feed.
   types                   List the allowed types and their descriptions.
+  hooks install [--force] Install only the commit-msg hook.
+  hooks uninstall         Remove the hook installed by semantic-git.
+  hooks status            Show whether the hook is installed.
   init                    Create a documented .semantic-git file in the repository.
   config                  Show the effective configuration.
 
@@ -60,18 +61,6 @@ semantic_git_types() {
   fi
 }
 
-# Branch patterns that are never checked: the [skip] section, or the defaults.
-semantic_git_skips() {
-  local lines
-  lines="$(semantic_git_section skip)"
-  if [ -n "$lines" ]; then
-    printf '%s\n' "$lines"
-  else
-    # shellcheck disable=SC2086 # a space-separated word list
-    printf '%s\n' $SEMANTIC_GIT_DEFAULT_SKIPS
-  fi
-}
-
 semantic_check_fail() {
   printf '✖ %s\n' "$1" >&2
   shift
@@ -80,13 +69,26 @@ semantic_check_fail() {
   return 1
 }
 
+# Subjects that start with a [skip] prefix pass every check: bots and tools
+# (dependabot, renovate, ...) write their own messages.
+semantic_check_is_skipped() {
+  local subject="$1" prefix
+  while IFS= read -r prefix; do
+    [ -n "$prefix" ] || continue
+    case "$subject" in "$prefix"*) return 0 ;; esac
+  done <<<"$(semantic_git_section skip)"
+  return 1
+}
+
 # semantic_check_subject <subject>: returns 0 if valid, otherwise prints why.
 semantic_check_subject() {
   local subject="$1" types regex scope ticket_re matched
 
+  # messages that git itself writes
   case "$subject" in
     "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) return 0 ;;
   esac
+  semantic_check_is_skipped "$subject" && return 0
 
   types="$(semantic_git_types | paste -sd'|' -)"
   regex="^(${types})(\\(([^)]+)\\))?(!)?: (.+)\$"
@@ -123,45 +125,6 @@ semantic_check_message_file() {
   semantic_check_subject "$subject"
 }
 
-# semantic_check_branch_name <name>: returns 0 if valid, otherwise prints why.
-semantic_check_branch_name() {
-  local branch="$1" skip custom regex skips
-  [ -z "$branch" ] && return 0 # detached HEAD
-
-  # [skip] entries are shell-style patterns: main, release/*, dependabot/*
-  skips="$(semantic_git_skips)"
-  while IFS= read -r skip; do
-    # shellcheck disable=SC2254
-    case "$branch" in $skip) return 0 ;; esac
-  done <<<"$skips"
-
-  custom="$(semantic_git_config branch.pattern "")"
-  if [ -n "$custom" ]; then
-    regex="$custom"
-  else
-    regex="$(semantic_git_ticket_pattern)[_/][a-z0-9]+(-[a-z0-9]+)*\$"
-  fi
-
-  if printf '%s\n' "$branch" | grep -E -q "$regex"; then
-    return 0
-  fi
-  if [ -n "$custom" ]; then
-    semantic_check_fail "Invalid branch name: \"$branch\"" \
-      "expected: a name matching branch.pattern in .semantic-git" \
-      "pattern:  $regex"
-  else
-    semantic_check_fail "Invalid branch name: \"$branch\"" \
-      "expected: <TICKET>/<kebab-case-description>, e.g. ABC-123/fix-login" \
-      "pattern:  $regex"
-  fi
-}
-
-semantic_check_branch_cmd() {
-  local branch="${1:-}"
-  [ -z "$branch" ] && branch="$(semantic_git_branch)"
-  semantic_check_branch_name "$branch" && echo "✔ branch \"$branch\" follows the standard"
-}
-
 semantic_check_range() {
   local range="${1:-}" revs=() sha subject out shas total=0 bad=0
 
@@ -191,6 +154,8 @@ semantic_check_range() {
   echo "✔ $total commit(s) follow the standard"
 }
 
+# --- the commit-msg hook -------------------------------------------------------
+
 semantic_hooks_dir() {
   local dir
   dir="$(git rev-parse --git-path hooks)"
@@ -214,14 +179,16 @@ semantic_hooks() {
         return 1
       fi
       mkdir -p "$dir"
-      cat >"$hook" <<'HOOK'
-#!/bin/sh
-# semantic-git-hook (managed by 'git semantic hooks install')
-# git runs hooks from the top of the working tree, so $PWD is the project root.
-PATH="$PWD/node_modules/.bin:$PATH"
-command -v git-semantic >/dev/null 2>&1 || exit 0
-exec git-semantic check-message "$1"
-HOOK
+      # The hook calls the exact git-semantic that installed it, so it needs no
+      # PATH. It stays quiet if that install was removed (re-run setup to fix).
+      # shellcheck disable=SC2016 # $tool and $1 must stay literal in the hook
+      {
+        printf '#!/bin/sh\n'
+        printf '%s (managed by "git semantic hooks install")\n' "$SEMANTIC_GIT_HOOK_MARKER"
+        printf 'tool="%s/bin/git-semantic"\n' "$SEMANTIC_GIT_ROOT"
+        printf '[ -x "$tool" ] || exit 0\n'
+        printf 'exec "$tool" check-message "$1"\n'
+      } >"$hook"
       chmod +x "$hook"
       echo "✔ installed commit-msg hook: $hook"
       ;;
@@ -259,21 +226,24 @@ semantic_types_list() {
   done <<<"$(semantic_git_types)"
 }
 
-# --- commit commands for custom types (git aliases, local to this clone) -----
+# --- the generated "git <type>" commands ---------------------------------------
+#
+# Nothing is shipped for them: `git semantic sync` writes one tiny executable per
+# type listed in .semantic-git into <repo>/.git/semantic-git/bin. That folder is
+# inside .git, so it is local to this clone, shared by its worktrees, and can
+# never be committed. Git only finds `git-<name>` executables on PATH, and that
+# folder is not on it, so every command also gets a git alias pointing at it.
+# No `prepare`, no commands.
 
-SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
+semantic_commands_dir() {
+  local common
+  common="$(git rev-parse --git-common-dir)" || return 1
+  printf '%s/semantic-git/bin\n' "$(cd "$common" && pwd)"
+}
 
-# The alias adds node_modules/.bin to PATH, like the hook does, so it works
-# outside npm scripts too (terminals, Git GUIs). git runs aliases from the top
-# of the working tree, so $PWD is the project root; we avoid
-# `git rev-parse --show-toplevel` because it returns "D:/..." on Windows, whose
-# colon breaks PATH. It calls git-semantic through the shell rather than
-# `git semantic`, and sets PATH in its own statement, because Git Bash looks a
-# command up with the old PATH when the assignment is only a prefix of it.
-# shellcheck disable=SC2016 # the $(...) and $PATH must stay literal in the alias
+# The alias runs the generated executable (git appends the arguments).
 semantic_alias_value() {
-  printf '!: %s; PATH="$PWD/node_modules/.bin:$PATH"; git-semantic commit %s' \
-    "$SEMANTIC_GIT_ALIAS_MARKER" "$1"
+  printf '!: %s; exec "%s/git-%s"' "$SEMANTIC_GIT_ALIAS_MARKER" "$1" "$2"
 }
 
 # Names of the aliases that semantic-git created in this clone.
@@ -282,22 +252,43 @@ semantic_managed_aliases() {
     sed -n "s/^alias\\.\\([^ ]*\\) .*$SEMANTIC_GIT_ALIAS_MARKER.*/\\1/p" || true
 }
 
+# semantic_write_command <dir> <type>: writes <dir>/git-<type>.
+# The executable calls the git-semantic that generated it, so it needs no PATH.
+semantic_write_command() {
+  local file="$1/git-$2"
+  {
+    printf '#!/bin/sh\n'
+    printf '# semantic-git-command (generated by "git semantic sync", do not edit)\n'
+    printf 'exec "%s/bin/git-semantic" commit %s "$@"\n' "$SEMANTIC_GIT_ROOT" "$2"
+  } >"$file"
+  chmod +x "$file"
+}
+
 semantic_sync() {
-  local allowed builtin_cmds name type current desired
+  local dir allowed builtin_cmds stale name type current desired existed f
+  dir="$(semantic_commands_dir)"
   allowed="$(semantic_git_types)"
   builtin_cmds="$(git --list-cmds=builtins,main 2>/dev/null || true)"
   semantic_warn_invalid_types
+  mkdir -p "$dir"
 
-  # drop aliases of types that are no longer allowed
+  # drop the commands of types that are no longer listed
+  stale="$(
+    {
+      for f in "$dir"/git-*; do [ -e "$f" ] && echo "${f##*/git-}"; done
+      semantic_managed_aliases
+    } | awk 'NF && !seen[$0]++'
+  )"
   while IFS= read -r name; do
     [ -n "$name" ] || continue
     if ! printf '%s\n' "$allowed" | grep -qx -- "$name"; then
-      git config --local --unset "alias.$name"
+      rm -f "$dir/git-$name"
+      git config --local --unset "alias.$name" 2>/dev/null || true
       echo "- removed: git $name"
     fi
-  done <<<"$(semantic_managed_aliases)"
+  done <<<"$stale"
 
-  # add the missing ones
+  # generate the others
   while IFS= read -r type; do
     [ -n "$type" ] || continue
     # git's own commands win over aliases, so a short command is impossible
@@ -305,18 +296,20 @@ semantic_sync() {
       echo "! skipped \"$type\": git already has a '$type' command; use: git semantic commit $type" >&2
       continue
     fi
-    # already a command (the built-in types ship a git-<type> executable)
-    if command -v "git-$type" >/dev/null 2>&1; then continue; fi
     current="$(git config --local --get "alias.$type" 2>/dev/null || true)"
     if [ -n "$current" ] && [[ $current != *"$SEMANTIC_GIT_ALIAS_MARKER"* ]]; then
       echo "! skipped \"$type\": you already have an alias.$type" >&2
       continue
     fi
-    desired="$(semantic_alias_value "$type")"
+    existed=0
+    [ -e "$dir/git-$type" ] && existed=1
+    semantic_write_command "$dir" "$type"
+    desired="$(semantic_alias_value "$dir" "$type")"
     if [ "$current" != "$desired" ]; then
       git config --local "alias.$type" "$desired"
-      echo "+ added: git $type"
+      existed=0
     fi
+    [ "$existed" -eq 1 ] || echo "+ added: git $type"
   done <<<"$allowed"
   return 0
 }
@@ -361,15 +354,16 @@ semantic_check_init() {
 # Docs: https://marcllobet.github.io/semantic-git/configuration.html
 
 [ticket]
-# Regex that finds the ticket at the start of a branch name.
+# Regex that finds the ticket at the start of your branch name (ABC-123/fix-it).
+# "git <type>" copies it into the commit: fix(ABC-123): fix it
 pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
-# Reject commits and branches without a ticket?
+# Reject commits that carry no ticket?
 required = false
 
 [types]
 # Allowed commit types: a name, then a description. Uncomment the ones you want.
-# After changing the list, run `git semantic sync` (or `git semantic setup` in
-# your "prepare" script) to get a `git <type>` command for each one.
+# After changing the list, run `git semantic setup` (put it in your "prepare"
+# script): it generates a `git <type>` command for each type, and only for these.
 # "release" is what semantic-release and release-please usually do with a type.
 
 # Conventional Commits (on by default)
@@ -404,16 +398,12 @@ chore     Maintenance that changes neither source nor tests
 # fixed       A bug fix
 
 [skip]
-# Branches that are never checked (shell-style patterns, one per line).
-main
-master
-develop
-# release/*
-# dependabot/*
-
-# [branch]
-# Replace the default "<TICKET>/<kebab-case>" rule with your own regex:
-# pattern = ^(feature|bugfix)/[a-z0-9-]+$
+# Commits that start with one of these pass every check. For tools that write
+# their own messages. One prefix per line.
+# dependabot
+# Bump
+# Update dependency
+# chore(deps)
 TEMPLATE
   echo "✔ created $file"
 }
@@ -425,8 +415,7 @@ semantic_config_show() {
   echo "ticket.pattern:  $(semantic_git_ticket_pattern)"
   echo "ticket.required: $(semantic_git_config ticket.required false)"
   echo "types:           $(semantic_git_types | paste -sd' ' -)"
-  echo "skip:            $(semantic_git_skips | paste -sd' ' -)"
-  echo "branch.pattern:  $(semantic_git_config branch.pattern "<default>")"
+  echo "skip:            $(semantic_git_section skip | paste -sd',' - | sed 's/,/, /g')"
 }
 
 # semantic_check_main [command] [args...]
@@ -453,7 +442,6 @@ semantic_check_main() {
   case "$cmd" in
     check) semantic_check_range "$@" ;;
     check-message) semantic_check_message_file "$@" ;;
-    check-branch) semantic_check_branch_cmd "$@" ;;
     hooks) semantic_hooks "$@" ;;
     setup) semantic_setup "$@" ;;
     sync) semantic_sync ;;

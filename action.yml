@@ -1,5 +1,5 @@
 name: semantic-git check
-description: Check that commits, and optionally the PR title and branch name, follow semantic commit messages (tickets supported).
+description: Check that commits, and optionally the PR title, follow semantic commit messages (tickets supported).
 author: Marc Llobet
 branding:
   icon: check-circle
@@ -22,10 +22,6 @@ inputs:
       since squash merges use it as the commit message.
     required: false
     default: ""
-  branch:
-    description: Also check the branch name ("true" or "false").
-    required: false
-    default: "false"
 
 runs:
   using: composite
@@ -52,10 +48,3 @@ runs:
         file="$(mktemp)"
         printf '%s\n' "$TITLE" >"$file"
         "$ACTION_PATH/bin/git-semantic" check-message "$file"
-    - name: Check branch name
-      if: inputs.branch == 'true'
-      shell: bash
-      env:
-        BRANCH: ${{ github.head_ref || github.ref_name }}
-        ACTION_PATH: ${{ github.action_path }}
-      run: '"$ACTION_PATH/bin/git-semantic" check-branch "$BRANCH"'

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# semantic-git core library. Sourced by the bin/git-<type> wrappers.
+# semantic-git core library: .semantic-git parsing and the commit message logic.
 # Compatible with bash 3.2+.
 
 SEMANTIC_GIT_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

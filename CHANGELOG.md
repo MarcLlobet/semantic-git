@@ -10,33 +10,38 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Installable `git-*` executables (`git feat`, `fix`, `chore`, `test`,
-  `refactor`) that work without aliases or shell configuration.
-- New commands: `git docs`, `style`, `perf`, `build`, `ci`.
-- Options: `--dry-run`, `-h`, `--version`, `--`; any other `-` option is
-  passed through to `git commit`.
-- `SEMANTIC_GIT_TICKET_PATTERN` to customise ticket detection.
-- Install via Homebrew, npm, or `install.sh` (with `--uninstall`).
-- `git semantic`: `check` (commit ranges), `check-branch`, `check-message`,
-  `hooks install|uninstall|status`, `init` and `config` to enforce the standard
-  locally (commit-msg hook, `prepare` script in npm projects) and in CI.
-- `.semantic-git` per-repository config, plain text with `[ticket]`, `[types]`,
-  `[skip]` and `[branch]` sections. Types are a simple list (a name, then an
-  optional description); what you list is what is allowed. Custom types get a
-  `git <type>` command through `git semantic sync` (or `setup`, for `prepare`),
-  and `git semantic commit <type>` always works. `git semantic types` lists them.
-- Composite GitHub Action (`MarcLlobet/semantic-git`) to check pull requests.
+- `git semantic setup` (for your `prepare` script) installs the commit-msg hook
+  and generates one `git <type>` command for every type in `.semantic-git`, and
+  only those. They are written to `.git/semantic-git/bin` (local, never
+  committed) and reached through git aliases; nothing is shipped per type, so
+  `fit`, `fix` and `tour` give you exactly `git fit`, `git fix` and `git tour`.
+  `git semantic sync` generates only the commands.
+- `git semantic commit <type>` commits with any allowed type, no setup needed.
+- `git semantic check`, `check-message`, `types`, `init` and `config`, to enforce
+  the standard locally (commit-msg hook) and in CI.
+- `.semantic-git` per-repository config: `[ticket]` (`pattern`, `required`),
+  `[types]` (a name and an optional description per line; what you list is what
+  is allowed) and `[skip]` (commit prefixes of tools like dependabot that pass
+  every check). `git semantic init` writes a short, documented file with many
+  more types ready to uncomment.
+- Options `--dry-run`, `-h`, `--version` and `--`; any other `-` option is passed
+  through to `git commit`. `SEMANTIC_GIT_TICKET_PATTERN` overrides the pattern.
+- Install via npm or `install.sh` (with `--uninstall`).
+- GitHub Action (`MarcLlobet/semantic-git`) with inputs `commits`, `title`, `range`.
 - bats unit and integration tests (the integration suite installs the packed
   npm tarball into a throwaway project), shellcheck/shfmt linting and CI.
 - Documentation site (Markdown in `docs/`, Jekyll) on GitHub Pages, deployed
   with Actions for each release, plus a preview of every open pull request at
   `/PR-<number>/`.
-- GitHub Action inputs `commits`, `title` and `branch`.
 
 ### Changed
 
 - **Breaking:** the alias-based install (`git-functions.sh`,
   `git-config-aliases.ini`, sourcing from your shell rc) is removed. See the
-  upgrade notes in the README.
+  upgrade notes in the Troubleshooting docs.
 - Options starting with `-` are no longer treated as part of the message.
 - Ticket branches with no description now fall back to `add <type>`.
+- **Breaking, vs. earlier drafts:** `git feat`, `git fix`, … are no longer shipped
+  as files. Run `git semantic setup` (ideally from `prepare`) to get the commands.
+- Branch names are no longer checked (`check-branch` and the Action's `branch`
+  input are gone); the branch is only read to find the ticket.
