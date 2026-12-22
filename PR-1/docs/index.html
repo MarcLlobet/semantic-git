@@ -21,7 +21,7 @@
 <div align="center">
 
 <h1 id="semantic-git">semantic-git</h1>
-<p><strong>Consistent, ticket-aware commit messages from one short command.</strong></p>
+<p><strong>Stop typing commit messages. Let your branch name do it.</strong></p>
 <p><code>git fix</code> &nbsp;→&nbsp; <code>fix(ABC-123): handle empty cart</code></p>
 <p><a href="https://github.com/MarcLlobet/semantic-git/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/MarcLlobet/semantic-git/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
 <a href="https://www.npmjs.com/package/semantic-git"><img src="https://img.shields.io/npm/v/semantic-git?logo=npm&color=cb3837" alt="npm version"></a>
@@ -31,12 +31,18 @@
 <a href="https://www.conventionalcommits.org/"><img src="https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white" alt="Conventional Commits"></a>
 <a href="#installation"><img src="https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white" alt="bash 3.2+"></a>
 <a href="https://github.com/MarcLlobet/semantic-git/blob/v0.1.0-pr.1/CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen" alt="PRs welcome"></a></p>
-<p><a href="#installation">Install</a> · <a href="#usage">Usage</a> · <a href="#enforce-it-in-your-team">Enforce it in your team</a> · <a href="#configuration">Configuration</a> · <a href="../changelog/">Changelog</a></p>
+<p><a href="#installation">Install</a> · <a href="#usage">Usage</a> · <a href="#enforce-it-in-your-team">Team setup</a> · <a href="#configuration">Config</a> · <a href="../changelog/">Changelog</a></p>
 <img src="../preview.png" alt="semantic-git preview" width="720">
 
 </div>
 
-<h2 id="why">Why</h2>
+<h2 id="what-is-this">What is this?</h2>
+<p>You name your branches after tickets anyway (<code>ABC-123/fix-login-redirect</code>).
+So why type that ticket again in every commit message?</p>
+<p>semantic-git adds a few tiny git commands (<code>git feat</code>, <code>git fix</code>, …) that read
+your branch name and write a proper <a href="https://www.conventionalcommits.org/">Conventional Commits</a>
+message for you. Then, if you want, it helps your whole team stick to the same
+style with a hook and a CI check.</p>
 <table>
 <thead>
 <tr>
@@ -49,48 +55,48 @@
 <td><code>git fix</code> instead of <code>git commit -m &quot;fix(ABC-123): …&quot;</code>.</td>
 </tr>
 <tr>
-<td>📚 <strong>Consistent history</strong></td>
-<td>Every commit follows <a href="https://www.conventionalcommits.org/">Conventional Commits</a>.</td>
+<td>📚 <strong>Tidy history</strong></td>
+<td>Every commit follows Conventional Commits, without anyone thinking about it.</td>
 </tr>
 <tr>
-<td>🎫 <strong>Ticket aware</strong></td>
-<td>The ticket and description come from your branch name.</td>
+<td>🎫 <strong>Knows your ticket</strong></td>
+<td>It picks up the ticket and a description from the branch name.</td>
 </tr>
 <tr>
-<td>🛡️ <strong>Enforceable</strong></td>
-<td>Hooks and CI checks keep the whole team aligned.</td>
+<td>🛡️ <strong>Keeps the team honest</strong></td>
+<td>A commit hook and a CI check catch the odd one out.</td>
 </tr>
 <tr>
-<td>🪶 <strong>Zero dependencies</strong></td>
-<td>Plain bash and git. No aliases, no shell config.</td>
+<td>🪶 <strong>Nothing to configure</strong></td>
+<td>Plain bash and git. No aliases, no shell config, no runtime.</td>
 </tr>
 </tbody></table>
 <h2 id="quick-start">Quick start</h2>
-<pre><code class="language-sh"># 1. install (any method below), then check it works
+<pre><code class="language-sh"># 1. install it (pick any method below) and check it&#39;s there
 git feat --version
 
 # 2. work on a branch named after your ticket
 git switch -c ABC-123/fix-login-redirect
 
-# 3. stage your changes and commit with one short command
+# 3. stage your stuff and commit
 git add .
 git fix                  # -&gt; fix(ABC-123): fix login redirect
 git fix &quot;handle null&quot;    # -&gt; fix(ABC-123): handle null
-git fix -a &quot;handle null&quot; # same, staging tracked changes first
+git fix -a &quot;handle null&quot; # same, but stages tracked changes first
 </code></pre>
-<p>Not sure what the message will be? Add <code>--dry-run</code> to preview it.</p>
+<p>Not sure what it&#39;ll write? Add <code>--dry-run</code> and it just prints the message.</p>
 <h2 id="installation">Installation</h2>
-<p>Every method installs the same executables (<code>git-feat</code>, <code>git-fix</code>, …,
-<code>git-semantic</code>). Git exposes any <code>git-&lt;name&gt;</code> found on your <code>PATH</code> as
-<code>git &lt;name&gt;</code>, so there are no aliases to configure and your shell config is
-never touched.</p>
-<p><strong>Requirements:</strong> <code>git</code> and <code>bash</code> 3.2 or newer (the macOS default works).
-Windows is supported through Git Bash on a best-effort basis.</p>
+<p>Whichever way you go, you end up with the same executables (<code>git-feat</code>,
+<code>git-fix</code>, … and <code>git-semantic</code>). Git treats any <code>git-&lt;name&gt;</code> on your <code>PATH</code>
+as a <code>git &lt;name&gt;</code> command, so there are no aliases to set up and we never touch
+your shell config. 🙌</p>
+<p><strong>You need:</strong> <code>git</code> and <code>bash</code> 3.2 or newer (the one that ships with macOS is
+fine). On Windows, use Git Bash, which comes with Git for Windows.</p>
 <table>
 <thead>
 <tr>
 <th>Method</th>
-<th>Best for</th>
+<th>Great for</th>
 <th>Update</th>
 <th>Uninstall</th>
 </tr>
@@ -104,12 +110,12 @@ Windows is supported through Git Bash on a best-effort basis.</p>
 <tr>
 <td><a href="#install-script">Install script</a></td>
 <td>Any macOS / Linux machine</td>
-<td>re-run the script</td>
+<td>run the script again</td>
 <td><code>install.sh --uninstall</code></td>
 </tr>
 <tr>
 <td><a href="#from-a-clone">From a clone</a></td>
-<td>Trying it out, contributing</td>
+<td>Poking around, contributing</td>
 <td><code>git pull &amp;&amp; ./install.sh</code></td>
 <td><code>./install.sh --uninstall</code></td>
 </tr>
@@ -121,25 +127,25 @@ Windows is supported through Git Bash on a best-effort basis.</p>
 </tr>
 </tbody></table>
 <h3 id="npm">npm</h3>
-<pre><code class="language-sh">npm install -g semantic-git        # for yourself
-npm install --save-dev semantic-git # for a project, so the whole team gets it
+<pre><code class="language-sh">npm install -g semantic-git          # just for you
+npm install --save-dev semantic-git  # for a project, so the whole team gets it
 </code></pre>
-<p>For a global install the npm global <code>bin</code> directory must be on your <code>PATH</code>.
-For a project install see <a href="#enforce-it-in-your-team">Enforce it in your team</a>.
-<code>npx</code> is not useful here: it runs a single command once, while this package
-provides git subcommands that you want permanently available.</p>
+<p>For a global install, make sure npm&#39;s global <code>bin</code> folder is on your <code>PATH</code>.
+For a project install, jump to <a href="#enforce-it-in-your-team">Enforce it in your team</a>.
+<code>npx</code> won&#39;t help here: it runs one command once, and you want these commands
+around all the time.</p>
 <h3 id="install-script">Install script</h3>
 <pre><code class="language-sh">curl -fsSL https://raw.githubusercontent.com/MarcLlobet/semantic-git/main/install.sh | bash
 </code></pre>
-<p>Installs into <code>~/.local</code> (files in <code>~/.local/share/semantic-git</code>, links in
-<code>~/.local/bin</code>). Make sure <code>~/.local/bin</code> is on your <code>PATH</code>:</p>
-<pre><code class="language-sh">export PATH=&quot;$HOME/.local/bin:$PATH&quot;   # add to ~/.zshrc or ~/.bashrc
+<p>It installs into <code>~/.local</code> (files in <code>~/.local/share/semantic-git</code>, links in
+<code>~/.local/bin</code>). If <code>~/.local/bin</code> isn&#39;t on your <code>PATH</code> yet:</p>
+<pre><code class="language-sh">export PATH=&quot;$HOME/.local/bin:$PATH&quot;   # add this to ~/.zshrc or ~/.bashrc
 </code></pre>
 <table>
 <thead>
 <tr>
 <th>Setting</th>
-<th>Effect</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -148,10 +154,10 @@ provides git subcommands that you want permanently available.</p>
 </tr>
 <tr>
 <td><code>SEMANTIC_GIT_VERSION=v0.1.0</code></td>
-<td>pin a release instead of the latest <code>main</code></td>
+<td>pin a release instead of tracking <code>main</code></td>
 </tr>
 </tbody></table>
-<p>Example: <code>curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.0 bash</code>.</p>
+<p>Pinning looks like this: <code>curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.0 bash</code>.</p>
 <h3 id="from-a-clone">From a clone</h3>
 <pre><code class="language-sh">git clone https://github.com/MarcLlobet/semantic-git.git
 cd semantic-git
@@ -161,8 +167,8 @@ cd semantic-git
 <p>Coming soon:</p>
 <pre><code class="language-sh">brew install MarcLlobet/tap/semantic-git
 </code></pre>
-<h3 id="verify-the-installation">Verify the installation</h3>
-<pre><code class="language-sh">command -v git-feat     # prints where the command was installed
+<h3 id="did-it-work">Did it work?</h3>
+<pre><code class="language-sh">command -v git-feat     # shows where it was installed
 git feat --version      # semantic-git 0.1.0
 git feat -h             # usage and options
 </code></pre>
@@ -218,20 +224,23 @@ git feat -h             # usage and options
 </tbody></table>
 <pre><code class="language-text">git &lt;type&gt; [--dry-run] [&lt;git commit options&gt;] [&lt;message&gt;...]
 </code></pre>
+<p>How the message is picked:</p>
 <ul>
-<li>With a message, that message is used.</li>
-<li>Without a message on a ticket branch, the branch description is used.</li>
-<li>Without a message on any other branch, the message is <code>add &lt;type&gt;</code>.</li>
-<li>Any option starting with <code>-</code> is passed to <code>git commit</code>
-(<code>git fix -a &quot;message&quot;</code>, <code>git feat --amend</code>).</li>
-<li><code>--dry-run</code> prints the message without committing.</li>
-<li><code>--</code> ends options, so the message can begin with a dash.</li>
-<li><code>-h</code> shows help. Use <code>-h</code>, not <code>--help</code>: git itself intercepts <code>--help</code>
-for external subcommands and looks for a man page.</li>
+<li>Got a message? That&#39;s what gets used.</li>
+<li>No message, but you&#39;re on a ticket branch? The branch description is used.</li>
+<li>No message, no ticket? You get <code>add &lt;type&gt;</code>.</li>
 </ul>
-<h3 id="branch-pattern">Branch pattern</h3>
-<p>A <em>ticket branch</em> starts with a ticket key, followed by <code>/</code> or <code>_</code> and a
-kebab-case description:</p>
+<p>A few handy things:</p>
+<ul>
+<li>Anything starting with <code>-</code> goes straight to <code>git commit</code>
+(<code>git fix -a &quot;message&quot;</code>, <code>git feat --amend</code>).</li>
+<li><code>--dry-run</code> prints the message and stops.</li>
+<li><code>--</code> ends the options, so your message can start with a dash.</li>
+<li><code>-h</code> shows help. Use <code>-h</code> and not <code>--help</code>: git grabs <code>--help</code> for external
+commands and goes looking for a man page.</li>
+</ul>
+<h3 id="whats-a-ticket-branch">What&#39;s a ticket branch?</h3>
+<p>A ticket key, then <code>/</code> or <code>_</code>, then a kebab-case description:</p>
 <pre><code class="language-regexp">^[A-Z][A-Z0-9]*-[0-9]+[_/]([a-z0-9]+-?)+
 </code></pre>
 <p>Good: <code>TAG-123/a-good-example</code>, <code>XY-56789_another-good-example</code>.</p>
@@ -271,8 +280,8 @@ kebab-case description:</p>
 </tr>
 </tbody></table>
 <h2 id="enforce-it-in-your-team">Enforce it in your team</h2>
-<p><code>git semantic</code> checks that commits and branches follow the standard, locally
-and in CI.</p>
+<p>Writing good messages is easy now. Making sure everyone does it is <code>git semantic</code>&#39;s
+job. It checks commits and branches, both on your machine and in CI.</p>
 <table>
 <thead>
 <tr>
@@ -282,19 +291,19 @@ and in CI.</p>
 </thead>
 <tbody><tr>
 <td><code>git semantic check [&lt;range&gt;]</code></td>
-<td>Checks commit subjects (default: unpushed commits).</td>
+<td>Checks commit subjects (default: the ones you haven&#39;t pushed).</td>
 </tr>
 <tr>
 <td><code>git semantic check-branch</code></td>
-<td>Checks the branch name (default: the current branch).</td>
+<td>Checks a branch name (default: the current one).</td>
 </tr>
 <tr>
 <td><code>git semantic check-message &lt;f&gt;</code></td>
-<td>Checks a message file. Used by the hook.</td>
+<td>Checks a message file. The hook uses this.</td>
 </tr>
 <tr>
 <td><code>git semantic hooks install</code></td>
-<td>Installs a <code>commit-msg</code> hook that rejects bad messages.</td>
+<td>Adds a <code>commit-msg</code> hook that rejects bad messages.</td>
 </tr>
 <tr>
 <td><code>git semantic init</code></td>
@@ -302,11 +311,11 @@ and in CI.</p>
 </tr>
 <tr>
 <td><code>git semantic config</code></td>
-<td>Shows the effective configuration.</td>
+<td>Shows what&#39;s actually in effect.</td>
 </tr>
 </tbody></table>
 <h3 id="in-an-npm-project">In an npm project</h3>
-<p>Add the package and let <code>npm install</code> align everyone&#39;s git:</p>
+<p>Add the package and let <code>npm install</code> set everyone&#39;s git up for you:</p>
 <pre><code class="language-sh">npm install --save-dev semantic-git
 </code></pre>
 <pre><code class="language-json">{
@@ -315,17 +324,16 @@ and in CI.</p>
   }
 }
 </code></pre>
-<p><code>prepare</code> runs after every <code>npm install</code>, so each contributor gets the
-<code>commit-msg</code> hook automatically, and <code>git feat</code>, <code>git fix</code>, … work from the
-project&#39;s <code>node_modules/.bin</code> in npm scripts. The hook also finds
-<code>node_modules/.bin</code> on its own, so it works from any terminal or Git GUI.</p>
+<p><code>prepare</code> runs after every <code>npm install</code>, so each teammate gets the
+<code>commit-msg</code> hook without lifting a finger. <code>git feat</code>, <code>git fix</code> and friends
+also work inside your npm scripts. The hook finds <code>node_modules/.bin</code> on its
+own, so it works from any terminal or Git GUI too.</p>
 <blockquote>
 <p>[!NOTE]
-If the project already has a <code>commit-msg</code> hook (for example from husky),
-<code>hooks install</code> refuses to overwrite it. Call
-<code>git semantic check-message &quot;$1&quot;</code> from your existing hook instead, or pass
-<code>--force</code> to replace it. <code>git commit --no-verify</code> skips the hook, which is
-why CI should check too.</p>
+Already have a <code>commit-msg</code> hook (husky, for example)? <code>hooks install</code> won&#39;t
+overwrite it. Call <code>git semantic check-message &quot;$1&quot;</code> from your existing hook,
+or pass <code>--force</code> to replace it. And remember <code>git commit --no-verify</code>
+skips hooks, which is why CI should check as well.</p>
 </blockquote>
 <h3 id="in-ci-github-actions">In CI (GitHub Actions)</h3>
 <pre><code class="language-yaml">name: Semantic git
@@ -347,23 +355,23 @@ jobs:
 <tr>
 <th>Input</th>
 <th>Default</th>
-<th>Meaning</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>commits</code></td>
 <td><code>true</code></td>
-<td>Check the commit subjects in the pull request.</td>
+<td>Checks the commit subjects in the pull request.</td>
 </tr>
 <tr>
 <td><code>title</code></td>
 <td>empty</td>
-<td>Also check this message, typically the pull request title.</td>
+<td>Also checks this message, usually the pull request title.</td>
 </tr>
 <tr>
 <td><code>branch</code></td>
 <td><code>false</code></td>
-<td>Also check the branch name.</td>
+<td>Also checks the branch name.</td>
 </tr>
 <tr>
 <td><code>range</code></td>
@@ -371,51 +379,51 @@ jobs:
 <td>Revision range to check (default: <code>origin/&lt;base&gt;..HEAD</code>).</td>
 </tr>
 </tbody></table>
-<p>This repository uses the action on its own pull requests.</p>
-<p>Or in any CI, after <code>npm ci</code>:</p>
+<p>We use this action on our own pull requests, so it gets tested all the time. 🐶</p>
+<p>Not on GitHub? Any CI works. After <code>npm ci</code>:</p>
 <pre><code class="language-sh">git semantic check origin/main..HEAD
 git semantic check-branch
 </code></pre>
-<p>Both exit with status 1 and explain what to fix, for example:</p>
+<p>When something&#39;s off, it exits with <code>1</code> and tells you how to fix it:</p>
 <pre><code class="language-text">✖ Invalid commit message: &quot;add thing&quot;
   expected: &lt;type&gt;(&lt;scope&gt;): &lt;description&gt;
   types:    feat fix chore test refactor docs style perf build ci
   example:  fix(ABC-123): handle empty cart
 </code></pre>
-<p>Merge, <code>Revert</code>, <code>fixup!</code> and <code>squash!</code> commits are always accepted.</p>
+<p>Merge, <code>Revert</code>, <code>fixup!</code> and <code>squash!</code> commits always pass.</p>
 <h2 id="configuration">Configuration</h2>
-<p>Run <code>git semantic init</code> to create a <code>.semantic-git</code> file at the repository
-root and commit it, so everyone shares the same rules. It uses <code>.gitconfig</code>
+<p>Run <code>git semantic init</code> to drop a <code>.semantic-git</code> file in your repo root, then
+commit it so everyone shares the same rules. It uses regular <code>.gitconfig</code>
 syntax:</p>
 <pre><code class="language-ini">[ticket]
-  pattern = ^[A-Z][A-Z0-9]*-[0-9]+   ; ERE matched at the start of the branch name
-  required = false                    ; require a ticket in branches and commits
+  pattern = ^[A-Z][A-Z0-9]*-[0-9]+   ; regex matched at the start of the branch name
+  required = false                    ; demand a ticket in branches and commits
 
 [commit]
   type = feat                         ; allowed types, one line each
   type = fix
 
 [branch]
-  exempt = main                       ; branches that are always allowed
-  pattern = ^(feature|bugfix)/[a-z0-9-]+$   ; replace the default branch rule
+  exempt = main                       ; branches that are always fine
+  pattern = ^(feature|bugfix)/[a-z0-9-]+$   ; swap the default branch rule for your own
 </code></pre>
 <table>
 <thead>
 <tr>
 <th>Key</th>
 <th>Default</th>
-<th>Meaning</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>ticket.pattern</code></td>
 <td><code>^[A-Z][A-Z0-9]*-[0-9]+</code></td>
-<td>ERE that finds the ticket at the start of the branch name.</td>
+<td>Regex that finds the ticket at the start of the branch name.</td>
 </tr>
 <tr>
 <td><code>ticket.required</code></td>
 <td><code>false</code></td>
-<td><code>git &lt;type&gt;</code> and the checks fail when a ticket is missing.</td>
+<td><code>git &lt;type&gt;</code> and the checks fail when there&#39;s no ticket.</td>
 </tr>
 <tr>
 <td><code>commit.type</code></td>
@@ -433,34 +441,34 @@ syntax:</p>
 <td>Replaces the default branch rule.</td>
 </tr>
 </tbody></table>
-<p>Backslashes in values must be doubled (<code>\\.</code>), as in any git config file.
-<code>SEMANTIC_GIT_TICKET_PATTERN</code> in the environment overrides <code>ticket.pattern</code>.
-Run <code>git semantic config</code> to see what is in effect.</p>
+<p>Two small things: backslashes in values need doubling (<code>\\.</code>), like in any git
+config file, and <code>SEMANTIC_GIT_TICKET_PATTERN</code> in your environment beats
+<code>ticket.pattern</code>. Not sure what&#39;s active? Run <code>git semantic config</code>.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
-<li><strong><code>git: &#39;feat&#39; is not a git command</code></strong>: the install directory is not on your
-<code>PATH</code>. Run <code>command -v git-feat</code>. For the install script add <code>~/.local/bin</code>
-to <code>PATH</code>; for npm add its global <code>bin</code> directory.</li>
-<li><strong><code>git test</code> (or another name) does something unexpected</strong>: a git alias with
-the same name wins over <code>git-*</code> executables. Check
+<li><strong><code>git: &#39;feat&#39; is not a git command</code></strong>: the install folder isn&#39;t on your
+<code>PATH</code>. Run <code>command -v git-feat</code> to see. For the install script add
+<code>~/.local/bin</code>; for npm add its global <code>bin</code> folder.</li>
+<li><strong><code>git test</code> (or another command) acts weird</strong>: a git alias with the same
+name wins over <code>git-*</code> executables. Check
 <code>git config --get-regexp &#39;^alias\.&#39;</code>.</li>
-<li><strong><code>nothing to commit</code></strong>: these commands wrap <code>git commit</code>, so stage first or
-pass <code>-a</code>.</li>
-<li><strong>A hook blocks a commit you know is fine</strong>: use <code>git commit --no-verify</code>
-once, or <code>git semantic hooks uninstall</code>.</li>
-<li><strong>Upgrading from the alias version (<code>git-functions.sh</code> / <code>.gitconfig</code> aliases)</strong>:
-remove the <code>source …/git-functions.sh</code> line from your shell rc and the
-<code>alias.feat</code>, <code>alias.fix</code>, … entries from your git config
-(<code>git config --global --remove-section alias</code> if you have no other aliases).
-Aliases take precedence over <code>git-*</code> executables.</li>
+<li><strong><code>nothing to commit</code></strong>: these commands wrap <code>git commit</code>, so stage something
+first or pass <code>-a</code>.</li>
+<li><strong>The hook blocks a commit you know is fine</strong>: use <code>git commit --no-verify</code>
+this once, or run <code>git semantic hooks uninstall</code>.</li>
+<li><strong>Coming from the old alias version</strong> (<code>git-functions.sh</code> / <code>.gitconfig</code>
+aliases)? Remove the <code>source …/git-functions.sh</code> line from your shell rc and
+the <code>alias.feat</code>, <code>alias.fix</code>, … entries from your git config
+(<code>git config --global --remove-section alias</code> if those are your only
+aliases). Aliases beat <code>git-*</code> executables, so leftovers will get in the way.</li>
 </ul>
 <h2 id="contributing">Contributing</h2>
-<p>See <a href="https://github.com/MarcLlobet/semantic-git/blob/v0.1.0-pr.1/CONTRIBUTING.md">CONTRIBUTING.md</a>. Changes are tracked in
-<a href="../changelog/">CHANGELOG.md</a>. The documentation site is rebuilt from the
-tagged source on every release, and every pull request gets a preview at
-<code>/PR-&lt;number&gt;/</code>.</p>
+<p>Want to help? Awesome. Have a look at <a href="https://github.com/MarcLlobet/semantic-git/blob/v0.1.0-pr.1/CONTRIBUTING.md">CONTRIBUTING.md</a>.
+Changes are listed in <a href="../changelog/">CHANGELOG.md</a>. The docs site is rebuilt
+from the tagged source on every release, and every pull request gets its own
+preview at <code>/PR-&lt;number&gt;/</code>.</p>
 <h2 id="license">License</h2>
-<p><a href="https://github.com/MarcLlobet/semantic-git/blob/v0.1.0-pr.1/LICENSE">MIT</a></p>
+<p><a href="https://github.com/MarcLlobet/semantic-git/blob/v0.1.0-pr.1/LICENSE">MIT</a>. Do what you like with it.</p>
 
   </main>
   <footer>Documentation for release v0.1.0-pr.1. Built from the tagged source.</footer>
