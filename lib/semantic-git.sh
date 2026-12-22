@@ -133,7 +133,7 @@ Any other option starting with "-" is passed to 'git commit'
 (for example: git ${type} -a "message", git ${type} --amend).
 
 Configuration (see 'git semantic init'):
-  .semantic-git                Per-repository settings (types, ticket, skipped branches).
+  .semantic-git                Per-repository settings (types, ticket, tools to skip).
   SEMANTIC_GIT_TICKET_PATTERN  ERE matching the ticket at the start of the
                                branch name (default: ${SEMANTIC_GIT_DEFAULT_TICKET_PATTERN}).
 USAGE
