@@ -39,3 +39,13 @@ mkpkg() { # mkpkg <dir> <payload-bytes> [<extra package.json fields>]
   [ "$status" -eq 0 ]
   [[ "$output" == *"Files in the package"* ]]
 }
+
+@test "a base without a package falls back to the head-only report" {
+  mkpkg "$BATS_TEST_TMPDIR/head" 100
+  mkdir -p "$BATS_TEST_TMPDIR/empty-base"
+  run "$REPO_ROOT/scripts/size-report.sh" "$BATS_TEST_TMPDIR/head" "$BATS_TEST_TMPDIR/empty-base"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"| Packed (tarball)"* ]]
+  [[ "$output" == *"no package to compare with"* ]]
+  [[ "$output" != *"Base"* ]]
+}

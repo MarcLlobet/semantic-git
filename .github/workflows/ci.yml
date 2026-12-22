@@ -89,7 +89,9 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
       - name: Measure what npm would publish, head vs base
-        run: scripts/size-report.sh . base | tee report.md >>"$GITHUB_STEP_SUMMARY"
+        run: |
+          scripts/size-report.sh . base >report.md
+          cat report.md >>"$GITHUB_STEP_SUMMARY"
       - name: Comment on the pull request
         run: |
           marker='<!-- semantic-git-size -->'

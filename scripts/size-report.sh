@@ -23,12 +23,19 @@ count_delta() { awk -v a="$1" -v b="$2" 'BEGIN { d = a - b; printf "%s%d", (d > 
 
 read -r packed unpacked files deps < <(stats "${1:?usage: size-report.sh <dir> [<base-dir>]}")
 
+# The base may not have a package yet (the PR that introduces it): then there is
+# nothing to compare with, and we report the head alone.
+base_stats=""
+if [ -n "${2:-}" ]; then
+  base_stats="$(stats "$2" 2>/dev/null || true)"
+fi
+
 echo '<!-- semantic-git-size -->'
 echo '📦 **Package size** (what npm install downloads)'
 echo
 
-if [ -n "${2:-}" ]; then
-  read -r bpacked bunpacked bfiles bdeps < <(stats "$2")
+if [ -n "$base_stats" ]; then
+  read -r bpacked bunpacked bfiles bdeps <<<"$base_stats"
   echo '|                      | This PR | Base | Change |'
   echo '| -------------------- | ------- | ---- | ------ |'
   echo "| Packed (tarball)     | $(kb "$packed") | $(kb "$bpacked") | $(delta "$packed" "$bpacked") |"
@@ -42,6 +49,10 @@ else
   echo "| Unpacked             | $(kb "$unpacked") |"
   echo "| Files in the package | $files |"
   echo "| Runtime dependencies | $deps |"
+  [ -z "${2:-}" ] || {
+    echo
+    echo '_The base branch has no package to compare with._'
+  }
 fi
 
 if [ "$deps" -gt 0 ]; then
