@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 
-load ../test_helper
+source "$BATS_TEST_DIRNAME/../test_helper.bash"
 
 setup() {
   setup_repo

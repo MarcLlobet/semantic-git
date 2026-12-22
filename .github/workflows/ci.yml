@@ -83,10 +83,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Unit tests
-        continue-on-error: true
         run: npm run test:unit -- --print-output-on-failure
       - name: Integration tests
-        continue-on-error: true
+        if: always()
         run: npm run test:integration -- --print-output-on-failure
 
   version:

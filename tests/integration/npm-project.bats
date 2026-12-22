@@ -2,7 +2,7 @@
 # Installs the real npm tarball into a throwaway project and uses it the way a
 # team member would: `npm install` aligns git, then commits are checked.
 
-load ../test_helper
+source "$BATS_TEST_DIRNAME/../test_helper.bash"
 
 setup_file() {
   export PACK_DIR="$BATS_FILE_TMPDIR/pack"

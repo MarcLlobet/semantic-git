@@ -2,7 +2,7 @@
 
 # semantic-git
 
-**Consistent, ticket-aware commit messages from one short command.**
+**Stop typing commit messages. Let your branch name do it.**
 
 `git fix` &nbsp;→&nbsp; `fix(ABC-123): handle empty cart`
 
@@ -15,68 +15,76 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](#installation)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Install](#installation) · [Usage](#usage) · [Enforce it in your team](#enforce-it-in-your-team) · [Configuration](#configuration) · [Changelog](CHANGELOG.md)
+[Install](#installation) · [Usage](#usage) · [Team setup](#enforce-it-in-your-team) · [Config](#configuration) · [Changelog](CHANGELOG.md)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
 </div>
 
-## Why
+## What is this?
+
+You name your branches after tickets anyway (`ABC-123/fix-login-redirect`).
+So why type that ticket again in every commit message?
+
+semantic-git adds a few tiny git commands (`git feat`, `git fix`, …) that read
+your branch name and write a proper [Conventional Commits](https://www.conventionalcommits.org/)
+message for you. Then, if you want, it helps your whole team stick to the same
+style with a hook and a CI check.
 
 | | |
 | --- | --- |
 | 🔁 **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 📚 **Consistent history** | Every commit follows [Conventional Commits](https://www.conventionalcommits.org/). |
-| 🎫 **Ticket aware** | The ticket and description come from your branch name. |
-| 🛡️ **Enforceable** | Hooks and CI checks keep the whole team aligned. |
-| 🪶 **Zero dependencies** | Plain bash and git. No aliases, no shell config. |
+| 📚 **Tidy history** | Every commit follows Conventional Commits, without anyone thinking about it. |
+| 🎫 **Knows your ticket** | It picks up the ticket and a description from the branch name. |
+| 🛡️ **Keeps the team honest** | A commit hook and a CI check catch the odd one out. |
+| 🪶 **Nothing to configure** | Plain bash and git. No aliases, no shell config, no runtime. |
 
 ## Quick start
 
 ```sh
-# 1. install (any method below), then check it works
+# 1. install it (pick any method below) and check it's there
 git feat --version
 
 # 2. work on a branch named after your ticket
 git switch -c ABC-123/fix-login-redirect
 
-# 3. stage your changes and commit with one short command
+# 3. stage your stuff and commit
 git add .
 git fix                  # -> fix(ABC-123): fix login redirect
 git fix "handle null"    # -> fix(ABC-123): handle null
-git fix -a "handle null" # same, staging tracked changes first
+git fix -a "handle null" # same, but stages tracked changes first
 ```
 
-Not sure what the message will be? Add `--dry-run` to preview it.
+Not sure what it'll write? Add `--dry-run` and it just prints the message.
 
 ## Installation
 
-Every method installs the same executables (`git-feat`, `git-fix`, …,
-`git-semantic`). Git exposes any `git-<name>` found on your `PATH` as
-`git <name>`, so there are no aliases to configure and your shell config is
-never touched.
+Whichever way you go, you end up with the same executables (`git-feat`,
+`git-fix`, … and `git-semantic`). Git treats any `git-<name>` on your `PATH`
+as a `git <name>` command, so there are no aliases to set up and we never touch
+your shell config. 🙌
 
-**Requirements:** `git` and `bash` 3.2 or newer (the macOS default works).
-Windows is supported through Git Bash on a best-effort basis.
+**You need:** `git` and `bash` 3.2 or newer (the one that ships with macOS is
+fine). On Windows, use Git Bash, which comes with Git for Windows.
 
-| Method                            | Best for                      | Update                       | Uninstall                       |
+| Method                            | Great for                     | Update                       | Uninstall                       |
 | --------------------------------- | ----------------------------- | ---------------------------- | ------------------------------- |
 | [npm](#npm)                       | JavaScript / Node projects    | `npm update -g semantic-git` | `npm uninstall -g semantic-git` |
-| [Install script](#install-script) | Any macOS / Linux machine     | re-run the script            | `install.sh --uninstall`        |
-| [From a clone](#from-a-clone)     | Trying it out, contributing   | `git pull && ./install.sh`   | `./install.sh --uninstall`      |
+| [Install script](#install-script) | Any macOS / Linux machine     | run the script again         | `install.sh --uninstall`        |
+| [From a clone](#from-a-clone)     | Poking around, contributing   | `git pull && ./install.sh`   | `./install.sh --uninstall`      |
 | [Homebrew](#homebrew)             | macOS / Linux (coming soon)   | `brew upgrade semantic-git`  | `brew uninstall semantic-git`   |
 
 ### npm
 
 ```sh
-npm install -g semantic-git        # for yourself
-npm install --save-dev semantic-git # for a project, so the whole team gets it
+npm install -g semantic-git          # just for you
+npm install --save-dev semantic-git  # for a project, so the whole team gets it
 ```
 
-For a global install the npm global `bin` directory must be on your `PATH`.
-For a project install see [Enforce it in your team](#enforce-it-in-your-team).
-`npx` is not useful here: it runs a single command once, while this package
-provides git subcommands that you want permanently available.
+For a global install, make sure npm's global `bin` folder is on your `PATH`.
+For a project install, jump to [Enforce it in your team](#enforce-it-in-your-team).
+`npx` won't help here: it runs one command once, and you want these commands
+around all the time.
 
 ### Install script
 
@@ -84,19 +92,19 @@ provides git subcommands that you want permanently available.
 curl -fsSL https://raw.githubusercontent.com/MarcLlobet/semantic-git/main/install.sh | bash
 ```
 
-Installs into `~/.local` (files in `~/.local/share/semantic-git`, links in
-`~/.local/bin`). Make sure `~/.local/bin` is on your `PATH`:
+It installs into `~/.local` (files in `~/.local/share/semantic-git`, links in
+`~/.local/bin`). If `~/.local/bin` isn't on your `PATH` yet:
 
 ```sh
-export PATH="$HOME/.local/bin:$PATH"   # add to ~/.zshrc or ~/.bashrc
+export PATH="$HOME/.local/bin:$PATH"   # add this to ~/.zshrc or ~/.bashrc
 ```
 
-| Setting                       | Effect                                     |
+| Setting                       | What it does                               |
 | ----------------------------- | ------------------------------------------ |
 | `PREFIX=/usr/local`           | install somewhere else (may need `sudo`)   |
-| `SEMANTIC_GIT_VERSION=v0.1.0` | pin a release instead of the latest `main` |
+| `SEMANTIC_GIT_VERSION=v0.1.0` | pin a release instead of tracking `main`   |
 
-Example: `curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.0 bash`.
+Pinning looks like this: `curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.0 bash`.
 
 ### From a clone
 
@@ -114,10 +122,10 @@ Coming soon:
 brew install MarcLlobet/tap/semantic-git
 ```
 
-### Verify the installation
+### Did it work?
 
 ```sh
-command -v git-feat     # prints where the command was installed
+command -v git-feat     # shows where it was installed
 git feat --version      # semantic-git 0.1.0
 git feat -h             # usage and options
 ```
@@ -143,20 +151,24 @@ git feat -h             # usage and options
 git <type> [--dry-run] [<git commit options>] [<message>...]
 ```
 
-- With a message, that message is used.
-- Without a message on a ticket branch, the branch description is used.
-- Without a message on any other branch, the message is `add <type>`.
-- Any option starting with `-` is passed to `git commit`
+How the message is picked:
+
+- Got a message? That's what gets used.
+- No message, but you're on a ticket branch? The branch description is used.
+- No message, no ticket? You get `add <type>`.
+
+A few handy things:
+
+- Anything starting with `-` goes straight to `git commit`
   (`git fix -a "message"`, `git feat --amend`).
-- `--dry-run` prints the message without committing.
-- `--` ends options, so the message can begin with a dash.
-- `-h` shows help. Use `-h`, not `--help`: git itself intercepts `--help`
-  for external subcommands and looks for a man page.
+- `--dry-run` prints the message and stops.
+- `--` ends the options, so your message can start with a dash.
+- `-h` shows help. Use `-h` and not `--help`: git grabs `--help` for external
+  commands and goes looking for a man page.
 
-### Branch pattern
+### What's a ticket branch?
 
-A *ticket branch* starts with a ticket key, followed by `/` or `_` and a
-kebab-case description:
+A ticket key, then `/` or `_`, then a kebab-case description:
 
 ```regexp
 ^[A-Z][A-Z0-9]*-[0-9]+[_/]([a-z0-9]+-?)+
@@ -176,21 +188,21 @@ Good: `TAG-123/a-good-example`, `XY-56789_another-good-example`.
 
 ## Enforce it in your team
 
-`git semantic` checks that commits and branches follow the standard, locally
-and in CI.
+Writing good messages is easy now. Making sure everyone does it is `git semantic`'s
+job. It checks commits and branches, both on your machine and in CI.
 
-| Command                         | What it does                                                   |
-| ------------------------------- | -------------------------------------------------------------- |
-| `git semantic check [<range>]`  | Checks commit subjects (default: unpushed commits).            |
-| `git semantic check-branch`     | Checks the branch name (default: the current branch).          |
-| `git semantic check-message <f>`| Checks a message file. Used by the hook.                       |
-| `git semantic hooks install`    | Installs a `commit-msg` hook that rejects bad messages.        |
-| `git semantic init`             | Creates a documented [`.semantic-git`](#configuration) file.   |
-| `git semantic config`           | Shows the effective configuration.                             |
+| Command                          | What it does                                                  |
+| -------------------------------- | ------------------------------------------------------------- |
+| `git semantic check [<range>]`   | Checks commit subjects (default: the ones you haven't pushed). |
+| `git semantic check-branch`      | Checks a branch name (default: the current one).              |
+| `git semantic check-message <f>` | Checks a message file. The hook uses this.                    |
+| `git semantic hooks install`     | Adds a `commit-msg` hook that rejects bad messages.           |
+| `git semantic init`              | Creates a documented [`.semantic-git`](#configuration) file.  |
+| `git semantic config`            | Shows what's actually in effect.                              |
 
 ### In an npm project
 
-Add the package and let `npm install` align everyone's git:
+Add the package and let `npm install` set everyone's git up for you:
 
 ```sh
 npm install --save-dev semantic-git
@@ -204,17 +216,16 @@ npm install --save-dev semantic-git
 }
 ```
 
-`prepare` runs after every `npm install`, so each contributor gets the
-`commit-msg` hook automatically, and `git feat`, `git fix`, … work from the
-project's `node_modules/.bin` in npm scripts. The hook also finds
-`node_modules/.bin` on its own, so it works from any terminal or Git GUI.
+`prepare` runs after every `npm install`, so each teammate gets the
+`commit-msg` hook without lifting a finger. `git feat`, `git fix` and friends
+also work inside your npm scripts. The hook finds `node_modules/.bin` on its
+own, so it works from any terminal or Git GUI too.
 
 > [!NOTE]
-> If the project already has a `commit-msg` hook (for example from husky),
-> `hooks install` refuses to overwrite it. Call
-> `git semantic check-message "$1"` from your existing hook instead, or pass
-> `--force` to replace it. `git commit --no-verify` skips the hook, which is
-> why CI should check too.
+> Already have a `commit-msg` hook (husky, for example)? `hooks install` won't
+> overwrite it. Call `git semantic check-message "$1"` from your existing hook,
+> or pass `--force` to replace it. And remember `git commit --no-verify`
+> skips hooks, which is why CI should check as well.
 
 ### In CI (GitHub Actions)
 
@@ -234,23 +245,23 @@ jobs:
           branch: "true"                                # also check the branch name
 ```
 
-| Input     | Default | Meaning                                                   |
-| --------- | ------- | --------------------------------------------------------- |
-| `commits` | `true`  | Check the commit subjects in the pull request.            |
-| `title`   | empty   | Also check this message, typically the pull request title. |
-| `branch`  | `false` | Also check the branch name.                               |
+| Input     | Default | What it does                                               |
+| --------- | ------- | ---------------------------------------------------------- |
+| `commits` | `true`  | Checks the commit subjects in the pull request.            |
+| `title`   | empty   | Also checks this message, usually the pull request title.  |
+| `branch`  | `false` | Also checks the branch name.                               |
 | `range`   | auto    | Revision range to check (default: `origin/<base>..HEAD`). |
 
-This repository uses the action on its own pull requests.
+We use this action on our own pull requests, so it gets tested all the time. 🐶
 
-Or in any CI, after `npm ci`:
+Not on GitHub? Any CI works. After `npm ci`:
 
 ```sh
 git semantic check origin/main..HEAD
 git semantic check-branch
 ```
 
-Both exit with status 1 and explain what to fix, for example:
+When something's off, it exits with `1` and tells you how to fix it:
 
 ```text
 ✖ Invalid commit message: "add thing"
@@ -259,65 +270,65 @@ Both exit with status 1 and explain what to fix, for example:
   example:  fix(ABC-123): handle empty cart
 ```
 
-Merge, `Revert`, `fixup!` and `squash!` commits are always accepted.
+Merge, `Revert`, `fixup!` and `squash!` commits always pass.
 
 ## Configuration
 
-Run `git semantic init` to create a `.semantic-git` file at the repository
-root and commit it, so everyone shares the same rules. It uses `.gitconfig`
+Run `git semantic init` to drop a `.semantic-git` file in your repo root, then
+commit it so everyone shares the same rules. It uses regular `.gitconfig`
 syntax:
 
 ```ini
 [ticket]
-  pattern = ^[A-Z][A-Z0-9]*-[0-9]+   ; ERE matched at the start of the branch name
-  required = false                    ; require a ticket in branches and commits
+  pattern = ^[A-Z][A-Z0-9]*-[0-9]+   ; regex matched at the start of the branch name
+  required = false                    ; demand a ticket in branches and commits
 
 [commit]
   type = feat                         ; allowed types, one line each
   type = fix
 
 [branch]
-  exempt = main                       ; branches that are always allowed
-  pattern = ^(feature|bugfix)/[a-z0-9-]+$   ; replace the default branch rule
+  exempt = main                       ; branches that are always fine
+  pattern = ^(feature|bugfix)/[a-z0-9-]+$   ; swap the default branch rule for your own
 ```
 
-| Key               | Default                         | Meaning                                                              |
-| ----------------- | ------------------------------- | -------------------------------------------------------------------- |
-| `ticket.pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+`        | ERE that finds the ticket at the start of the branch name.           |
-| `ticket.required` | `false`                         | `git <type>` and the checks fail when a ticket is missing.           |
-| `commit.type`     | the ten types listed above      | Allowed commit types (repeat the key).                               |
-| `branch.exempt`   | `main`, `master`, `develop`     | Branches `check-branch` always accepts (repeat the key).             |
-| `branch.pattern`  | `<ticket>[_/]kebab-case`        | Replaces the default branch rule.                                    |
+| Key               | Default                         | What it does                                                      |
+| ----------------- | ------------------------------- | ----------------------------------------------------------------- |
+| `ticket.pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+`        | Regex that finds the ticket at the start of the branch name.      |
+| `ticket.required` | `false`                         | `git <type>` and the checks fail when there's no ticket.          |
+| `commit.type`     | the ten types listed above      | Allowed commit types (repeat the key).                            |
+| `branch.exempt`   | `main`, `master`, `develop`     | Branches `check-branch` always accepts (repeat the key).          |
+| `branch.pattern`  | `<ticket>[_/]kebab-case`        | Replaces the default branch rule.                                 |
 
-Backslashes in values must be doubled (`\\.`), as in any git config file.
-`SEMANTIC_GIT_TICKET_PATTERN` in the environment overrides `ticket.pattern`.
-Run `git semantic config` to see what is in effect.
+Two small things: backslashes in values need doubling (`\\.`), like in any git
+config file, and `SEMANTIC_GIT_TICKET_PATTERN` in your environment beats
+`ticket.pattern`. Not sure what's active? Run `git semantic config`.
 
 ## Troubleshooting
 
-- **`git: 'feat' is not a git command`**: the install directory is not on your
-  `PATH`. Run `command -v git-feat`. For the install script add `~/.local/bin`
-  to `PATH`; for npm add its global `bin` directory.
-- **`git test` (or another name) does something unexpected**: a git alias with
-  the same name wins over `git-*` executables. Check
+- **`git: 'feat' is not a git command`**: the install folder isn't on your
+  `PATH`. Run `command -v git-feat` to see. For the install script add
+  `~/.local/bin`; for npm add its global `bin` folder.
+- **`git test` (or another command) acts weird**: a git alias with the same
+  name wins over `git-*` executables. Check
   `git config --get-regexp '^alias\.'`.
-- **`nothing to commit`**: these commands wrap `git commit`, so stage first or
-  pass `-a`.
-- **A hook blocks a commit you know is fine**: use `git commit --no-verify`
-  once, or `git semantic hooks uninstall`.
-- **Upgrading from the alias version (`git-functions.sh` / `.gitconfig` aliases)**:
-  remove the `source …/git-functions.sh` line from your shell rc and the
-  `alias.feat`, `alias.fix`, … entries from your git config
-  (`git config --global --remove-section alias` if you have no other aliases).
-  Aliases take precedence over `git-*` executables.
+- **`nothing to commit`**: these commands wrap `git commit`, so stage something
+  first or pass `-a`.
+- **The hook blocks a commit you know is fine**: use `git commit --no-verify`
+  this once, or run `git semantic hooks uninstall`.
+- **Coming from the old alias version** (`git-functions.sh` / `.gitconfig`
+  aliases)? Remove the `source …/git-functions.sh` line from your shell rc and
+  the `alias.feat`, `alias.fix`, … entries from your git config
+  (`git config --global --remove-section alias` if those are your only
+  aliases). Aliases beat `git-*` executables, so leftovers will get in the way.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are tracked in
-[CHANGELOG.md](CHANGELOG.md). The documentation site is rebuilt from the
-tagged source on every release, and every pull request gets a preview at
-`/PR-<number>/`.
+Want to help? Awesome. Have a look at [CONTRIBUTING.md](CONTRIBUTING.md).
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). The docs site is rebuilt
+from the tagged source on every release, and every pull request gets its own
+preview at `/PR-<number>/`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Do what you like with it.
