@@ -1,11 +1,8 @@
 ---
-title: Enforce it in your team
-nav_order: 5
+title: Local and CI in sync
 ---
 
-{% raw %}
-
-# Enforce it in your team
+# Local and CI in sync
 
 The same `.semantic-git` decides on your machine and in CI. You commit with the
 types it lists, the commit hook stops the rest before they leave your machine, and
@@ -136,4 +133,3 @@ When something's off, it exits with `1` and tells you how to fix it:
 
 Merge, `Revert`, `fixup!` and `squash!` commits always pass.
 
-{% endraw %}

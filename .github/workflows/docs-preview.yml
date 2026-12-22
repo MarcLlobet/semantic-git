@@ -7,6 +7,9 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/build-docs.sh"
       - ".github/workflows/docs-preview.yml"
 
 permissions:
@@ -24,20 +27,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Point the docs at their preview URL
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build the docs at their preview URL
         env:
           PR: ${{ github.event.pull_request.number }}
-        run: |
-          version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
-          {
-            echo "version: ${version}-pr.${PR}"
-            echo "baseurl: /${GITHUB_REPOSITORY#*/}/PR-${PR}"
-          } >>docs/_config.yml
-
-      - uses: actions/jekyll-build-pages@v1.0.13
-        with:
-          source: ./docs
-          destination: ./_site
+        run: scripts/build-docs.sh . "/${GITHUB_REPOSITORY#*/}/PR-${PR}/" _site "$(node -p 'require("./package.json").version')-pr.${PR}"
 
       - uses: actions/upload-artifact@v7
         with:

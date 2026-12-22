@@ -17,7 +17,7 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Usage](docs/usage.md) · [Team setup](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Commands](docs/usage.md) · [Local and CI](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -143,14 +143,14 @@ list allows nothing. `[skip]` lists the bots whose commits aren't checked. That'
 the whole file, with no patterns to define. After a change, run
 `git semantic setup` again (it runs on `npm install` anyway). Details are in the
 [configuration docs](docs/configuration.md); for the hook and the GitHub Action,
-see [Enforce it in your team](docs/team.md).
+see [Local and CI in sync](docs/team.md).
 
 ## Learn more
 
 - [Examples](docs/examples.md): from one type to your own, step by step
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
-- [Usage](docs/usage.md): every command, option and example
-- [Enforce it in your team](docs/team.md): the hook, `git semantic`, GitHub Action
+- [Commands](docs/usage.md): every command, option and example
+- [Local and CI in sync](docs/team.md): the hook, `git semantic`, GitHub Action
 - [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)
 
