@@ -70,7 +70,9 @@ skips hooks, which is why CI should check as well.
 
 ```yaml
 name: Semantic git
-on: pull_request
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened] # "edited": the title changed
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -93,6 +95,13 @@ We use this action on our own pull requests, so it gets tested all the time. üê
 
 The Action only needs the committed `.semantic-git` file: the checks read the
 allowed types from it, so there is nothing to generate for it.
+
+### Skip one pull request
+
+Put `[skip]` anywhere in the pull request title, for example `[skip] Try something`,
+and the Action checks nothing: neither the commits nor the title. It passes.
+
+### Other CI
 
 Not on GitHub? Any CI works. After installing:
 

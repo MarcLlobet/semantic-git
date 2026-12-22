@@ -30,6 +30,7 @@ adheres to [Semantic Versioning](https://semver.org/).
   through to `git commit`.
 - Install via npm or `install.sh` (with `--uninstall`).
 - GitHub Action (`MarcLlobet/semantic-git`) with inputs `commits`, `title`, `range`.
+  `[skip]` in the pull request title turns the check off.
 - bats unit and integration tests (the integration suite installs the packed
   npm tarball into a throwaway project), shellcheck/shfmt linting and CI.
 - Documentation site (Markdown in `docs/`, Jekyll) on GitHub Pages, deployed

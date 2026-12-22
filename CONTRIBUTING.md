@@ -26,7 +26,7 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
 | `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
-| `scripts/`              | `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
+| `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
 
 There are no per-type files: `git semantic sync` generates the `git <type>` commands
 from the `[types]` list into `.git/semantic-git/bin`. The only place that lists the

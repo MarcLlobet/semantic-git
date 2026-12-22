@@ -56,8 +56,8 @@ fix       A bug fix
 feed      Changes to the content feed
 ```
 
-Trim the list or add your own. Without a `.semantic-git` (or for a section you leave
-out), semantic-git reads the file it ships,
+Trim the list or add your own. Without a `.semantic-git` (or without
+`[types]` in it), semantic-git reads the file it ships,
 [`config/default.semantic-git`](https://github.com/MarcLlobet/semantic-git/blob/main/config/default.semantic-git).
 
 Some other types teams use: `security`, `hotfix`, `revert`, `wip`, `i18n`, or the
@@ -100,8 +100,10 @@ renovate
 
 An entry matches the start of the commit author's name (`dependabot` covers
 `dependabot[bot]`), or the start of the message, for tools that commit as you. In the
-GitHub Action, the pull request's author counts for its title too. To skip nobody,
-leave `[skip]` empty. Merge commits, reverts and `fixup!` / `squash!` commits made by
+GitHub Action, the pull request's author counts for its title too.
+
+`[skip]` is optional: leave it empty or delete it, and nobody is skipped. To skip a
+single pull request, put [`[skip]` in its title](team.md#skip-one-pull-request). Merge commits, reverts and `fixup!` / `squash!` commits made by
 git itself always pass, so you don't list them.
 
 ## Tickets

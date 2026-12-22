@@ -90,7 +90,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "dependabot commits are skipped by default, by author" {
-  write_config '[ticket]' 'required = true'
+  git semantic init
   git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
   run git semantic check
   [ "$status" -eq 0 ]
@@ -108,11 +108,18 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 1 ]
 }
 
-@test "an empty [skip] skips nobody" {
-  write_config '[skip]' '# dependabot'
-  git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
-  run git semantic check
-  [ "$status" -eq 1 ]
+@test "no [skip], or an empty one, skips nobody and is not an error" {
+  for config in '[types]' '[skip]'; do
+    write_config "$config" '# dependabot'
+    git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
+    run git semantic check
+    [ "$status" -eq 1 ]
+    git commit -q --allow-empty -m "feat: fine"
+    run git semantic check
+    [ "$status" -eq 0 ]
+    run git semantic config
+    [ "$status" -eq 0 ]
+  done
 }
 
 @test "skipped commits count as conforming in a range check" {

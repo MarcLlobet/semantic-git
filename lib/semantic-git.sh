@@ -52,14 +52,13 @@ semantic_git_section_of() {
 }
 
 # semantic_git_section <name>: the repository's section, or the shipped config's
-# when the repository has nothing there. An empty [skip] is respected: it means
-# "skip nobody".
+# when the repository has nothing there. [skip] is optional: a .semantic-git
+# without it, or with nothing in it, skips nobody.
 semantic_git_section() {
   local file lines
   file="$(semantic_git_config_file)"
   lines="$(semantic_git_section_of "$file" "$1")"
-  if [ -z "$lines" ] && [ "$1" = skip ] && [ -n "$file" ] &&
-    grep -qi '^[[:space:]]*\[skip\]' "$file"; then
+  if [ -z "$lines" ] && [ "$1" = skip ] && [ -n "$file" ]; then
     return 0
   fi
   [ -n "$lines" ] || lines="$(semantic_git_section_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"

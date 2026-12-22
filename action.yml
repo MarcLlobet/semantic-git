@@ -26,26 +26,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Check commits
-      if: inputs.commits == 'true'
+    - name: Check
       shell: bash
       env:
         RANGE: ${{ inputs.range }}
-        BASE_REF: ${{ github.base_ref }}
-        ACTION_PATH: ${{ github.action_path }}
-      run: |
-        if [ -z "$RANGE" ] && [ -n "$BASE_REF" ]; then
-          RANGE="origin/${BASE_REF}..HEAD"
-        fi
-        "$ACTION_PATH/bin/git-semantic" check $RANGE
-    - name: Check title
-      if: inputs.title != ''
-      shell: bash
-      env:
+        COMMITS: ${{ inputs.commits }}
         TITLE: ${{ inputs.title }}
+        BASE_REF: ${{ github.base_ref }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
         SEMANTIC_GIT_AUTHOR: ${{ github.event.pull_request.user.login }}
         ACTION_PATH: ${{ github.action_path }}
-      run: |
-        file="$(mktemp)"
-        printf '%s\n' "$TITLE" >"$file"
-        "$ACTION_PATH/bin/git-semantic" check-message "$file"
+      run: '"$ACTION_PATH/scripts/action-check.sh"'
