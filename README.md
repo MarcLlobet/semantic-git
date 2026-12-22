@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/public/logo.svg" alt="" width="56">
+
 # semantic-git
 
 **Semantic commit messages for git projects.**
@@ -17,7 +19,7 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Commands](docs/usage.md) · [Local and CI](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [Local and CI](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -86,31 +88,24 @@ flowchart LR
 ## Quick start
 
 ```sh
-# 1. add it to your project
-npm install --save-dev semantic-git
-npm pkg set scripts.prepare="git semantic setup"
+npm install --save-dev semantic-git    # install
+npx git-semantic init                  # starter configuration: feat, fix, hook, commands
 
-# 2. choose your types
-git semantic init        # writes .semantic-git with feat and fix; edit it as you like
-npm run prepare          # installs the hook, generates one git command per type
-
-# 3. commit
 git switch -c ABC-123/fix-login-redirect
 git add .
-git fix                  # -> fix(ABC-123): fix login redirect
-git fix "handle null"    # -> fix(ABC-123): handle null
+git fix                                # fix(ABC-123): fix login redirect
 ```
 
 Not sure what it'll write? Add `--dry-run` and it just prints the message.
 
-The `git <type>` commands are **generated** by `git semantic setup`, so they only
-exist in a repo that has been prepared. Putting it in the `prepare` script means
-every teammate, and CI, gets them on `npm install`.
+`npx git-semantic init` is the [starter configuration](docs/starter.md): it writes
+`.semantic-git`, adds `git semantic setup` to your `prepare` script, so every
+teammate and CI get the commands on `npm install`, and prepares your clone.
 
 ## Install globally
 
 Rather have it on your machine for every repo? Install it once, then run
-`git semantic setup` in each repo you want to use it in:
+`git semantic init` in each repo you want to use it in:
 
 ```sh
 npm install -g semantic-git

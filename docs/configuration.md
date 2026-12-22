@@ -9,10 +9,10 @@ Commit it, so the whole team (and CI) shares the same rules. semantic-git has no
 types of its own: **what the file lists is all there is**. Without the file, or
 with an empty list, there are no commands and no commit passes.
 
-Start with a documented one:
+Start with the [starter configuration](starter.md):
 
 ```sh
-git semantic init
+npx git-semantic init
 ```
 
 It allows `feat` and `fix`, and lists the types teams often use as comments. Remove

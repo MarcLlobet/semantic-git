@@ -36,6 +36,7 @@ export default withMermaid(
           items: [
             { text: "Examples", link: "/examples" },
             { text: "Installation", link: "/installation" },
+            { text: "Starter configuration", link: "/starter" },
           ],
         },
         {

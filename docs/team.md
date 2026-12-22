@@ -33,7 +33,7 @@ the browser or a pull request title.
 | `git semantic check-message <f>` | Checks a message file. The hook uses this.                     |
 | `git semantic hooks install`     | Installs only the `commit-msg` hook.                           |
 | `git semantic types`             | Lists the allowed types and their descriptions.                |
-| `git semantic init`              | Creates a documented [`.semantic-git`](configuration.md) file. |
+| `git semantic init`              | The [starter configuration](starter.md): `.semantic-git`, the `prepare` script and setup. |
 | `git semantic config`            | Shows what's actually in effect.                               |
 
 ## How the commands get generated
@@ -54,11 +54,8 @@ folder isn't on it, so each one also gets a git alias pointing at it (stored in
 
 ## In an npm project
 
-Add the package and let `npm install` set everyone's git up for you:
-
-```sh
-npm install --save-dev semantic-git
-```
+The [starter configuration](starter.md) adds `git semantic setup` to the `prepare`
+script, so `npm install` sets everyone's git up:
 
 ```json
 {

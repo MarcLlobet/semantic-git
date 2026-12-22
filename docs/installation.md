@@ -11,15 +11,10 @@ Windows, use Git Bash, which comes with Git for Windows.
 
 ```sh
 npm install --save-dev semantic-git
-npm pkg set scripts.prepare="git semantic setup"
-git semantic init        # .semantic-git with feat and fix: choose your types there
-npm run prepare
 ```
 
-That's it. `prepare` runs after every `npm install` and `npm ci`, so your teammates
-and your CI get the commit hook and the `git <type>` commands too, without doing
-anything. The commands are generated in each clone, so **a repo that hasn't been
-prepared has none**. See [Local and CI in sync](team.md).
+That's the whole install: a few kB, no dependencies. Then set your project up with
+the [starter configuration](starter.md), one command.
 
 ## Globally (optional)
 
@@ -40,8 +35,7 @@ Either way you get one executable, `git-semantic`. Then, **in each repo** you wa
 to use it in:
 
 ```sh
-git semantic init        # if the repo has no .semantic-git yet
-git semantic setup
+git semantic init        # the starter configuration, once per repo
 ```
 
 It's per repo because the `git <type>` commands come from that repo's

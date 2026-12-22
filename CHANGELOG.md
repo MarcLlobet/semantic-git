@@ -8,6 +8,16 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **`git semantic init` is the whole starter configuration:** it creates
+  `.semantic-git` (or keeps yours), adds `git semantic setup` to the `prepare` script
+  of `package.json`, and prepares the clone. It can run again safely. After
+  `npm install --save-dev semantic-git`, `npx git-semantic init` is the only step.
+- `git semantic setup` adds a `git semantic` alias, so it works in a clone where
+  `git-semantic` is only in `node_modules`.
+- A new logo: six commits drawn as an S.
+
+### Changed
+
 - **The GitHub Action has no inputs.** `uses: MarcLlobet/semantic-git@v0` checks the
   commits and the title of a pull request, and fetches the commits it needs, so
   `actions/checkout` needs no `fetch-depth`. Remove `commits`, `title` and `range`
