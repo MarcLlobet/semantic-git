@@ -21,7 +21,9 @@ setup() {
   # setup generates the git <type> commands from the installed copy
   run git semantic setup
   [ "$status" -eq 0 ]
-  grep -q "$PREFIX/share/semantic-git/bin/git-semantic" .git/semantic-git/bin/git-feat
+  # (compare the tail only: Windows spells the same prefix /tmp/... and C:/...)
+  grep -q "share/semantic-git/bin/git-semantic" .git/semantic-git/bin/git-feat
+  if grep -q "$REPO_ROOT/bin/git-semantic" .git/semantic-git/bin/git-feat; then false; fi
   run git feat --dry-run
   [ "$output" = "feat: add feat" ]
 }
