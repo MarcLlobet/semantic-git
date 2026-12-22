@@ -5,12 +5,14 @@ nav_order: 1
 
 # semantic-git
 
-**Semantic commits for git, with ticket support.**
+**Semantic commit messages for git projects.**
 {: .fs-6 .fw-300 }
 
-`git fix` writes `fix(ABC-123): handle empty cart` for you: the commit type, the
-ticket and a description, taken from your branch name. The result is a history
-that release tools can read and that traces every change back to its ticket.
+A few tiny git commands (`git feat`, `git fix`, …) that write
+[Conventional Commits](https://www.conventionalcommits.org/) messages for you, so
+every commit in your project reads the same way. Tickets are supported out of the
+box: `git fix` on the branch `ABC-123/fix-login-redirect` writes
+`fix(ABC-123): fix login redirect`.
 
 Docs for release **v{{ site.version | default: "dev" }}**.
 {: .text-grey-dk-000 }
@@ -20,26 +22,25 @@ Docs for release **v{{ site.version | default: "dev" }}**.
 
 ---
 
-## What it is, and what it isn't
+## What it is
 
-semantic-git is a tiny set of git commands (`git feat`, `git fix`, …) that write
-[Conventional Commits](https://www.conventionalcommits.org/) messages that carry
-a ticket key. Optionally, `git semantic` checks that your team does the same, in
-a commit hook and in CI.
+semantic-git writes semantic commit messages, and optionally checks that your
+team does the same, in a commit hook and in CI. **Ticket support is built in:**
+if your branch is named after a ticket, its key goes in the commit scope. Without
+a ticket you still get a clean `fix: …` message.
 
-It is **not** an issue tracker. Your tickets stay in Jira, Linear, GitHub Issues
-or wherever you keep them. semantic-git just makes sure their keys end up in your
-commits, consistently.
+It isn't an issue tracker. Your tickets stay in Jira, Linear, GitHub Issues or
+wherever you keep them; semantic-git only carries their keys into your commits.
 
 ## Why
 
 | | |
 | --- | --- |
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
-| 🧵 **Tracing** | The ticket key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
+| 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🛡️ **Team alignment** | A commit hook and a CI check catch the odd message out. |
-| 🪶 **Nothing to configure** | Plain bash and git. No aliases, no shell config, no runtime. |
+| 🪶 **Zero dependencies** | Plain bash and git. No aliases, no shell config, no runtime. The npm package is a few kB. |
 
 ## Quick start
 

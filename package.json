@@ -1,7 +1,7 @@
 {
   "name": "semantic-git",
   "version": "0.1.0",
-  "description": "Semantic commits for git, with ticket support: git feat, git fix, ... write Conventional Commit messages carrying your ticket key.",
+  "description": "Semantic commit messages for git projects: git feat, git fix, ... write Conventional Commits, with ticket support built in.",
   "license": "MIT",
   "author": "Marc Llobet",
   "homepage": "https://marcllobet.github.io/semantic-git/",
@@ -15,10 +15,10 @@
     "semantic-commits",
     "conventional-commits",
     "commit-message",
+    "commit",
     "ticket",
     "jira",
     "linear",
-    "traceability",
     "changelog",
     "semantic-release",
     "cli"

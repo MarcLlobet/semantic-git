@@ -71,6 +71,36 @@ jobs:
         if: always()
         run: npm run test:integration -- --print-output-on-failure
 
+  # Informational (not in "CI OK"): comments the npm package size on pull requests.
+  size:
+    name: Package size
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - name: Measure what npm would publish, head vs base
+        run: scripts/size-report.sh . base | tee report.md >>"$GITHUB_STEP_SUMMARY"
+      - name: Comment on the pull request
+        run: |
+          marker='<!-- semantic-git-size -->'
+          id="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -F body=@report.md >/dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file report.md
+          fi
+
   # Single required check for branch protection.
   ci-ok:
     name: CI OK

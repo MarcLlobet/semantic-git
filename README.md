@@ -2,13 +2,15 @@
 
 # semantic-git
 
-**Semantic commits for git, with ticket support.**
+**Semantic commit messages for git projects.**
 
 `git fix` &nbsp;→&nbsp; `fix(ABC-123): handle empty cart`
 
 [![CI](https://img.shields.io/github/actions/workflow/status/MarcLlobet/semantic-git/ci.yml?branch=main&label=CI&logo=github)](https://github.com/MarcLlobet/semantic-git/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/semantic-git?logo=npm&color=cb3837)](https://www.npmjs.com/package/semantic-git)
 [![GitHub release](https://img.shields.io/github/v/release/MarcLlobet/semantic-git?logo=github&label=release)](https://github.com/MarcLlobet/semantic-git/releases)
+[![package size](https://img.shields.io/npm/unpacked-size/semantic-git?label=size)](https://www.npmjs.com/package/semantic-git)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
 [![npm downloads](https://img.shields.io/npm/dm/semantic-git?logo=npm&label=downloads)](https://www.npmjs.com/package/semantic-git)
 [![License: MIT](https://img.shields.io/github/license/MarcLlobet/semantic-git?color=green)](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
@@ -23,25 +25,24 @@
 
 ## What is this?
 
-You name your branches after tickets anyway (`ABC-123/fix-login-redirect`). So why
-type that ticket again in every commit message?
+semantic-git adds a few tiny git commands (`git feat`, `git fix`, …) that write
+[Conventional Commits](https://www.conventionalcommits.org/) messages for you, so
+every commit in your project reads the same way. Optionally, it helps your whole
+team stick to that style with a commit hook and a CI check.
 
-semantic-git adds a few tiny git commands (`git feat`, `git fix`, …) that read
-your branch name and write a [Conventional Commits](https://www.conventionalcommits.org/)
-message for you: the type, the ticket and a description. Optionally, it helps your
-whole team stick to the same style with a commit hook and a CI check.
-
-It is **not** an issue tracker. Your tickets stay in Jira, Linear, GitHub Issues
-or wherever you keep them. semantic-git just makes sure their keys end up in your
-commits, consistently.
+**Tickets are supported out of the box.** Name your branch after a ticket
+(`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
+description taken from the branch name. No ticket? You still get a clean
+`fix: …` message. Your tickets stay in Jira, Linear, GitHub Issues or wherever you
+keep them; semantic-git only carries their keys into your commits.
 
 | | |
 | --- | --- |
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
-| 🧵 **Tracing** | The ticket key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
+| 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🛡️ **Team alignment** | A commit hook and a CI check catch the odd message out. |
-| 🪶 **Nothing to configure** | Plain bash and git. No aliases, no shell config, no runtime. |
+| 🪶 **Zero dependencies** | Plain bash and git. No aliases, no shell config, no runtime. The npm package is a few kB. |
 
 ## Quick start
 

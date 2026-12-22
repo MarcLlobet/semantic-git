@@ -25,7 +25,7 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
 | `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
-| `scripts/`              | `add-previews.sh`: adds PR previews to the Pages site.    |
+| `scripts/`              | `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
 
 To add a commit type: copy a `bin/git-<type>` wrapper, add it to `package.json`
 `bin`, the README table and the loop in `tests/unit/semantic-git.bats`.
@@ -49,7 +49,8 @@ no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
   semantic-git itself (`.github/workflows/semantic.yml`, rules in
   `.semantic-git`). We squash-merge, so the PR title is what lands on `main`.
 - Add or update tests, and a line under **Unreleased** in `CHANGELOG.md`.
-- The `CI OK` check must pass.
+- The `CI OK` check must pass. A comment shows how the pull request changes the
+  npm package size (it should stay tiny, with zero runtime dependencies).
 
 ## Docs
 
