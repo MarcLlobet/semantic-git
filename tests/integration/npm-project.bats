@@ -67,8 +67,14 @@ JSON
 }
 
 @test "the hook still works from a shell without node_modules/.bin on PATH" {
-  PATH="/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin" run git commit --allow-empty -m "nope"
+  PATH="$(path_without_repo_bin)"
+  PATH="${PATH//"$PWD/node_modules/.bin:"/}"
+  # git itself must still be found, or the commit would fail for the wrong reason
+  command -v git >/dev/null
+  ! command -v git-semantic >/dev/null
+  run git commit --allow-empty -m "nope"
   [ "$status" -ne 0 ]
+  [[ "$output" == *"Invalid commit message"* ]]
 }
 
 @test "git <type> works end to end on a ticket branch" {

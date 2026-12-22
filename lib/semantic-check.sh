@@ -217,7 +217,8 @@ semantic_hooks() {
       cat >"$hook" <<'HOOK'
 #!/bin/sh
 # semantic-git-hook (managed by 'git semantic hooks install')
-root="$(git rev-parse --show-toplevel 2>/dev/null)" && PATH="$root/node_modules/.bin:$PATH"
+# git runs hooks from the top of the working tree, so $PWD is the project root.
+PATH="$PWD/node_modules/.bin:$PATH"
 command -v git-semantic >/dev/null 2>&1 || exit 0
 exec git-semantic check-message "$1"
 HOOK
@@ -263,14 +264,15 @@ semantic_types_list() {
 SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
 
 # The alias adds node_modules/.bin to PATH, like the hook does, so it works
-# outside npm scripts too (terminals, Git GUIs). It calls git-semantic through
-# the shell (as the hook does) rather than `git semantic`: git's own PATH lookup
-# trips over the drive-letter colon of "D:/..." paths on Windows. PATH is set in
-# its own statement, because Git Bash looks a command up with the old PATH when
-# the assignment is only a prefix of that command.
+# outside npm scripts too (terminals, Git GUIs). git runs aliases from the top
+# of the working tree, so $PWD is the project root; we avoid
+# `git rev-parse --show-toplevel` because it returns "D:/..." on Windows, whose
+# colon breaks PATH. It calls git-semantic through the shell rather than
+# `git semantic`, and sets PATH in its own statement, because Git Bash looks a
+# command up with the old PATH when the assignment is only a prefix of it.
 # shellcheck disable=SC2016 # the $(...) and $PATH must stay literal in the alias
 semantic_alias_value() {
-  printf '!: %s; PATH="$(git rev-parse --show-toplevel 2>/dev/null)/node_modules/.bin:$PATH"; git-semantic commit %s' \
+  printf '!: %s; PATH="$PWD/node_modules/.bin:$PATH"; git-semantic commit %s' \
     "$SEMANTIC_GIT_ALIAS_MARKER" "$1"
 }
 

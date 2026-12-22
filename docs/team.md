@@ -40,7 +40,7 @@ npm install --save-dev semantic-git
 ```
 
 `prepare` runs after every `npm install` (and `npm ci`), so each teammate gets the
-`commit-msg` hook, and a `git <type>` command for every [custom type](configuration.md#custom-types),
+`commit-msg` hook, and a `git <type>` command for every [custom type](configuration.md#types),
 without lifting a finger. The generated pieces live only in that clone's
 `.git` folder: nothing to commit or gitignore. `git feat`, `git fix` and friends also work inside
 your npm scripts. The hook finds `node_modules/.bin` on its own, so it works from
