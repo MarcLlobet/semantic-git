@@ -28,8 +28,8 @@
 You list the commit types your project allows in a small file, `.semantic-git`.
 semantic-git then gives you one git command per type (`git feat`, `git fix`, …)
 that writes a [Conventional Commits](https://www.conventionalcommits.org/) message
-for you, and checks the same list in a commit hook and in CI. List `fit`, `fix` and
-`tour`, and you get `git fit`, `git fix` and `git tour`, and nothing else.
+for you, and checks the same list in a commit hook and in CI. List `feat`, `fix` and
+`chore`, and you get `git feat`, `git fix` and `git chore`, and nothing else.
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
@@ -96,7 +96,7 @@ git semantic init        # writes a documented .semantic-git you can edit
 [types]
 feat   A new feature
 fix    A bug fix
-tour   Changes to the guided tour
+chore  Maintenance work
 
 [skip]
 dependabot

@@ -31,7 +31,7 @@ your clone and can never be committed. Git only finds commands on `PATH`, and th
 folder isn't on it, so each one also gets a git alias pointing at it (stored in
 `.git/config`, also local).
 
-- List `fit`, `fix` and `tour`, and you get exactly those three commands.
+- List `feat`, `fix` and `chore`, and you get exactly those three commands.
 - Remove one from the list and run `setup` again: its command is removed.
 - **No `prepare`, no commands.** A fresh clone has none until `setup` has run,
   which is why it belongs in your `prepare` script.

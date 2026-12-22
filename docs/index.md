@@ -40,7 +40,7 @@ wherever you keep them; semantic-git only carries their keys into your commits.
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 🧩 **Your own types** | The commands come from your config, not from a fixed list: list `fit`, `fix` and `tour` and you get exactly those three. |
+| 🧩 **Your own types** | The commands come from your config, not from a fixed list: list `feat`, `fix` and `chore` and you get exactly those three. |
 | 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Bots like dependabot can be skipped. |
 | 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
 

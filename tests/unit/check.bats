@@ -316,19 +316,26 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "sync generates exactly the listed types, and nothing else" {
-  write_config '[types]' 'fit' 'fix' 'tour'
+  write_config '[types]' 'feat' 'fix' 'chore'
   run git semantic sync
   [ "$status" -eq 0 ]
-  [[ "$output" == *"+ added: git fit"* ]] || false
-  [[ "$output" == *"+ added: git tour"* ]] || false
-  [[ "$output" == *"- removed: git feat"* ]] || false
-  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-fit git-fix git-tour " ]
-  run git tour --allow-empty
+  # the other seven defaults lose their command
+  [[ "$output" == *"- removed: git perf"* ]] || false
+  [[ "$output" == *"- removed: git ci"* ]] || false
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-chore git-feat git-fix " ]
+  run git chore --allow-empty
   [ "$status" -eq 0 ]
-  [ "$(last_message)" = "tour: add tour" ]
-  run git feat --dry-run
+  [ "$(last_message)" = "chore: add chore" ]
+  run git perf --dry-run
   [ "$status" -ne 0 ]
   [[ "$output" == *"not a git command"* ]] || false
+}
+
+@test "listing a type that was not there adds exactly that command" {
+  write_config '[types]' 'feat' 'fix' 'chore' 'feed  Changes to the content feed'
+  run git semantic sync
+  [[ "$output" == *"+ added: git feed"* ]] || false
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-chore git-feat git-feed git-fix " ]
 }
 
 @test "sync is idempotent" {

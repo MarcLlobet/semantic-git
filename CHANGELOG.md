@@ -14,7 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/).
   and generates one `git <type>` command for every type in `.semantic-git`, and
   only those. They are written to `.git/semantic-git/bin` (local, never
   committed) and reached through git aliases; nothing is shipped per type, so
-  `fit`, `fix` and `tour` give you exactly `git fit`, `git fix` and `git tour`.
+  `feat`, `fix` and `chore` give you exactly `git feat`, `git fix` and `git chore`.
   `git semantic sync` generates only the commands.
 - `git semantic commit <type>` commits with any allowed type, no setup needed.
 - `git semantic check`, `check-message`, `types`, `init` and `config`, to enforce
