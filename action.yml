@@ -18,9 +18,8 @@ inputs:
     default: "true"
   title:
     description: >-
-      A message to check as well, typically the pull request title
-      (${{ github.event.pull_request.title }}), since squash merges use it
-      as the commit message.
+      A message to check as well, typically the pull request title,
+      since squash merges use it as the commit message.
     required: false
     default: ""
   branch:
