@@ -37,7 +37,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Pick the docs to publish (latest release, else main)
         id: ref
@@ -47,7 +47,7 @@ jobs:
           tag="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
           echo "tag=${tag:-main}" >>"$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.ref.outputs.tag }}
           path: release
