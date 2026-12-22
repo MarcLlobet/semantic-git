@@ -257,10 +257,12 @@ SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
 # The alias adds node_modules/.bin to PATH, like the hook does, so it works
 # outside npm scripts too (terminals, Git GUIs). It calls git-semantic through
 # the shell (as the hook does) rather than `git semantic`: git's own PATH lookup
-# trips over the drive-letter colon of "D:/..." paths on Windows.
+# trips over the drive-letter colon of "D:/..." paths on Windows. PATH is set in
+# its own statement, because Git Bash looks a command up with the old PATH when
+# the assignment is only a prefix of that command.
 # shellcheck disable=SC2016 # the $(...) and $PATH must stay literal in the alias
 semantic_alias_value() {
-  printf '!: %s; PATH="$(git rev-parse --show-toplevel 2>/dev/null)/node_modules/.bin:$PATH" git-semantic commit %s' \
+  printf '!: %s; PATH="$(git rev-parse --show-toplevel 2>/dev/null)/node_modules/.bin:$PATH"; git-semantic commit %s' \
     "$SEMANTIC_GIT_ALIAS_MARKER" "$1"
 }
 
