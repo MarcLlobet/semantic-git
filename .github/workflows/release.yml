@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 
-# Order: CI -> GitHub Release -> npm and docs.
+# Order: CI -> GitHub Release -> npm. Pages (pages.yml) deploys the docs after this run.
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
@@ -57,14 +57,3 @@ jobs:
           else
             npm publish --access public
           fi
-
-  docs:
-    name: Publish docs for this release
-    needs: release
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - name: Build the docs source from the tagged Markdown
-        run: VERSION="${GITHUB_REF_NAME#v}" scripts/build-site.sh
-      - name: Publish to the gh-pages branch (PR previews are kept)
-        run: scripts/publish-pages.sh publish _site

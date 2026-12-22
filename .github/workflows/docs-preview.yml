@@ -1,0 +1,46 @@
+name: Docs preview
+
+# Builds the docs of a pull request that changes them. Publishing is the other
+# half (pages.yml): this one runs the pull request's code, so it has no
+# permission to publish anything.
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs-preview.yml"
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces its run.
+concurrency:
+  group: docs-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Point the docs at their preview URL
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
+          {
+            echo "version: ${version}-pr.${PR}"
+            echo "baseurl: /${GITHUB_REPOSITORY#*/}/PR-${PR}"
+          } >>docs/_config.yml
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: _site
+          retention-days: 30

@@ -1,5 +1,5 @@
 name: semantic-git check
-description: Check that commits (and optionally the branch name) follow the semantic-git standard.
+description: Check that commits, and optionally the PR title and branch name, follow semantic commits with tickets.
 author: Marc Llobet
 branding:
   icon: check-circle

@@ -1,0 +1,109 @@
+name: Pages
+
+# Deploys the docs of the latest release plus the previews of every open pull
+# request, and comments the preview link on the pull request. Pages replaces
+# the whole site on each deploy, so the preview of a closed PR is gone on the
+# next one. It runs main's code, not a pull request's (workflow_run), and only
+# publishes previews of branches in this repository.
+on:
+  workflow_run:
+    workflows: [Release, Docs preview]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer deploy replaces one still waiting; one already deploying finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository) }}
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+      contents: read
+      pull-requests: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Pick the docs to publish (latest release, else main)
+        id: ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+          echo "tag=${tag:-main}" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.ref.outputs.tag }}
+          path: release
+
+      - name: Write the release version into the docs
+        env:
+          TAG: ${{ steps.ref.outputs.tag }}
+        run: |
+          echo "version: ${TAG#v}" >>release/docs/_config.yml
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./release/docs
+          destination: ./_site
+
+      # jekyll-build-pages runs as root; the next steps need to write here.
+      - run: sudo chown -R "$USER:$USER" _site
+
+      # A problem with a preview must not stop the website.
+      - name: Add the previews of open pull requests
+        continue-on-error: true
+        run: scripts/add-previews.sh _site
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  comment:
+    name: Comment the preview link
+    needs: deploy
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Docs preview'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          [ -n "$PR" ] || { echo "no pull request on this run"; exit 0; }
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          url="https://${owner}.github.io/${GITHUB_REPOSITORY#*/}/PR-${PR}/"
+          marker='<!-- semantic-git-docs-preview -->'
+          body="${marker}"$'\n'"📖 **Docs preview** for \`${SHA:0:7}\`: ${url}"
+          id="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" >/dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$body"
+          fi

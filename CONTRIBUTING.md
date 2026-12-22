@@ -24,7 +24,8 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
-| `scripts/`, `site/`     | Docs site assembly and publishing (see below).            |
+| `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
+| `scripts/`              | `add-previews.sh`: adds PR previews to the Pages site.    |
 
 To add a commit type: copy a `bin/git-<type>` wrapper, add it to `package.json`
 `bin`, the README table and the loop in `tests/unit/semantic-git.bats`.
@@ -52,11 +53,17 @@ no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
 
 ## Docs
 
-The docs site is plain Markdown (`README.md`, `CHANGELOG.md`,
-`CONTRIBUTING.md`) rendered by GitHub Pages with Jekyll; there is nothing to
-install. `scripts/build-site.sh` assembles the source, and every pull request
-gets a preview at `/PR-<number>/` (only for branches in this repository).
-Releases publish the site root. Both go to the `gh-pages` branch.
+The docs are plain Markdown in `docs/`, rendered with Jekyll (the
+[just-the-docs](https://just-the-docs.com/) theme) and published to GitHub Pages
+with Actions; there is nothing to install. Two workflows split the work, the
+same way as in [ts-only](https://github.com/MarcLlobet/ts-only):
+
+- `docs-preview.yml` builds the docs of a pull request that touches `docs/`,
+  with a read-only token, and uploads them as an artifact.
+- `pages.yml` runs from `main` (after a preview build or a release). It deploys
+  the docs of the latest release plus the previews of all open pull requests at
+  `/PR-<number>/` (`scripts/add-previews.sh`), and comments the link. Previews
+  only exist for branches in this repository, and vanish when the PR closes.
 
 ## Releasing (maintainers)
 
@@ -64,12 +71,12 @@ Releases publish the site root. Both go to the `gh-pages` branch.
    bump `version` in `package.json`, the only place the version lives.
 2. Merge, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The **Release** workflow runs CI, checks the tag matches `package.json`,
-   creates the GitHub Release, moves the `v0`-style major tag, publishes to npm
-   and publishes the docs.
+   creates the GitHub Release, moves the `v0`-style major tag and publishes to
+   npm. When it finishes, **Pages** deploys the docs of that release.
 
 ### One-time setup
 
-- Settings → Pages → Source: "Deploy from a branch", `gh-pages`, `/ (root)`.
+- Settings → Pages → Source: **GitHub Actions**.
 - npm: publish the first version by hand (`npm login && npm publish --access public`),
   then add a Trusted Publisher on npmjs.com: GitHub Actions, user `MarcLlobet`,
   repo `semantic-git`, workflow `release.yml`, no environment.

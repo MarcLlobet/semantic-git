@@ -1,0 +1,19 @@
+# Jekyll config for the docs, built by .github/workflows/docs-preview.yml (pull
+# requests) and pages.yml (releases). CI appends `version:` and, for previews, `baseurl:`.
+title: semantic-git
+description: Semantic commits for git, with ticket support.
+remote_theme: just-the-docs/just-the-docs@v0.10.0
+plugins:
+  - jekyll-remote-theme
+  - jekyll-seo-tag
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+heading_anchors: true
+search_enabled: true
+aux_links:
+  GitHub: https://github.com/MarcLlobet/semantic-git
+  npm: https://www.npmjs.com/package/semantic-git
+  Changelog: https://github.com/MarcLlobet/semantic-git/releases
+aux_links_new_tab: true

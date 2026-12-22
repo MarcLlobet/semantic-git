@@ -1,7 +1,7 @@
 {
   "name": "semantic-git",
   "version": "0.1.0",
-  "description": "Git subcommands (git feat, git fix, ...) that write consistent conventional commit messages from your branch name.",
+  "description": "Semantic commits for git, with ticket support: git feat, git fix, ... write Conventional Commit messages carrying your ticket key.",
   "license": "MIT",
   "author": "Marc Llobet",
   "homepage": "https://marcllobet.github.io/semantic-git/",
@@ -12,11 +12,16 @@
   "bugs": "https://github.com/MarcLlobet/semantic-git/issues",
   "keywords": [
     "git",
+    "semantic-commits",
     "conventional-commits",
-    "commit",
+    "commit-message",
+    "ticket",
     "jira",
-    "cli",
-    "semantic"
+    "linear",
+    "traceability",
+    "changelog",
+    "semantic-release",
+    "cli"
   ],
   "bin": {
     "git-feat": "bin/git-feat",
