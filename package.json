@@ -37,9 +37,17 @@
     "test": "bats -r tests/unit tests/integration",
     "test:unit": "bats -r tests/unit",
     "test:integration": "bats -r tests/integration",
-    "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts"
+    "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
-    "bats": "^1.11.0"
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "bats": "^1.11.0",
+    "mermaid": "^11.17.2",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
   }
 }

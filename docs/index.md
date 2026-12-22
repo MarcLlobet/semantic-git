@@ -1,52 +1,49 @@
 ---
-title: Home
-nav_order: 1
+layout: home
+title: semantic-git
+
+hero:
+  name: semantic-git
+  text: Your commit types, as git commands.
+  tagline: List the types your project allows in one file. Each one becomes a command that writes the message for you, and your machine and CI check commits against that same list.
+  actions:
+    - theme: brand
+      text: See the examples
+      link: /examples
+    - theme: alt
+      text: Install
+      link: /installation
+    - theme: alt
+      text: GitHub
+      link: https://github.com/MarcLlobet/semantic-git
+
+features:
+  - title: No built-in types
+    details: List only feat and you get only git feat. Add fix, or a word of your own like feed, and the command follows.
+    link: /examples
+    linkText: Start from one type
+  - title: Tickets come from the branch
+    details: On ABC-123/fix-login-redirect, git fix writes fix(ABC-123) fix login redirect. With no ticket, a clean fix message.
+    link: /usage#where-the-ticket-comes-from
+    linkText: How it reads branches
+  - title: Same rules, locally and in CI
+    details: A commit hook stops bad messages on your machine. One line in GitHub Actions checks the pull request against the same file.
+    link: /team
+    linkText: Set it up for a team
 ---
 
-# semantic-git
+<div class="badges">
 
-**Semantic commit messages for git projects.**
-{: .fs-6 .fw-300 }
+[![npm version](https://img.shields.io/npm/v/semantic-git?logo=npm&color=0e7c86)](https://www.npmjs.com/package/semantic-git)
+[![CI](https://img.shields.io/github/actions/workflow/status/MarcLlobet/semantic-git/ci.yml?branch=main&label=CI&logo=github)](https://github.com/MarcLlobet/semantic-git/actions/workflows/ci.yml)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-0e7c86)](https://github.com/MarcLlobet/semantic-git/blob/main/package.json)
+[![package size](https://img.shields.io/npm/unpacked-size/semantic-git?label=size&color=0e7c86)](https://www.npmjs.com/package/semantic-git)
+[![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](./installation.md)
+[![License: MIT](https://img.shields.io/github/license/MarcLlobet/semantic-git?color=0e7c86)](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE)
 
-You write the commit types your project allows in `.semantic-git`, and each one
-becomes a git command that writes a
-[Conventional Commits](https://www.conventionalcommits.org/) message for you. There
-are no built-in types: list only `feat`, and you get only `git feat`.
+</div>
 
-Docs for release **v{{ site.version | default: "dev" }}**.
-{: .text-grey-dk-000 }
-
-[See examples](examples.md){: .btn .btn-primary .mr-2 }
-[Install](installation.md){: .btn .mr-2 }
-[View on GitHub](https://github.com/MarcLlobet/semantic-git){: .btn }
-
----
-
-## What it is
-
-semantic-git writes semantic commit messages, and checks that your team does the
-same. **Ticket support is built in:** if your branch is named after a ticket, its
-key goes in the commit scope. Without a ticket you still get a clean `fix: …`
-message.
-
-It isn't an issue tracker. Your tickets stay in Jira, Linear or
-wherever you keep them; semantic-git only carries their keys into your commits.
-
-## Why
-
-| | |
-| --- | --- |
-| 🧩 **Your own types** | The commands come from your list, not from a fixed one: one type, ten, or words of your own. |
-| 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
-| 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
-| ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 🛡️ **Local and CI in sync** | The commit hook and the CI check read the same committed file. |
-| 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
-
-## The same rules, locally and in CI
-
-Your types live in one committed file. Your machine and your CI both read it, so
-what passes locally passes in CI:
+## One file, read in two places
 
 ```mermaid
 flowchart LR
@@ -60,13 +57,12 @@ flowchart LR
   ci --> main
 ```
 
-- **Locally**, `git feat` and `git fix` write the message, and the commit hook
-  stops any other (its own hook, or [one line in Husky's](team.md#in-an-npm-project)).
-- **In CI**, one line checks every commit of a pull request, and its title:
+Locally, `git feat` and `git fix` write the message, and the commit hook stops any
+other. In CI, one line checks every commit of a pull request, and its title:
 
-  ```yaml
-  - uses: MarcLlobet/semantic-git@v0
-  ```
+```yaml
+- uses: MarcLlobet/semantic-git@v0
+```
 
 ## Quick start
 
@@ -78,10 +74,7 @@ npm run prepare          # installs the hook, generates one git command per type
 
 git switch -c ABC-123/fix-login-redirect
 git add .
-git fix                  # -> fix(ABC-123): fix login redirect
+git fix                  # fix(ABC-123): fix login redirect
 ```
 
-New to it? The [examples](examples.md) start from a single type.
-
-Next: [Installation](installation.md), [Usage](usage.md),
-[Enforce it in your team](team.md) and [Configuration](configuration.md).
+New to it? The [examples](./examples.md) start from a single type.

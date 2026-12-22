@@ -1,9 +1,8 @@
 ---
-title: Usage
-nav_order: 4
+title: Commands
 ---
 
-# Usage
+# Commands
 
 ```text
 git <type> [--dry-run] [<git commit options>] [<message>...]

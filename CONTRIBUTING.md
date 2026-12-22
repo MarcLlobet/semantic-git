@@ -25,8 +25,8 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
-| `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
-| `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
+| `docs/`                 | The docs site (VitePress). See "Docs" below.              |
+| `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment), `build-docs.sh` (the docs site). |
 
 There are no per-type files and no built-in types: `git semantic sync` generates the
 `git <type>` commands from the `[types]` list of the repository's `.semantic-git`
@@ -58,10 +58,18 @@ the Actions tab (`.github/workflows/windows.yml`), because there they take minut
 
 ## Docs
 
-The docs are plain Markdown in `docs/`, rendered with Jekyll (the
-[just-the-docs](https://just-the-docs.com/) theme) and published to GitHub Pages
-with Actions; there is nothing to install. Two workflows split the work, the
-same way as in [ts-only](https://github.com/MarcLlobet/ts-only):
+The docs are Markdown in `docs/`, built with [VitePress](https://vitepress.dev/)
+and published to GitHub Pages with Actions. The site's settings and sidebar are in
+`docs/.vitepress/config.mts`, its look in `docs/.vitepress/theme/`. VitePress,
+Mermaid and the fonts are dev dependencies only: the npm package still has none.
+
+```sh
+npm run docs:dev     # live preview at http://localhost:5173/semantic-git/
+npm run docs:build   # what CI builds (scripts/build-docs.sh)
+```
+
+Two workflows split the work, the same way as in
+[ts-only](https://github.com/MarcLlobet/ts-only):
 
 - `docs-preview.yml` builds the docs of a pull request that touches `docs/`,
   with a read-only token, and uploads them as an artifact.

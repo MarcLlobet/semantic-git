@@ -1,0 +1,150 @@
+/* The lanes of `git log --graph` give the brand its teal; commit types are amber. */
+:root {
+  --sg-teal: #0e7c86;
+  --sg-teal-dark: #0a5f67;
+  --sg-amber: #b7791f;
+  --sg-red: #c2410c;
+
+  --vp-c-brand-1: var(--sg-teal);
+  --vp-c-brand-2: var(--sg-teal-dark);
+  --vp-c-brand-3: var(--sg-teal);
+  --vp-c-brand-soft: rgba(14, 124, 134, 0.12);
+
+  --vp-font-family-base: "Instrument Sans Variable", system-ui, sans-serif;
+  --vp-font-family-mono: "Commit Mono", ui-monospace, monospace;
+
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+  --vp-button-brand-bg: var(--sg-teal);
+  --vp-button-brand-hover-bg: var(--sg-teal-dark);
+
+  --sg-term-bg: #f3f6f7;
+  --sg-term-line: #d9e2e4;
+}
+
+.dark {
+  --sg-teal: #4cc3cb;
+  --sg-teal-dark: #7fd6dc;
+  --sg-amber: #e3a84a;
+  --sg-red: #f08a5d;
+  --vp-c-brand-soft: rgba(76, 195, 203, 0.14);
+  --vp-button-brand-text: #0b1d1f;
+  --vp-button-brand-hover-text: #0b1d1f;
+  --sg-term-bg: #161b1d;
+  --sg-term-line: #2a3336;
+}
+
+/* Hero: the name is set in the mono face, as it is typed. */
+.VPHero .name {
+  font-family: var(--vp-font-family-mono);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.VPHero .text {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  max-width: 14em;
+}
+.VPHero .tagline {
+  max-width: 34em;
+}
+
+/* The terminal picture beside the hero text */
+.hero-log {
+  margin: 0;
+  width: min(100%, 420px);
+  display: grid;
+  gap: 10px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.hero-log .pane {
+  background: var(--sg-term-bg);
+  border: 1px solid var(--sg-term-line);
+  border-radius: 6px;
+  padding: 10px 14px 12px;
+}
+.hero-log .file {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  border-bottom: 1px solid var(--sg-term-line);
+  padding-bottom: 6px;
+}
+.hero-log pre {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--vp-c-text-1);
+}
+.hero-log .dim { color: var(--vp-c-text-2); }
+.hero-log .type { color: var(--sg-amber); font-weight: 700; }
+.hero-log .ok { color: var(--sg-teal); font-weight: 700; }
+.hero-log .bad { color: var(--sg-red); }
+.hero-log .sha { color: var(--sg-amber); }
+
+/* VitePress centres the hero image in a circle-shaped glow: ours is a plain block. */
+.VPHero .image-bg { display: none; }
+.VPHero .image-container {
+  width: auto;
+  height: auto;
+  transform: none;
+}
+@media (min-width: 960px) {
+  .VPHero .image { margin: -8px -24px 0 0; }
+}
+/* On a phone the picture comes after the text, not over it. */
+@media (max-width: 959px) {
+  .VPHero .image { order: 2; margin: 40px 0 0; }
+  .VPHero .image-container { display: flex; justify-content: center; }
+}
+.hero-log { text-align: left; }
+
+/* Features: plain columns divided by a line, not cards. */
+.VPFeatures .VPFeature {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--sg-teal);
+  border-radius: 0;
+}
+.VPFeatures .VPFeature .box { padding: 18px 4px 0; }
+
+/* Badges in a row, as on GitHub */
+.vp-doc .badges { margin-top: 40px; }
+.vp-doc .badges p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.vp-doc .badges img { display: inline-block; height: 20px; }
+
+/* Code: a touch more contrast and the mono face's own spacing */
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--sg-term-line);
+}
+.vp-doc :not(pre) > code {
+  font-size: 0.9em;
+}
+.vp-doc table { display: table; width: 100%; }
+
+/* What a command prints (```text blocks): set apart from the commands themselves. */
+.vp-doc div.language-text {
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--sg-teal);
+  border-radius: 0;
+  margin-top: -8px;
+}
+.vp-doc div.language-text > span.lang { display: none; }
+.vp-doc div.language-text pre { padding: 10px 20px; }
+
+/* Mermaid diagrams: the brand line on the boxes */
+.vp-doc .mermaid { margin: 24px 0; text-align: center; }
+/* Mermaid puts its labels in <p>: without the page's paragraph spacing,
+   they fit the boxes Mermaid measured. */
+.vp-doc .mermaid p,
+.vp-doc .mermaid span {
+  margin: 0;
+  line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}

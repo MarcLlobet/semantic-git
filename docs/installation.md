@@ -1,6 +1,5 @@
 ---
 title: Installation
-nav_order: 3
 ---
 
 # Installation
@@ -20,7 +19,7 @@ npm run prepare
 That's it. `prepare` runs after every `npm install` and `npm ci`, so your teammates
 and your CI get the commit hook and the `git <type>` commands too, without doing
 anything. The commands are generated in each clone, so **a repo that hasn't been
-prepared has none**. See [Enforce it in your team](team.md).
+prepared has none**. See [Local and CI in sync](team.md).
 
 ## Globally (optional)
 
