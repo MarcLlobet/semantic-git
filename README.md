@@ -229,8 +229,19 @@ jobs:
         with:
           fetch-depth: 0
       - uses: MarcLlobet/semantic-git@v0
-        # optional: with: { branch: "true" } to also check the branch name
+        with:
+          title: ${{ github.event.pull_request.title }} # squash merges use it
+          branch: "true"                                # also check the branch name
 ```
+
+| Input     | Default | Meaning                                                   |
+| --------- | ------- | --------------------------------------------------------- |
+| `commits` | `true`  | Check the commit subjects in the pull request.            |
+| `title`   | empty   | Also check this message, typically the pull request title. |
+| `branch`  | `false` | Also check the branch name.                               |
+| `range`   | auto    | Revision range to check (default: `origin/<base>..HEAD`). |
+
+This repository uses the action on its own pull requests.
 
 Or in any CI, after `npm ci`:
 
@@ -304,7 +315,8 @@ Run `git semantic config` to see what is in effect.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are tracked in
 [CHANGELOG.md](CHANGELOG.md). The documentation site is rebuilt from the
-tagged source on every release.
+tagged source on every release, and every pull request gets a preview at
+`/PR-<number>/`.
 
 ## License
 

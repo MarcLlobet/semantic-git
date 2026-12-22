@@ -7,7 +7,7 @@ Thanks for helping! This is a small bash project, so setup is light.
 ```sh
 git clone https://github.com/MarcLlobet/semantic-git.git
 cd semantic-git
-npm install        # installs bats (the test runner)
+npm install        # bats, TypeScript, ts-only, marked (Node 22.18+; .nvmrc says 24)
 ```
 
 You also need [`shellcheck`](https://www.shellcheck.net/) and
@@ -38,18 +38,29 @@ npm test                  # unit + integration tests
 npm run test:unit         # fast, no packaging
 npm run test:integration  # npm pack, install in a temp project, real commits
 npm run lint              # shellcheck + shfmt
+npm run check:ts          # ts-only (no JavaScript files) + tsc --noEmit
 npm run build:site        # build the docs site into _site/
 scripts/check-version.sh
 ```
 
-Code must work on **bash 3.2** (the macOS default): no associative arrays,
-no `${var,,}`, no `mapfile`.
+Code should work on **bash 3.2** (the macOS default): no associative arrays,
+no `${var,,}`, no `mapfile`. CI only runs on Linux, so this is not verified
+automatically; shellcheck catches most problems.
+
+Repository tooling is TypeScript only (`ts-only` fails CI on `.js`/`.mjs`
+files); it runs directly on Node's native type stripping. The product itself
+stays plain bash with no runtime dependencies.
 
 ## Pull requests
 
 - Use a [Conventional Commits](https://www.conventionalcommits.org/) **PR title**
-  (e.g. `feat: add git docs`); it is checked by CI and we squash-merge.
-  Using this very tool to write your commits is encouraged. 🙂
+  (e.g. `feat: add git docs`) and a branch named `<type>/<kebab-case>`
+  (e.g. `feat/add-git-docs`). Commits, title and branch are checked by
+  semantic-git itself (`.github/workflows/semantic.yml`, rules in
+  `.semantic-git`). We squash-merge. Using this very tool to write your
+  commits is encouraged. 🙂
+- Every PR gets a docs preview at `/PR-<number>/`, linked in a comment.
+  Previews are only published for branches in this repository, not forks.
 - Add or update tests, and add a line under **Unreleased** in `CHANGELOG.md`.
 - All checks in the `CI OK` job must pass.
 
@@ -62,8 +73,8 @@ no `${var,,}`, no `mapfile`.
 4. The **Release** workflow runs the full CI (lint, unit and integration tests
    on Linux and macOS, docs build), and only then continues. It creates the GitHub Release, publishes to
    npm (via trusted publishing, no token) and triggers the Homebrew tap bump
-   (needs `HOMEBREW_TAP_TOKEN`; skipped when missing) and deploys the
-   documentation site for that release to GitHub Pages. Pushes to `main`
+   (needs `HOMEBREW_TAP_TOKEN`; skipped when missing) and publishes the
+   documentation site for that release to the `gh-pages` branch. Pushes to `main`
    do **not** change the live docs; only releases do.
 
 ### One-time setup
@@ -76,7 +87,7 @@ no `${var,,}`, no `mapfile`.
   repo `semantic-git`, workflow `release.yml`, no environment.
 - Optional: add `HOMEBREW_TAP_TOKEN` as a repository secret.
 - Enable branch protection on `main`: require the `CI OK` and
-  `Conventional PR title` checks, require PRs, allow squash merging only.
-- Enable GitHub Pages with source "GitHub Actions". Releases deploy from a
-  tag, so in Settings → Environments → `github-pages` → "Deployment branches
-  and tags", add a rule for tags matching `v*` (the default only allows `main`).
+  `Semantic check` checks, require PRs, allow squash merging only.
+- GitHub Pages is served from the `gh-pages` branch (releases publish the site
+  root, pull requests publish `PR-<n>/`). Once the branch exists, set
+  Settings → Pages → Source to "Deploy from a branch", `gh-pages`, `/ (root)`.

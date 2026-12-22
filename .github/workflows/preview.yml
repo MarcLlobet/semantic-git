@@ -1,0 +1,58 @@
+name: Docs preview
+
+# Publishes the docs of every pull request to <site>/PR-<n>/ on the gh-pages
+# branch and comments the link. The folder is removed when the PR closes.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: PR docs preview
+    # Forks get a read-only token, so they cannot publish previews.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and publish the preview
+        if: github.event.action != 'closed'
+        run: |
+          npm ci
+          version="$(node -p "require('./package.json').version")"
+          VERSION="${version}-pr.${PR}" npm run build:site
+          scripts/publish-pages.sh publish _site "PR-${PR}"
+
+      - name: Remove the preview
+        if: github.event.action == 'closed'
+        run: scripts/publish-pages.sh remove "PR-${PR}"
+
+      - name: Comment the preview link
+        run: |
+          owner="$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          url="https://${owner}.github.io/${GITHUB_REPOSITORY#*/}/PR-${PR}/"
+          marker='<!-- semantic-git-docs-preview -->'
+          if [ "${{ github.event.action }}" = "closed" ]; then
+            body="${marker}"$'\n'"📖 Docs preview removed (PR closed)."
+          else
+            sha="${{ github.event.pull_request.head.sha }}"
+            body="${marker}"$'\n'"📖 **Docs preview** for \`${sha:0:7}\`: ${url}"$'\n\n'"It can take a minute for GitHub Pages to pick up a new version."
+          fi
+          id="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" >/dev/null
+          else
+            gh pr comment "$PR" --body "$body"
+          fi

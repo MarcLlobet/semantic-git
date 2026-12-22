@@ -1,0 +1,9 @@
+# semantic-git checks itself. See https://github.com/MarcLlobet/semantic-git#configuration
+
+[ticket]
+	required = false
+
+[branch]
+	exempt = main
+	# <type>/<kebab-case>, plus branches created by Dependabot.
+	pattern = ^((feat|fix|chore|test|refactor|docs|style|perf|build|ci)/[a-z0-9-]+|dependabot/.+)$

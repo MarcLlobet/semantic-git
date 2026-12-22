@@ -26,7 +26,8 @@ adheres to [Semantic Versioning](https://semver.org/).
 - bats unit and integration tests (the integration suite installs the packed
   npm tarball into a throwaway project), shellcheck/shfmt linting and CI.
 - Documentation site on GitHub Pages, rebuilt from the tagged source on each
-  release.
+  release, plus a preview of every pull request at `/PR-<number>/`.
+- GitHub Action inputs `commits`, `title` and `branch`.
 
 ### Changed
 

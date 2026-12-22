@@ -107,9 +107,15 @@ semantic_check_branch_name() {
   if printf '%s\n' "$branch" | grep -E -q "$regex"; then
     return 0
   fi
-  semantic_check_fail "Invalid branch name: \"$branch\"" \
-    "expected: <TICKET>/<kebab-case-description>, e.g. ABC-123/fix-login" \
-    "pattern:  $regex"
+  if [ -n "$custom" ]; then
+    semantic_check_fail "Invalid branch name: \"$branch\"" \
+      "expected: a name matching branch.pattern in .semantic-git" \
+      "pattern:  $regex"
+  else
+    semantic_check_fail "Invalid branch name: \"$branch\"" \
+      "expected: <TICKET>/<kebab-case-description>, e.g. ABC-123/fix-login" \
+      "pattern:  $regex"
+  fi
 }
 
 semantic_check_branch_cmd() {

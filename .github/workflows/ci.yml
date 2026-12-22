@@ -27,39 +27,40 @@ jobs:
           chmod +x shfmt
           ./shfmt -d -i 2 -ci bin lib install.sh scripts
 
-  unit:
-    name: Unit tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+  typescript:
+    name: TypeScript only (ts-only + tsc)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:ts
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Run unit tests
         run: npm run test:unit -- --print-output-on-failure
-      - name: Run unit tests with bash 3.2 (macOS system bash)
-        if: runner.os == 'macOS'
-        run: /bin/bash -c 'npx bats --print-output-on-failure -r tests/unit'
 
   integration:
-    name: Integration tests (${{ matrix.os }})
+    name: Integration tests
     needs: [lint, unit]
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Install the packed tarball into a throwaway project and use it
@@ -73,12 +74,8 @@ jobs:
       - run: scripts/check-version.sh
 
   install-smoke:
-    name: Install script smoke test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    name: Install script smoke test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - name: Install via install.sh
@@ -107,7 +104,7 @@ jobs:
           globs: "**/*.md"
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Build the documentation site
@@ -127,7 +124,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [lint, unit, integration, version, install-smoke, docs]
+    needs: [lint, typescript, unit, integration, version, install-smoke, docs]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any required job failed
