@@ -66,6 +66,29 @@ jobs:
       - name: Install the packed tarball into a throwaway project and use it
         run: npm run test:integration -- --print-output-on-failure
 
+  # Informational: runs the suites in Git Bash (Git for Windows). It is not part
+  # of "CI OK", so a failure here never blocks a merge; it just tells us the truth.
+  windows:
+    name: Windows (Git Bash, informational)
+    runs-on: windows-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        continue-on-error: true
+        run: npm run test:unit -- --print-output-on-failure
+      - name: Integration tests
+        continue-on-error: true
+        run: npm run test:integration -- --print-output-on-failure
+
   version:
     name: Version consistency
     runs-on: ubuntu-latest
