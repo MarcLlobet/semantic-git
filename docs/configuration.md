@@ -13,7 +13,11 @@ one with:
 git semantic init
 ```
 
-It looks like this:
+The file it writes is ready to use: the standard types are on, and more are
+waiting as comments, grouped by standard (Conventional Commits, extras, Keep a
+Changelog) and by what a release tool usually does with them (`minor`, `patch`,
+`none`). Uncomment what you want, then run `git semantic sync` to get a
+`git <type>` command for each. A trimmed version looks like this:
 
 ```ini
 [ticket]
@@ -68,9 +72,10 @@ fix       A bug fix
 feed      Changes to the content feed
 ```
 
-Leave the section out and you get the ten defaults (`feat`, `fix`, `chore`,
-`test`, `refactor`, `docs`, `style`, `perf`, `build`, `ci`). `git semantic init`
-writes them out so you can trim the list or add your own.
+Leave the section out and you get the ten defaults (`feat`, `fix`, `perf`,
+`refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`). `git semantic init`
+writes them out, with extra types commented, so you can trim the list or add
+your own.
 
 That one list is used everywhere:
 

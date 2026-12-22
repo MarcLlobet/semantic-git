@@ -2,7 +2,7 @@
 # semantic-git checks, hooks and config helpers behind `git semantic`.
 # Requires lib/semantic-git.sh to be sourced first. Compatible with bash 3.2+.
 
-SEMANTIC_GIT_DEFAULT_TYPES="feat fix chore test refactor docs style perf build ci"
+SEMANTIC_GIT_DEFAULT_TYPES="feat fix perf refactor docs style test build ci chore"
 SEMANTIC_GIT_DEFAULT_SKIPS="main master develop"
 SEMANTIC_GIT_HOOK_MARKER="# semantic-git-hook"
 
@@ -349,46 +349,72 @@ semantic_commit_cmd() {
 }
 
 semantic_check_init() {
-  local root file t
+  local root file
   root="$(git rev-parse --show-toplevel)"
   file="$root/.semantic-git"
   if [ -e "$file" ]; then
     echo ".semantic-git already exists: $file" >&2
     return 1
   fi
-  {
-    cat <<'HEAD'
+  cat >"$file" <<'TEMPLATE'
 # semantic-git configuration. Commit this file so the whole team shares it.
 # Docs: https://marcllobet.github.io/semantic-git/configuration.html
 
 [ticket]
-# How to spot a ticket at the start of a branch name (a regular expression).
-HEAD
-    printf 'pattern  = %s\n' "$SEMANTIC_GIT_DEFAULT_TICKET_PATTERN"
-    cat <<'MID'
-# Reject commits and branches that have no ticket?
+# Regex that finds the ticket at the start of a branch name.
+pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
+# Reject commits and branches without a ticket?
 required = false
 
 [types]
-# The commit types you allow: a name, then an optional description. Add your
-# own (one lowercase word); "git semantic sync" gives each one a "git <type>".
-MID
-    for t in $SEMANTIC_GIT_DEFAULT_TYPES; do
-      printf '%-9s %s\n' "$t" "$(semantic_git_type_description "$t")"
-    done
-    cat <<'TAIL'
+# Allowed commit types: a name, then a description. Uncomment the ones you want.
+# After changing the list, run `git semantic sync` (or `git semantic setup` in
+# your "prepare" script) to get a `git <type>` command for each one.
+# "release" is what semantic-release and release-please usually do with a type.
+
+# Conventional Commits (on by default)
+# release: minor
+feat      A new feature
+# release: patch
+fix       A bug fix
+perf      A performance improvement
+# release: none
+refactor  A change that neither fixes a bug nor adds a feature
+docs      Documentation only
+style     Formatting, with no change in behavior
+test      Adding or fixing tests
+build     Build system or dependency changes
+ci        CI configuration
+chore     Maintenance that changes neither source nor tests
+
+# More types
+# release: patch
+# security  A security fix
+# hotfix    An urgent production fix
+# revert    Reverts an earlier commit
+# release: none
+# wip       Work in progress
+# i18n      Translations
+
+# Keep a Changelog
+# added       Something new
+# changed     A change to existing behavior
+# deprecated  Something that will be removed
+# removed     Something that was removed
+# fixed       A bug fix
 
 [skip]
 # Branches that are never checked (shell-style patterns, one per line).
 main
 master
 develop
+# release/*
+# dependabot/*
 
 # [branch]
-# Replace the default "<TICKET>/<kebab-case>" branch rule with your own regex:
+# Replace the default "<TICKET>/<kebab-case>" rule with your own regex:
 # pattern = ^(feature|bugfix)/[a-z0-9-]+$
-TAIL
-  } >"$file"
+TEMPLATE
   echo "✔ created $file"
 }
 

@@ -215,7 +215,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   grep -q '^\[types\]' .semantic-git
   grep -q '^\[skip\]' .semantic-git
   run git semantic config
-  [[ "$output" == *"feat fix chore test refactor docs style perf build ci"* ]]
+  [[ "$output" == *"feat fix perf refactor docs style test build ci chore"* ]]
   [[ "$output" == *"skip:            main master develop"* ]]
   run git semantic init
   [ "$status" -eq 1 ]
@@ -365,10 +365,31 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-@test "init explains where custom types go" {
+@test "init ships the defaults on and many other types ready to uncomment" {
   git semantic init
-  grep -q 'Add your' .semantic-git
   grep -q 'git semantic sync' .semantic-git
+  # the commented examples are grouped
+  grep -q '^# Keep a Changelog' .semantic-git
+  grep -q '^# More types' .semantic-git
+  grep -q '^# release: minor' .semantic-git
+  # uncommenting one is all it takes to allow it
+  run git semantic types
+  [[ "$output" != *"security"* ]]
+  sed -i.bak 's/^# security  /security  /' .semantic-git
+  run git semantic types
+  [[ "$output" == *"security"*"A security fix"*"(custom)"* ]]
+}
+
+@test "every commented example in the template is a valid type once uncommented" {
+  git semantic init
+  # uncomment every "# name  description" example between [types] and [skip]
+  sed -i.bak -E '/^\[types\]/,/^\[skip\]/ s/^# ([a-z][a-z0-9]*) {2,}([A-Za-z])/\1  \2/' .semantic-git
+  run git semantic types
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"ignoring type"* ]]
+  for t in security hotfix revert wip i18n added changed deprecated removed fixed; do
+    [[ "$output" == *"$t "* ]]
+  done
 }
 
 # --- the .semantic-git file format ------------------------------------------------
