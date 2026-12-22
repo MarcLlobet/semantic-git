@@ -20,30 +20,56 @@ semantic_git_config_file() {
   return 0
 }
 
-# semantic_git_config <key> <default>: single value from .semantic-git.
+# --- reading .semantic-git ---------------------------------------------------
+# Plain text: [sections] containing either "key = value" lines or a bare list
+# (one entry per line). A line starting with # is a comment, and so is the part
+# of a line after whitespace + #. Values are taken literally: no escaping.
+
+# semantic_git_section <name>: the lines of a section, trimmed, without comments.
+semantic_git_section() {
+  local file
+  file="$(semantic_git_config_file)"
+  [ -n "$file" ] || return 0
+  awk -v want="$1" '
+    { sub(/\r$/, "") }
+    /^[[:space:]]*(#|$)/ { next }
+    /^[[:space:]]*\[.*\][[:space:]]*(#.*)?$/ {
+      name = $0
+      sub(/^[[:space:]]*\[/, "", name)
+      sub(/\].*$/, "", name)
+      cur = tolower(name)
+      next
+    }
+    cur == want {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      sub(/[[:space:]]+#.*$/, "", line)
+      sub(/[[:space:]]+$/, "", line)
+      if (line != "") print line
+    }
+  ' "$file"
+}
+
+# semantic_git_config <section.key> <default>: a "key = value" setting.
 semantic_git_config() {
-  local key="$1" default="$2" file value
-  file="$(semantic_git_config_file)"
-  if [ -n "$file" ] && value="$(git config --file "$file" --get "$key" 2>/dev/null)"; then
-    printf '%s\n' "$value"
-  else
-    printf '%s\n' "$default"
-  fi
+  local section="${1%%.*}" key="${1#*.}" default="$2" value
+  value="$(semantic_git_section "$section" | awk -v k="$key" '
+    {
+      i = index($0, "=")
+      if (i == 0) next
+      name = substr($0, 1, i - 1)
+      gsub(/[[:space:]]/, "", name)
+      if (name == k) {
+        v = substr($0, i + 1)
+        sub(/^[[:space:]]+/, "", v)
+        print v
+        exit
+      }
+    }')"
+  printf '%s\n' "${value:-$default}"
 }
 
-# semantic_git_config_all <key> <default words...>: multi-valued key, one per line.
-semantic_git_config_all() {
-  local key="$1" file values
-  shift
-  file="$(semantic_git_config_file)"
-  if [ -n "$file" ] && values="$(git config --file "$file" --get-all "$key" 2>/dev/null)"; then
-    printf '%s\n' "$values"
-  else
-    printf '%s\n' "$@"
-  fi
-}
-
-# semantic_git_config_true <key> <default>: succeeds if the boolean is true.
+# semantic_git_config_true <section.key> <default>: succeeds if the setting is true.
 semantic_git_config_true() {
   case "$(semantic_git_config "$1" "$2")" in
     true | yes | on | 1) return 0 ;;
@@ -51,11 +77,12 @@ semantic_git_config_true() {
   esac
 }
 
-# One-line description of a commit type: from .semantic-git ([type "<name>"]
-# description = ...) or, for the built-in types, a default.
+# One-line description of a commit type: the text after its name in [types] or,
+# for the built-in types, a default.
 semantic_git_type_description() {
   local type="$1" desc
-  desc="$(semantic_git_config "type.$type.description" "")"
+  desc="$(semantic_git_section types | awk -v t="$type" '
+    $1 == t { $1 = ""; sub(/^[[:space:]]+/, ""); print; exit }')"
   if [ -z "$desc" ]; then
     case "$type" in
       feat) desc="A new feature" ;;
@@ -106,7 +133,7 @@ Any other option starting with "-" is passed to 'git commit'
 (for example: git ${type} -a "message", git ${type} --amend).
 
 Configuration (see 'git semantic init'):
-  .semantic-git                Per-repository settings, same syntax as .gitconfig.
+  .semantic-git                Per-repository settings (types, ticket, skipped branches).
   SEMANTIC_GIT_TICKET_PATTERN  ERE matching the ticket at the start of the
                                branch name (default: ${SEMANTIC_GIT_DEFAULT_TICKET_PATTERN}).
 USAGE

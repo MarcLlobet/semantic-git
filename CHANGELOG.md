@@ -20,13 +20,11 @@ adheres to [Semantic Versioning](https://semver.org/).
 - `git semantic`: `check` (commit ranges), `check-branch`, `check-message`,
   `hooks install|uninstall|status`, `init` and `config` to enforce the standard
   locally (commit-msg hook, `prepare` script in npm projects) and in CI.
-- Custom commit types: declare `[type "<name>"]` in `.semantic-git` and the
-  hook, `git semantic check` and the Action allow it; `git semantic sync`
-  (or `setup`, for `prepare`) gives you a `git <name>` command, and
-  `git semantic commit <name>` always works. `git semantic types` lists them
-  with descriptions.
-- `.semantic-git` per-repository config (`ticket.pattern`, `ticket.required`,
-  `commit.type`, `branch.exempt`, `branch.pattern`).
+- `.semantic-git` per-repository config, plain text with `[ticket]`, `[types]`,
+  `[skip]` and `[branch]` sections. Types are a simple list (a name, then an
+  optional description); what you list is what is allowed. Custom types get a
+  `git <type>` command through `git semantic sync` (or `setup`, for `prepare`),
+  and `git semantic commit <type>` always works. `git semantic types` lists them.
 - Composite GitHub Action (`MarcLlobet/semantic-git`) to check pull requests.
 - bats unit and integration tests (the integration suite installs the packed
   npm tarball into a throwaway project), shellcheck/shfmt linting and CI.

@@ -40,7 +40,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "check-message honours custom commit.type list" {
-  write_config '[commit]' '  type = feat' '  type = hotfix'
+  write_config '[types]' 'feat' 'hotfix  Urgent production fix'
   echo "hotfix: urgent" >msg
   run git semantic check-message msg
   [ "$status" -eq 0 ]
@@ -89,9 +89,11 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-@test "branch.pattern and branch.exempt are configurable" {
-  write_config '[branch]' '  exempt = trunk' '  pattern = ^(feature|bugfix)/[a-z0-9-]+$'
+@test "[skip] globs and branch.pattern are configurable" {
+  write_config '[skip]' 'trunk' 'release/*' '[branch]' 'pattern = ^(feature|bugfix)/[a-z0-9-]+$'
   run git semantic check-branch trunk
+  [ "$status" -eq 0 ]
+  run git semantic check-branch release/1.2
   [ "$status" -eq 0 ]
   run git semantic check-branch feature/new-thing
   [ "$status" -eq 0 ]
@@ -207,13 +209,14 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 # --- init / config / misc -------------------------------------------------------
 
-@test "init creates a config that git can parse and which reproduces defaults" {
+@test "init creates a config that reproduces the defaults" {
   run git semantic init
   [ "$status" -eq 0 ]
-  git config --file .semantic-git --get ticket.pattern
+  grep -q '^\[types\]' .semantic-git
+  grep -q '^\[skip\]' .semantic-git
   run git semantic config
   [[ "$output" == *"feat fix chore test refactor docs style perf build ci"* ]]
-  [[ "$output" == *"branch.exempt:   main master develop"* ]]
+  [[ "$output" == *"skip:            main master develop"* ]]
   run git semantic init
   [ "$status" -eq 1 ]
 }
@@ -242,8 +245,8 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 # --- custom types: types, commit, sync, setup ------------------------------------
 
-@test "a [type] section adds a custom type that the checks accept" {
-  write_config '[type "feed"]' '  description = Changes to the content feed'
+@test "a type listed in [types] is accepted by the checks" {
+  write_config '[types]' 'feat' 'feed  Changes to the content feed'
   echo "feed: add rss" >msg
   run git semantic check-message msg
   [ "$status" -eq 0 ]
@@ -253,16 +256,18 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" == *"feed"* ]]
 }
 
-@test "custom types add to the defaults, commit.type replaces them" {
-  write_config '[type "feed"]' '  description = x'
+@test "[types] is exactly what is allowed; no [types] means the ten defaults" {
   run git semantic types
   [[ "$output" == *"feat "* ]]
-  [[ "$output" == *"feed"*"(custom)"* ]]
-  write_config '[commit]' '  type = fix' '[type "feed"]' '  description = x'
+  [[ "$output" == *"ci "* ]]
+  write_config '[types]' 'fix' 'feed  Changes to the content feed'
   run git semantic types
   [[ "$output" != *"feat "* ]]
   [[ "$output" == *"fix "* ]]
-  [[ "$output" == *"feed"* ]]
+  [[ "$output" == *"feed"*"Changes to the content feed"*"(custom)"* ]]
+  echo "feat: no longer allowed" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 1 ]
 }
 
 @test "types shows the built-in descriptions" {
@@ -273,7 +278,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "invalid custom type names are ignored with a warning" {
-  write_config '[type "Bad-Name"]' '  description = nope'
+  write_config '[types]' 'feat' 'Bad-Name  nope'
   run git semantic types
   [[ "$output" == *'ignoring type "Bad-Name"'* ]]
   echo "Bad-Name: x" >msg
@@ -282,7 +287,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "git semantic commit makes a commit with any allowed type" {
-  write_config '[type "feed"]' '  description = x'
+  write_config '[types]' 'feat' 'feed  x'
   run git semantic commit feed --allow-empty "add rss"
   [ "$status" -eq 0 ]
   [ "$(last_message)" = "feed: add rss" ]
@@ -296,7 +301,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "sync adds a git <type> command for custom types, and it commits" {
-  write_config '[type "feed"]' '  description = Changes to the content feed'
+  write_config '[types]' 'feat' 'feed  Changes to the content feed'
   run git semantic sync
   [ "$status" -eq 0 ]
   [[ "$output" == *"+ added: git feed"* ]]
@@ -309,7 +314,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "sync is idempotent and does not touch built-in types" {
-  write_config '[type "feed"]' '  description = x'
+  write_config '[types]' 'feat' 'feed  x'
   git semantic sync
   run git semantic sync
   [ "$status" -eq 0 ]
@@ -319,10 +324,10 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 @test "sync removes commands of types that were dropped, and keeps foreign aliases" {
   git config --local alias.mine '!echo mine'
-  write_config '[type "feed"]' '  description = x'
+  write_config '[types]' 'feat' 'feed  x'
   git semantic sync
   [ -n "$(git config --local --get alias.feed)" ]
-  write_config '[type "other"]' '  description = x'
+  write_config '[types]' 'feat' 'other  x'
   run git semantic sync
   [[ "$output" == *"- removed: git feed"* ]]
   [ -z "$(git config --local --get alias.feed || true)" ]
@@ -332,14 +337,14 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 @test "sync never overwrites an alias you wrote yourself" {
   git config --local alias.feed '!echo mine'
-  write_config '[type "feed"]' '  description = x'
+  write_config '[types]' 'feat' 'feed  x'
   run git semantic sync
   [[ "$output" == *"you already have an alias.feed"* ]]
   [ "$(git config --local --get alias.feed)" = "!echo mine" ]
 }
 
 @test "sync skips types that collide with git's own commands" {
-  write_config '[type "merge"]' '  description = x'
+  write_config '[types]' 'feat' 'merge  x'
   run git semantic sync
   [[ "$output" == *"git already has a 'merge' command"* ]]
   [ -z "$(git config --local --get alias.merge || true)" ]
@@ -349,7 +354,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "setup installs the hook and the commands in one go" {
-  write_config '[type "feed"]' '  description = x'
+  write_config '[types]' 'feat' 'feed  x'
   run git semantic setup
   [ "$status" -eq 0 ]
   [ -x .git/hooks/commit-msg ]
@@ -360,7 +365,48 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-@test "init mentions custom types" {
+@test "init explains where custom types go" {
   git semantic init
-  grep -q '\[type "feed"\]' .semantic-git
+  grep -q 'Add your' .semantic-git
+  grep -q 'git semantic sync' .semantic-git
+}
+
+# --- the .semantic-git file format ------------------------------------------------
+
+@test "comments, blank lines, tabs, CRLF and section case are all fine" {
+  printf '# top comment\r\n\r\n[Types]   # trailing comment\r\n\tfeat\t\tA new feature  # why\r\n  # a comment line\r\n\thotfix\r\n[SKIP]\r\nmain\r\n' >.semantic-git
+  run git semantic types
+  [[ "$output" == *"feat "*"A new feature"* ]]
+  [[ "$output" != *"why"* ]]
+  [[ "$output" == *"hotfix"* ]]
+  echo "hotfix: x" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 0 ]
+  run git semantic check-branch main
+  [ "$status" -eq 0 ]
+  run git semantic check-branch develop
+  [ "$status" -eq 1 ]
+}
+
+@test "values are taken literally: regexes need no escaping" {
+  write_config '[ticket]' 'pattern = ^[A-Z]+\.[0-9]+' 'required = no'
+  checkout ABC.12/dotted
+  run git semantic config
+  [[ "$output" == *'ticket.pattern:  ^[A-Z]+\.[0-9]+'* ]]
+  [[ "$output" == *"ticket.required: no"* ]]
+  run git fix --dry-run
+  [ "$output" = "fix(ABC.12): dotted" ]
+}
+
+@test "required accepts yes/on/1/true and rejects the rest" {
+  for v in true yes on 1; do
+    write_config '[ticket]' "required = $v"
+    run git feat --allow-empty
+    [ "$status" -eq 1 ]
+  done
+  for v in false no off 0; do
+    write_config '[ticket]' "required = $v"
+    run git feat --allow-empty
+    [ "$status" -eq 0 ]
+  done
 }

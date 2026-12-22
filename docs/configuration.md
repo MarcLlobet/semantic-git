@@ -5,74 +5,108 @@ nav_order: 5
 
 # Configuration
 
-Run `git semantic init` to drop a `.semantic-git` file in your repo root, then
-commit it so everyone shares the same rules. It uses regular `.gitconfig` syntax:
+Everything lives in one plain-text file at the root of your repo, `.semantic-git`.
+Commit it, so the whole team (and CI) shares the same rules. Create a documented
+one with:
+
+```sh
+git semantic init
+```
+
+It looks like this:
 
 ```ini
 [ticket]
-  pattern = ^[A-Z][A-Z0-9]*-[0-9]+   ; regex matched at the start of the branch name
-  required = false                    ; demand a ticket in branches and commits
+# How to spot a ticket at the start of a branch name (a regular expression).
+pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
+# Reject commits and branches that have no ticket?
+required = false
 
-[commit]
-  type = feat                         ; allowed types, one line each
-  type = fix
+[types]
+# The commit types you allow: a name, then an optional description.
+feat      A new feature
+fix       A bug fix
+feed      Changes to the content feed
 
-[branch]
-  exempt = main                       ; branches that are always fine
-  pattern = ^(feature|bugfix)/[a-z0-9-]+$   ; swap the default branch rule for your own
+[skip]
+# Branches that are never checked (shell-style patterns, one per line).
+main
+develop
+release/*
+dependabot/*
 ```
 
-| Key               | Default                     | What it does                                                 |
-| ----------------- | --------------------------- | ------------------------------------------------------------ |
-| `ticket.pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+`    | Regex that finds the ticket at the start of the branch name. |
-| `ticket.required` | `false`                     | `git <type>` and the checks fail when there's no ticket.     |
-| `commit.type`     | the ten types in Usage      | Allowed commit types (repeat the key). Replaces the defaults. |
-| `type.<name>.description` | none                | Adds a [custom type](#custom-types) and describes it.        |
-| `branch.exempt`   | `main`, `master`, `develop` | Branches `check-branch` always accepts (repeat the key).     |
-| `branch.pattern`  | `<ticket>[_/]kebab-case`    | Replaces the default branch rule.                            |
+## The file format
 
-Two small things: backslashes in values need doubling (`\\.`), like in any git
-config file, and `SEMANTIC_GIT_TICKET_PATTERN` in your environment beats
-`ticket.pattern`. Not sure what's active? Run `git semantic config`.
+- `[sections]`, then either `key = value` lines or a plain list, one entry per line.
+- `#` starts a comment, on its own line or after a space at the end of a line.
+- Values are taken literally. A regular expression needs no escaping: write
+  `^[A-Z]+\.[0-9]+`, not `\\.`.
+- Section names aren't case-sensitive. Every section is optional, and `git semantic
+  config` shows what ends up in effect.
 
-## Custom types
+## `[ticket]`
 
-Need a tag of your own, like `feed`? Declare it once in `.semantic-git`:
+| Key        | Default                  | What it does                                                  |
+| ---------- | ------------------------ | ------------------------------------------------------------- |
+| `pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+` | Regex that finds the ticket at the start of the branch name.  |
+| `required` | `false`                  | `git <type>` and the checks fail when there's no ticket. Accepts `true`/`false`, `yes`/`no`, `on`/`off`, `1`/`0`. |
+
+The default fits Jira and Linear keys (`ABC-123`). For GitHub issue numbers, with
+branches like `42-fix-login`, use `pattern = ^[0-9]+`. The environment variable
+`SEMANTIC_GIT_TICKET_PATTERN` beats the file.
+
+## `[types]`
+
+The commit types you allow. **What you list is exactly what is allowed.** Each line
+is a name, then an optional description:
 
 ```ini
-[type "feed"]
-  description = Changes to the content feed
+[types]
+feat      A new feature
+fix       A bug fix
+feed      Changes to the content feed
 ```
 
-That one declaration is used everywhere:
+Leave the section out and you get the ten defaults (`feat`, `fix`, `chore`,
+`test`, `refactor`, `docs`, `style`, `perf`, `build`, `ci`). `git semantic init`
+writes them out so you can trim the list or add your own.
 
-| Where                   | What happens                                                              |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `git semantic check`, the hook, the GitHub Action | `feed: …` is allowed, anything not declared is rejected. |
-| `git semantic sync` (or `setup`) | You get a `git feed` command, with the description in `git feed -h`. |
-| `git semantic types`    | Lists every allowed type and its description.                             |
-| Anywhere, no setup      | `git semantic commit feed "message"` always works.                        |
+That one list is used everywhere:
 
-Custom types **add** to the defaults. To restrict the list instead, set
-`commit.type` (see above); declared types are added on top of it.
+| Where                                             | What happens                                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `git semantic check`, the hook, the GitHub Action | `feed: …` passes, anything not listed is rejected.                     |
+| `git semantic sync` (or `setup`)                  | You get a `git feed` command, with the description in `git feed -h`.   |
+| `git semantic types`                              | Lists every allowed type and its description.                          |
+| Anywhere, no setup                                | `git semantic commit feed "message"` always works.                     |
 
-A type is one lowercase word (letters and digits). Release tools such as
+A type is **one lowercase word** (letters and digits). Release tools such as
 commitlint and semantic-release parse the type that way, so `build-docs` or
-`Build Docs` won't work: for "build docs" use `build(docs): …` or a one-word
-type of your own. A type can't be named like a git command (`merge`, `log`, …),
-because git always runs its own command first. It stays allowed, and you commit
-with `git semantic commit merge`.
+`Build Docs` is ignored with a warning. For "build docs" write `build(docs): …`,
+or pick a one-word type of your own. A type can't be named like a git command
+(`merge`, `log`, …), because git always runs its own command first. It stays
+allowed, and you commit with `git semantic commit merge`.
 
 `git semantic sync` stores the commands as git aliases in this clone's
 `.git/config`, so they're local to your machine, never committed, and removed
-again when you drop a type. It never overwrites an alias you wrote yourself.
+again when you drop a type. It never overwrites an alias you wrote yourself. Put
+`git semantic setup` in your `prepare` script to run it on every `npm install`.
+CI doesn't need it: the checks read the file directly.
 
-## Other trackers
+## `[skip]`
 
-The default pattern fits Jira and Linear keys (`ABC-123`). For GitHub issue
-numbers, branches like `42-fix-login`:
+Branches that are never checked, one shell-style pattern per line: `main`,
+`release/*`, `dependabot/*`. If you leave the section out, `main`, `master` and
+`develop` are skipped.
+
+## `[branch]`
+
+By default a branch must look like `<ticket>/<kebab-case>` (for example
+`ABC-123/fix-login`), unless it matches a `[skip]` pattern. To use your own rule
+instead:
 
 ```ini
-[ticket]
-  pattern = ^[0-9]+
+[branch]
+pattern = ^(feature|bugfix)/[a-z0-9-]+$
 ```

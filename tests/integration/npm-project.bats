@@ -27,7 +27,7 @@ setup() {
 }
 JSON
   printf 'node_modules\n' >.gitignore
-  printf '[type "feed"]\n  description = Changes to the content feed\n' >.semantic-git
+  printf '[types]\nfeat\nfix\nchore\nfeed  Changes to the content feed\n' >.semantic-git
   npm install --no-audit --no-fund --loglevel=error >/dev/null
   # Commands run from inside the project, as they would in the team's shell.
   export PATH="$PWD/node_modules/.bin:$PATH"

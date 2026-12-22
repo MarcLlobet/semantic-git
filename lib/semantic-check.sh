@@ -3,7 +3,7 @@
 # Requires lib/semantic-git.sh to be sourced first. Compatible with bash 3.2+.
 
 SEMANTIC_GIT_DEFAULT_TYPES="feat fix chore test refactor docs style perf build ci"
-SEMANTIC_GIT_DEFAULT_EXEMPT_BRANCHES="main master develop"
+SEMANTIC_GIT_DEFAULT_SKIPS="main master develop"
 SEMANTIC_GIT_HOOK_MARKER="# semantic-git-hook"
 
 semantic_check_usage() {
@@ -30,22 +30,14 @@ Options:
   --version               Show the semantic-git version.
 
 Checks exit with status 1 when something does not conform, so they can be used
-in CI. Configuration lives in .semantic-git (same syntax as .gitconfig).
+in CI. Configuration lives in .semantic-git.
 USAGE
 }
 
-# Names of the [type "<name>"] sections in .semantic-git. Only one lowercase
-# word is valid: release tools parse the type that way.
+# The names listed in the [types] section. A type is one lowercase word: release
+# tools parse the type that way.
 semantic_git_declared_types() {
-  local file
-  file="$(semantic_git_config_file)"
-  [ -n "$file" ] || return 0
-  git config --file "$file" --name-only --list 2>/dev/null |
-    sed -n 's/^type\.\(.*\)\.[^.]*$/\1/p' | awk '!seen[$0]++'
-}
-
-semantic_git_custom_types() {
-  semantic_git_declared_types | grep -E '^[a-z][a-z0-9]*$' || true
+  semantic_git_section types | awk '{ print $1 }' | awk '!seen[$0]++'
 }
 
 semantic_warn_invalid_types() {
@@ -56,13 +48,28 @@ semantic_warn_invalid_types() {
   done <<<"$(semantic_git_declared_types | grep -vE '^[a-z][a-z0-9]*$' || true)"
 }
 
-# Allowed types: commit.type (or the defaults) plus every [type "<name>"] section.
+# Allowed types: exactly what [types] lists, or the ten defaults when it is empty.
 semantic_git_types() {
-  {
-    # shellcheck disable=SC2086
-    semantic_git_config_all commit.type $SEMANTIC_GIT_DEFAULT_TYPES
-    semantic_git_custom_types
-  } | awk 'NF && !seen[$0]++'
+  local declared
+  declared="$(semantic_git_declared_types | grep -E '^[a-z][a-z0-9]*$' || true)"
+  if [ -n "$declared" ]; then
+    printf '%s\n' "$declared"
+  else
+    # shellcheck disable=SC2086 # a space-separated word list
+    printf '%s\n' $SEMANTIC_GIT_DEFAULT_TYPES
+  fi
+}
+
+# Branch patterns that are never checked: the [skip] section, or the defaults.
+semantic_git_skips() {
+  local lines
+  lines="$(semantic_git_section skip)"
+  if [ -n "$lines" ]; then
+    printf '%s\n' "$lines"
+  else
+    # shellcheck disable=SC2086 # a space-separated word list
+    printf '%s\n' $SEMANTIC_GIT_DEFAULT_SKIPS
+  fi
 }
 
 semantic_check_fail() {
@@ -118,14 +125,15 @@ semantic_check_message_file() {
 
 # semantic_check_branch_name <name>: returns 0 if valid, otherwise prints why.
 semantic_check_branch_name() {
-  local branch="$1" exempt custom regex exempt_list
+  local branch="$1" skip custom regex skips
   [ -z "$branch" ] && return 0 # detached HEAD
 
-  # shellcheck disable=SC2086
-  exempt_list="$(semantic_git_config_all branch.exempt $SEMANTIC_GIT_DEFAULT_EXEMPT_BRANCHES)"
-  while IFS= read -r exempt; do
-    [ "$branch" = "$exempt" ] && return 0
-  done <<<"$exempt_list"
+  # [skip] entries are shell-style patterns: main, release/*, dependabot/*
+  skips="$(semantic_git_skips)"
+  while IFS= read -r skip; do
+    # shellcheck disable=SC2254
+    case "$branch" in $skip) return 0 ;; esac
+  done <<<"$skips"
 
   custom="$(semantic_git_config branch.pattern "")"
   if [ -n "$custom" ]; then
@@ -332,7 +340,7 @@ semantic_commit_cmd() {
   if ! semantic_git_types | grep -qx -- "$type"; then
     semantic_check_fail "Unknown type \"$type\"" \
       "allowed: $(semantic_git_types | paste -sd' ' -)" \
-      "add it to .semantic-git with a [type \"$type\"] section"
+      "add it to the [types] section of .semantic-git"
     return 2
   fi
   semantic_git_main "$type" "$@"
@@ -348,36 +356,35 @@ semantic_check_init() {
   fi
   {
     cat <<'HEAD'
-# semantic-git configuration (same syntax as .gitconfig). Commit this file so
-# the whole team shares the same rules.
-# Docs: https://github.com/MarcLlobet/semantic-git#configuration
+# semantic-git configuration. Commit this file so the whole team shares it.
+# Docs: https://marcllobet.github.io/semantic-git/configuration.html
 
 [ticket]
-	# ERE matched at the start of the branch name to find the ticket.
+# How to spot a ticket at the start of a branch name (a regular expression).
 HEAD
-    printf '\tpattern = %s\n' "$SEMANTIC_GIT_DEFAULT_TICKET_PATTERN"
+    printf 'pattern  = %s\n' "$SEMANTIC_GIT_DEFAULT_TICKET_PATTERN"
     cat <<'MID'
-	# When true, commits and branches must carry a ticket.
-	required = false
+# Reject commits and branches that have no ticket?
+required = false
 
-[commit]
-	# Allowed commit types.
+[types]
+# The commit types you allow: a name, then an optional description. Add your
+# own (one lowercase word); "git semantic sync" gives each one a "git <type>".
 MID
-    for t in $SEMANTIC_GIT_DEFAULT_TYPES; do printf '\ttype = %s\n' "$t"; done
+    for t in $SEMANTIC_GIT_DEFAULT_TYPES; do
+      printf '%-9s %s\n' "$t" "$(semantic_git_type_description "$t")"
+    done
     cat <<'TAIL'
 
-[branch]
-	# Branches that are always allowed (repeat the key for more).
-	exempt = main
-	exempt = master
-	exempt = develop
-	# Replace the default "<TICKET>/<kebab-case>" rule with your own ERE:
-	# pattern = ^(feature|bugfix)/[a-z0-9-]+$
+[skip]
+# Branches that are never checked (shell-style patterns, one per line).
+main
+master
+develop
 
-# Custom commit types: one section per type adds it to the allowed list, and
-# "git semantic sync" gives you a "git <type>" command for it. One lowercase word.
-# [type "feed"]
-#	description = Changes to the content feed
+# [branch]
+# Replace the default "<TICKET>/<kebab-case>" branch rule with your own regex:
+# pattern = ^(feature|bugfix)/[a-z0-9-]+$
 TAIL
   } >"$file"
   echo "✔ created $file"
@@ -389,9 +396,8 @@ semantic_config_show() {
   echo "config file:     ${file:-<none, using defaults>}"
   echo "ticket.pattern:  $(semantic_git_ticket_pattern)"
   echo "ticket.required: $(semantic_git_config ticket.required false)"
-  echo "commit.type:     $(semantic_git_types | paste -sd' ' -)"
-  # shellcheck disable=SC2086
-  echo "branch.exempt:   $(semantic_git_config_all branch.exempt $SEMANTIC_GIT_DEFAULT_EXEMPT_BRANCHES | paste -sd' ' -)"
+  echo "types:           $(semantic_git_types | paste -sd' ' -)"
+  echo "skip:            $(semantic_git_skips | paste -sd' ' -)"
   echo "branch.pattern:  $(semantic_git_config branch.pattern "<default>")"
 }
 
