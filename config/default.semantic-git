@@ -1,0 +1,21 @@
+# semantic-git configuration. Commit this file so the whole team shares it.
+# Docs: https://marcllobet.github.io/semantic-git/configuration.html
+
+[types]
+# The commit types you allow: a name, then a description.
+# Each one gives you a command: "feat" is `git feat`.
+# Add, edit or delete lines, then run `git semantic setup`.
+feat      A new feature
+fix       A bug fix
+perf      A performance improvement
+refactor  A change that neither fixes a bug nor adds a feature
+docs      Documentation only
+style     Formatting, with no change in behavior
+test      Adding or fixing tests
+build     Build system or dependency changes
+ci        CI configuration
+chore     Maintenance that changes neither source nor tests
+
+[skip]
+# Bots that write their own commit messages. Their commits are not checked.
+dependabot

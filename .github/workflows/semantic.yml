@@ -1,0 +1,25 @@
+name: Semantic git
+
+# semantic-git checking its own pull requests (no third-party action).
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semantic-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  semantic:
+    name: Semantic check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          title: ${{ github.event.pull_request.title }}

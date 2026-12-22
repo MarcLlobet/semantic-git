@@ -1,0 +1,45 @@
+{
+  "name": "semantic-git",
+  "version": "0.1.0",
+  "description": "Semantic commit messages for git projects, with ticket support: your .semantic-git file defines the git <type> commands and the checks.",
+  "license": "MIT",
+  "author": "Marc Llobet",
+  "homepage": "https://marcllobet.github.io/semantic-git/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarcLlobet/semantic-git.git"
+  },
+  "bugs": "https://github.com/MarcLlobet/semantic-git/issues",
+  "keywords": [
+    "git",
+    "semantic-commits",
+    "conventional-commits",
+    "commit-message",
+    "commit",
+    "ticket",
+    "jira",
+    "linear",
+    "changelog",
+    "semantic-release",
+    "cli"
+  ],
+  "bin": {
+    "git-semantic": "bin/git-semantic"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "config",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "bats -r tests/unit tests/integration",
+    "test:unit": "bats -r tests/unit",
+    "test:integration": "bats -r tests/integration",
+    "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts"
+  },
+  "devDependencies": {
+    "bats": "^1.11.0"
+  }
+}

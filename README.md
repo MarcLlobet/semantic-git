@@ -1,56 +1,130 @@
+<div align="center">
 
 # semantic-git
-Git aliases designed to create better commit messages. ✍️
 
-- 🔁 Avoid repetitive typing.
-- ⚡ Shortens commit command.
-- 📚 Brings consistent tracing.
-- 📊 Useful with task managers. 
+**Semantic commit messages for git projects.**
 
-## Installation
-Either you can add aliases from `git-config-aliases.ini` in your `~/.gitconfig` file.
+`git fix` &nbsp;→&nbsp; `fix(ABC-123): handle empty cart`
 
-Or, go to your terminal, place yourself in the repo folder and run `. ./install.sh`.
+[![CI](https://img.shields.io/github/actions/workflow/status/MarcLlobet/semantic-git/ci.yml?branch=main&label=CI&logo=github)](https://github.com/MarcLlobet/semantic-git/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/semantic-git?logo=npm&color=cb3837)](https://www.npmjs.com/package/semantic-git)
+[![GitHub release](https://img.shields.io/github/v/release/MarcLlobet/semantic-git?logo=github&label=release)](https://github.com/MarcLlobet/semantic-git/releases)
+[![package size](https://img.shields.io/npm/unpacked-size/semantic-git?label=size)](https://www.npmjs.com/package/semantic-git)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](package.json)
+[![npm downloads](https://img.shields.io/npm/dm/semantic-git?logo=npm&label=downloads)](https://www.npmjs.com/package/semantic-git)
+[![License: MIT](https://img.shields.io/github/license/MarcLlobet/semantic-git?color=green)](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-## Commands
-- feat
-- fix
-- chore
-- test
-- refactor
+[Docs](https://marcllobet.github.io/semantic-git/) · [Install](docs/installation.md) · [Usage](docs/usage.md) · [Team setup](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
-## How to use
+<img src=".github/preview.png" alt="semantic-git preview" width="720">
 
-Using the git commands above will set a commit message.
+</div>
 
-Without a custom message, the default would be `"add {type}"`.
+## What is this?
 
-### Branch pattern definition:
-```regexp
-(([A-Z]+)-([0-9]+))[_/](\w+-?)+
+You list the commit types your project allows in a small file, `.semantic-git`.
+semantic-git then gives you one git command per type (`git feat`, `git fix`, …)
+that writes a [Conventional Commits](https://www.conventionalcommits.org/) message
+for you, and checks the same list in a commit hook and in CI. List `feat`, `fix` and
+`chore`, and you get `git feat`, `git fix` and `git chore`, and nothing else.
+
+**Tickets are supported out of the box.** Name your branch after a ticket
+(`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
+description taken from the branch name. No ticket? You still get a clean
+`fix: …` message. Your tickets stay in Jira, Linear or wherever you
+keep them; semantic-git only carries their keys into your commits.
+
+| | |
+| --- | --- |
+| 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
+| 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
+| ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
+| 🧩 **Your own types** | The commands come from your config, not from a fixed list. |
+| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Dependabot is skipped by default. |
+| 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
+
+## Quick start
+
+```sh
+# 1. add it to your project, and prepare the repo
+npm install --save-dev semantic-git
+npm pkg set scripts.prepare="git semantic setup"
+npm run prepare          # installs the hook, generates one git command per type
+
+# 2. work on a branch named after your ticket
+git switch -c ABC-123/fix-login-redirect
+
+# 3. stage your stuff and commit
+git add .
+git fix                  # -> fix(ABC-123): fix login redirect
+git fix "handle null"    # -> fix(ABC-123): handle null
+git fix -a "handle null" # same, but stages tracked changes first
 ```
-```glob
-[A-B]-[0-9]/kebab-case
-[A-B]-[0-9]_kebab-case
+
+Not sure what it'll write? Add `--dry-run` and it just prints the message.
+
+The `git <type>` commands are **generated** by `git semantic setup`, so they only
+exist in a repo that has been prepared. Putting it in the `prepare` script means
+every teammate, and CI, gets them on `npm install`. Without it, nothing is
+generated, and `git semantic commit <type>` still always works.
+
+## Install globally
+
+Rather have it on your machine for every repo? Install it once, then run
+`git semantic setup` in each repo you want to use it in:
+
+```sh
+npm install -g semantic-git
+# or, no Node needed:
+curl -fsSL https://raw.githubusercontent.com/MarcLlobet/semantic-git/main/install.sh | bash
 ```
 
-### Examples of good patterns:
-- TAG-123/a-good-example
-- XY-56789_another-good-example
+You need `git` and `bash` 3.2 or newer (the one on macOS is fine). On Windows, use
+Git Bash. Pinning versions and uninstalling are in the
+[installation docs](docs/installation.md).
 
-### Examples
-| Command                 | Commit message      |  Pattern branch  |
-| ----------------------- | --------------------------------- | -- |
-| `git feat`              | `feat: add feat`                  | ❌ |
-| `git fix any message`   | `fix: any message`                | ❌ |
-| `git chore`             | `chore(TAG-123): branch desc`     | ✅ |
-| `git test any message`  | `test(TAG-123): any message`      | ✅ |
+## Choose your types
 
-> [!NOTE]  
-> Given we have a non-pattern branch, like 'main'
-> and a pattern branch, like 'TAG-123/branch-desc'.
+```sh
+git semantic init        # writes a documented .semantic-git you can edit
+```
 
+```ini
+[types]
+feat   A new feature
+fix    A bug fix
+chore  Maintenance work
 
-## Todo
-- Update git-config-aliases.ini to work as git-functions.sh does
-- Add unit tests to ensure expected behaviour
+[skip]
+dependabot
+```
+
+`[types]` is exactly what is allowed, and exactly which commands you get.
+`[skip]` lists the bots whose commits aren't checked; dependabot is there by default.
+That's the whole file, with no patterns to define (see
+[`config/default.semantic-git`](config/default.semantic-git)). After a change, run
+`git semantic setup` again (it runs on `npm install` anyway). Details are in
+the [configuration docs](docs/configuration.md); for the hook and the GitHub
+Action, see [Enforce it in your team](docs/team.md).
+
+## Learn more
+
+- [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
+- [Usage](docs/usage.md): every command, option and example
+- [Enforce it in your team](docs/team.md): the hook, `git semantic`, GitHub Action
+- [Configuration](docs/configuration.md): types, tickets, tools to skip
+- [Troubleshooting](docs/troubleshooting.md)
+
+## Contributing
+
+Want to help? Awesome. Have a look at [CONTRIBUTING.md](CONTRIBUTING.md). Changes
+are listed on the [releases page](https://github.com/MarcLlobet/semantic-git/releases)
+and in [CHANGELOG.md](CHANGELOG.md). Every pull request that touches the docs gets
+its own preview.
+
+## License
+
+[MIT](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE). Do what you like with it.

@@ -1,0 +1,88 @@
+# Contributing
+
+Thanks for helping! This is a small bash project, so setup is light.
+
+## Setup
+
+```sh
+git clone https://github.com/MarcLlobet/semantic-git.git
+cd semantic-git
+npm install        # installs bats, the test runner
+```
+
+For linting, install [`shellcheck`](https://www.shellcheck.net/) and
+[`shfmt`](https://github.com/mvdan/sh) (`brew install shellcheck shfmt`).
+
+## Layout
+
+| Path                    | Purpose                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| `lib/semantic-git.sh`   | Commit messages, argument parsing, config.                |
+| `lib/semantic-check.sh` | `git semantic`: checks, hooks, init, config.              |
+| `bin/git-semantic`      | The one executable. `git <type>` commands are generated.  |
+| `config/default.semantic-git` | The shipped config: what `git semantic init` copies.  |
+| `action.yml`            | GitHub Action that runs the checks.                       |
+| `install.sh`            | Installer / uninstaller.                                  |
+| `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
+| `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
+| `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
+| `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
+
+There are no per-type files: `git semantic sync` generates the `git <type>` commands
+from the `[types]` list into `.git/semantic-git/bin`. The only place that lists the
+standard types, their descriptions and the skipped bots is
+`config/default.semantic-git`: `git semantic init` copies it, and it is what is read
+when a repo has no `.semantic-git`. Edit that file to change them.
+
+## Checks
+
+```sh
+npm test            # unit + integration tests
+npm run lint        # shellcheck + shfmt
+```
+
+Keep the code bash 3.2 friendly (the macOS default): no associative arrays,
+no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
+(Git Bash) job.
+
+## Pull requests
+
+- Use a [Conventional Commits](https://www.conventionalcommits.org/) **PR title**
+  (e.g. `feat: add git docs`). Commits and title are checked by semantic-git
+  itself (`.github/workflows/semantic.yml`, default rules). We squash-merge, so
+  the PR title is what lands on `main`.
+- Add or update tests, and a line under **Unreleased** in `CHANGELOG.md`.
+- The `CI OK` check must pass. A comment shows how the pull request changes the
+  npm package size (it should stay tiny, with zero runtime dependencies).
+
+## Docs
+
+The docs are plain Markdown in `docs/`, rendered with Jekyll (the
+[just-the-docs](https://just-the-docs.com/) theme) and published to GitHub Pages
+with Actions; there is nothing to install. Two workflows split the work, the
+same way as in [ts-only](https://github.com/MarcLlobet/ts-only):
+
+- `docs-preview.yml` builds the docs of a pull request that touches `docs/`,
+  with a read-only token, and uploads them as an artifact.
+- `pages.yml` runs from `main` (after a preview build or a release). It deploys
+  the docs of the latest release plus the previews of all open pull requests at
+  `/PR-<number>/` (`scripts/add-previews.sh`), and comments the link. Previews
+  only exist for branches in this repository, and vanish when the PR closes.
+
+## Releasing (maintainers)
+
+1. Move the Unreleased notes in `CHANGELOG.md` under a new version heading and
+   bump `version` in `package.json`, the only place the version lives.
+2. Merge, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. The **Release** workflow runs CI, checks the tag matches `package.json`,
+   creates the GitHub Release, moves the `v0`-style major tag and publishes to
+   npm. When it finishes, **Pages** deploys the docs of that release.
+
+### One-time setup
+
+- Settings → Pages → Source: **GitHub Actions**.
+- npm: publish the first version by hand (`npm login && npm publish --access public`),
+  then add a Trusted Publisher on npmjs.com: GitHub Actions, user `MarcLlobet`,
+  repo `semantic-git`, workflow `release.yml`, no environment.
+- Branch protection on `main`: require `CI OK` and `Semantic check`, require
+  PRs, allow squash merging only.
