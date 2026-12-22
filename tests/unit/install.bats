@@ -12,7 +12,7 @@ setup() {
   [ -x "$PREFIX/bin/git-feat" ]
 
   setup_repo
-  export PATH="$PREFIX/bin:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+  export PATH="$PREFIX/bin:$(path_without_repo_bin)"
   run git feat --dry-run
   [ "$status" -eq 0 ]
   [ "$output" = "feat: add feat" ]
@@ -39,7 +39,7 @@ setup() {
   [ ! -L "$PREFIX/bin/git-feat" ]
 
   setup_repo
-  export PATH="$PREFIX/bin:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+  export PATH="$PREFIX/bin:$(path_without_repo_bin)"
   run git feat --dry-run
   [ "$status" -eq 0 ]
   [ "$output" = "feat: add feat" ]

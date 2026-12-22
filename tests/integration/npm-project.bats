@@ -33,7 +33,8 @@ JSON
 }
 
 @test "package contents: executables and libraries ship, dev files do not" {
-  run tar -tzf "$TARBALL"
+  # cd first: GNU tar treats "C:/..." as a remote host name on Windows.
+  run bash -c 'cd "$(dirname "$1")" && tar -tzf "$(basename "$1")"' _ "$TARBALL"
   [[ "$output" == *"package/bin/git-feat"* ]]
   [[ "$output" == *"package/bin/git-semantic"* ]]
   [[ "$output" == *"package/lib/semantic-git.sh"* ]]

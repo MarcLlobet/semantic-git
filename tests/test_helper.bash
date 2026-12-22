@@ -23,3 +23,6 @@ setup_repo() {
 checkout() { git checkout -q -B "$1"; }
 
 last_message() { git log -1 --format=%s; }
+
+# PATH with the repo's own bin/ removed, so tests only see what was installed.
+path_without_repo_bin() { printf '%s' "${PATH/"$REPO_ROOT/bin:"/}"; }
