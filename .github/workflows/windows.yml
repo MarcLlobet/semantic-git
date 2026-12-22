@@ -1,0 +1,30 @@
+name: Windows
+
+# The unit and integration tests in Git Bash on Windows. Only by hand, from the
+# Actions tab: every git call is slow there, so it takes 4 to 12 minutes, against
+# half a minute on Linux.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (Git Bash)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm run test:unit -- --print-output-on-failure
+      - name: Integration tests
+        if: always()
+        run: npm run test:integration -- --print-output-on-failure

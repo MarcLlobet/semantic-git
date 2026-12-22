@@ -43,8 +43,8 @@ npm run lint        # shellcheck + shfmt
 ```
 
 Keep the code bash 3.2 friendly (the macOS default): no associative arrays,
-no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
-(Git Bash) job.
+no `${var,,}`, no `mapfile`. CI runs on Linux. The tests also run on Windows (Git Bash), by hand from
+the Actions tab (`.github/workflows/windows.yml`), because there they take minutes.
 
 ## Pull requests
 
