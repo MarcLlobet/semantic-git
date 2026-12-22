@@ -36,7 +36,7 @@ GH
   [ -f "$SITE/PR-7/index.html" ]
   [ -f "$SITE/PR-9/index.html" ]
   [ ! -e "$SITE/PR-12" ]
-  [[ "$output" == *"PR #12: no preview build yet"* ]]
+  [[ "$output" == *"PR #12: no preview build yet"* ]] || false
 }
 
 @test "an expired artifact is skipped without failing the deploy" {
@@ -44,7 +44,7 @@ GH
   [ "$status" -eq 0 ]
   [ -f "$SITE/PR-7/index.html" ]
   [ ! -e "$SITE/PR-9" ]
-  [[ "$output" == *"PR #9: preview expired"* ]]
+  [[ "$output" == *"PR #9: preview expired"* ]] || false
 }
 
 @test "requires a site directory" {

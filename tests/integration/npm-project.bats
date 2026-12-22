@@ -36,23 +36,23 @@ JSON
 @test "package contents: executables and libraries ship, dev files do not" {
   # cd first: GNU tar treats "C:/..." as a remote host name on Windows.
   run bash -c 'cd "$(dirname "$1")" && tar -tzf "$(basename "$1")"' _ "$TARBALL"
-  [[ "$output" == *"package/bin/git-semantic"* ]]
+  [[ "$output" == *"package/bin/git-semantic"* ]] || false
   # the git <type> commands are generated from .semantic-git, never shipped
-  [[ "$output" != *"package/bin/git-feat"* ]]
-  [[ "$output" == *"package/lib/semantic-git.sh"* ]]
-  [[ "$output" == *"package/lib/semantic-check.sh"* ]]
-  [[ "$output" != *"package/tests/"* ]]
-  [[ "$output" != *"package/.github/"* ]]
+  [[ "$output" != *"package/bin/git-feat"* ]] || false
+  [[ "$output" == *"package/lib/semantic-git.sh"* ]] || false
+  [[ "$output" == *"package/lib/semantic-check.sh"* ]] || false
+  [[ "$output" != *"package/tests/"* ]] || false
+  [[ "$output" != *"package/.github/"* ]] || false
 }
 
 @test "npm installs only git-semantic; prepare generates the git <type> commands" {
   [ "$(ls node_modules/.bin | grep '^git-' | tr '\n' ' ')" = "git-semantic " ] ||
     [ "$(ls node_modules/.bin | grep '^git-' | grep -v '\.\(cmd\|ps1\)$' | tr '\n' ' ')" = "git-semantic " ]
   run git semantic --version
-  [[ "$output" == semantic-git\ * ]]
+  [[ "$output" == semantic-git\ * ]] || false
   run git feat --version
   [ "$status" -eq 0 ]
-  [[ "$output" == semantic-git\ * ]]
+  [[ "$output" == semantic-git\ * ]] || false
   # the generated commands call the installed package, not a global one
   grep -q "node_modules/semantic-git/bin/git-semantic" .git/semantic-git/bin/git-feat
 }
@@ -61,7 +61,7 @@ JSON
   [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-chore git-feat git-feed git-fix " ]
   run git perf --dry-run
   [ "$status" -ne 0 ]
-  [[ "$output" == *"not a git command"* ]]
+  [[ "$output" == *"not a git command"* ]] || false
 }
 
 @test "the prepare script installs the commit-msg hook" {
@@ -73,20 +73,19 @@ JSON
 @test "hook rejects a non-conforming commit and accepts a conforming one" {
   run git commit --allow-empty -m "random message"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"Invalid commit message"* ]]
+  [[ "$output" == *"Invalid commit message"* ]] || false
   run git commit --allow-empty -m "fix: proper message"
   [ "$status" -eq 0 ]
 }
 
 @test "the hook still works from a shell without node_modules/.bin on PATH" {
-  PATH="$(path_without_repo_bin)"
-  PATH="${PATH//"$PWD/node_modules/.bin:"/}"
+  PATH="$(path_without "$REPO_ROOT/bin" "$PWD/node_modules/.bin")"
   # git itself must still be found, or the commit would fail for the wrong reason
   command -v git >/dev/null
-  ! command -v git-semantic >/dev/null
+  if command -v git-semantic >/dev/null; then false; fi
   run git commit --allow-empty -m "nope"
   [ "$status" -ne 0 ]
-  [[ "$output" == *"Invalid commit message"* ]]
+  [[ "$output" == *"Invalid commit message"* ]] || false
 }
 
 @test "git <type> works end to end on a ticket branch" {
@@ -113,13 +112,12 @@ JSON
   git commit -q --no-verify --allow-empty -m "sneaky bad one"
   run git semantic check "$base..HEAD"
   [ "$status" -eq 1 ]
-  [[ "$output" == *"sneaky bad one"* ]]
+  [[ "$output" == *"sneaky bad one"* ]] || false
 }
 
 @test "prepare also creates commands for custom types, usable outside npm scripts" {
   # a shell that does not have node_modules/.bin on its PATH
-  PATH="$(path_without_repo_bin)"
-  PATH="${PATH//"$PWD/node_modules/.bin:"/}"
+  PATH="$(path_without "$REPO_ROOT/bin" "$PWD/node_modules/.bin")"
   run git feed --allow-empty "add rss"
   [ "$status" -eq 0 ]
   [ "$(last_message)" = "feed: add rss" ]

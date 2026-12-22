@@ -27,5 +27,17 @@ checkout() { git checkout -q -B "$1"; }
 
 last_message() { git log -1 --format=%s; }
 
+# PATH minus the given directories. Built with a loop, because quoted patterns
+# in ${PATH//"..."/} keep their quotes in bash 3.2 (the macOS default).
+path_without() {
+  local IFS=: out="" entry dir skip
+  for entry in $PATH; do
+    skip=0
+    for dir in "$@"; do [ "$entry" = "$dir" ] && skip=1; done
+    [ "$skip" -eq 1 ] || out="${out:+$out:}$entry"
+  done
+  printf '%s' "$out"
+}
+
 # PATH with the repo's own bin/ removed, so tests only see what was installed.
-path_without_repo_bin() { printf '%s' "${PATH/"$REPO_ROOT/bin:"/}"; }
+path_without_repo_bin() { path_without "$REPO_ROOT/bin"; }

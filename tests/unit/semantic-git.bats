@@ -104,7 +104,7 @@ setup() { setup_repo; }
 @test "-h shows usage and exits 0" {
   run git feat -h
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Usage: git feat"* ]]
+  [[ "$output" == *"Usage: git feat"* ]] || false
 }
 
 @test "--version matches package.json" {
@@ -134,7 +134,7 @@ setup() { setup_repo; }
   mkdir plain && cd plain
   run git semantic commit feat
   [ "$status" -ne 0 ]
-  [[ "$output" == *"not a git repository"* ]]
+  [[ "$output" == *"not a git repository"* ]] || false
 }
 
 @test "works through a symlink (as installed by Homebrew/npm)" {
