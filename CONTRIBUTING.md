@@ -20,6 +20,7 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `lib/semantic-git.sh`   | Commit messages, argument parsing, config.                |
 | `lib/semantic-check.sh` | `git semantic`: checks, hooks, init, config.              |
 | `bin/git-semantic`      | The one executable. `git <type>` commands are generated.  |
+| `config/default.semantic-git` | The shipped config: what `git semantic init` copies.  |
 | `action.yml`            | GitHub Action that runs the checks.                       |
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
@@ -28,9 +29,10 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `scripts/`              | `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
 
 There are no per-type files: `git semantic sync` generates the `git <type>` commands
-from the `[types]` list into `.git/semantic-git/bin`. To change the built-in
-defaults, edit `SEMANTIC_GIT_DEFAULT_TYPES` in `lib/semantic-check.sh`, the
-descriptions in `lib/semantic-git.sh`, and the template in `semantic_check_init`.
+from the `[types]` list into `.git/semantic-git/bin`. The only place that lists the
+standard types (and their descriptions, the ticket pattern, ...) is
+`config/default.semantic-git`: `git semantic init` copies it, and it is what is read
+when a repo has no `.semantic-git`. Edit that file to change them.
 
 ## Checks
 

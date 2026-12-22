@@ -71,10 +71,10 @@ exist in a repo that has been prepared. Putting it in the `prepare` script means
 every teammate, and CI, gets them on `npm install`. Without it, nothing is
 generated, and `git semantic commit <type>` still always works.
 
-## Install
+## Install globally
 
-In an npm project, as above. Anywhere else, install once, then run `git semantic
-setup` in each repo you want to use it in:
+Rather have it on your machine for every repo? Install it once, then run
+`git semantic setup` in each repo you want to use it in:
 
 ```sh
 npm install -g semantic-git
@@ -83,7 +83,7 @@ curl -fsSL https://raw.githubusercontent.com/MarcLlobet/semantic-git/main/instal
 ```
 
 You need `git` and `bash` 3.2 or newer (the one on macOS is fine). On Windows, use
-Git Bash. More ways, pinning versions and uninstalling are in the
+Git Bash. Pinning versions and uninstalling are in the
 [installation docs](docs/installation.md).
 
 ## Choose your types
@@ -104,8 +104,9 @@ dependabot
 
 `[types]` is exactly what is allowed, and exactly which commands you get.
 `[skip]` lists the commit prefixes of tools such as dependabot and renovate, which
-pass every check. The generated file has many more types ready to uncomment. Then
-run `git semantic setup` again (it runs on `npm install` anyway). Details are in
+pass every check. The file has many more types ready to uncomment (you can read it
+in [`config/default.semantic-git`](config/default.semantic-git)). Then run
+`git semantic setup` again (it runs on `npm install` anyway). Details are in
 the [configuration docs](docs/configuration.md); for the hook and the GitHub
 Action, see [Enforce it in your team](docs/team.md).
 

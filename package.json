@@ -29,6 +29,7 @@
   "files": [
     "bin",
     "lib",
+    "config",
     "LICENSE",
     "README.md"
   ],

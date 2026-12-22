@@ -1,0 +1,54 @@
+# semantic-git configuration. Commit this file so the whole team shares it.
+# Docs: https://marcllobet.github.io/semantic-git/configuration.html
+
+[ticket]
+# Regex that finds the ticket at the start of your branch name (ABC-123/fix-it).
+# "git <type>" copies it into the commit: fix(ABC-123): fix it
+pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
+# Reject commits that carry no ticket?
+required = false
+
+[types]
+# Allowed commit types: a name, then a description. Uncomment the ones you want.
+# After changing the list, run `git semantic setup` (put it in your "prepare"
+# script): it generates a `git <type>` command for each type, and only for these.
+# "release" is what semantic-release and release-please usually do with a type.
+
+# Conventional Commits
+# release: minor
+feat      A new feature
+# release: patch
+fix       A bug fix
+perf      A performance improvement
+# release: none
+refactor  A change that neither fixes a bug nor adds a feature
+docs      Documentation only
+style     Formatting, with no change in behavior
+test      Adding or fixing tests
+build     Build system or dependency changes
+ci        CI configuration
+chore     Maintenance that changes neither source nor tests
+
+# More types
+# release: patch
+# security  A security fix
+# hotfix    An urgent production fix
+# revert    Reverts an earlier commit
+# release: none
+# wip       Work in progress
+# i18n      Translations
+
+# Keep a Changelog
+# added       Something new
+# changed     A change to existing behavior
+# deprecated  Something that will be removed
+# removed     Something that was removed
+# fixed       A bug fix
+
+[skip]
+# Commits that start with one of these pass every check. For tools that write
+# their own messages. One prefix per line.
+# dependabot
+# Bump
+# Update dependency
+# chore(deps)

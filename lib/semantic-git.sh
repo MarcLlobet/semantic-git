@@ -9,8 +9,10 @@ semantic_git_version() {
   sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SEMANTIC_GIT_ROOT/package.json" 2>/dev/null | head -n 1
 }
 
-# Default regex (ERE) matched at the start of the branch name to find the ticket.
-SEMANTIC_GIT_DEFAULT_TICKET_PATTERN='^[A-Z][A-Z0-9]*-[0-9]+'
+# The config that ships with the package. `git semantic init` copies it, and it
+# is what is read when a repository has no .semantic-git (or leaves a section
+# out). Nothing else in the code holds a default.
+SEMANTIC_GIT_DEFAULT_CONFIG="$SEMANTIC_GIT_ROOT/config/default.semantic-git"
 
 # Prints the path of the repository's .semantic-git config file, if present.
 semantic_git_config_file() {
@@ -25,12 +27,11 @@ semantic_git_config_file() {
 # (one entry per line). A line starting with # is a comment, and so is the part
 # of a line after whitespace + #. Values are taken literally: no escaping.
 
-# semantic_git_section <name>: the lines of a section, trimmed, without comments.
-semantic_git_section() {
-  local file
-  file="$(semantic_git_config_file)"
-  [ -n "$file" ] || return 0
-  awk -v want="$1" '
+# semantic_git_section_of <file> <name>: the lines of a section of one file,
+# trimmed and without comments.
+semantic_git_section_of() {
+  [ -f "$1" ] || return 0
+  awk -v want="$2" '
     { sub(/\r$/, "") }
     /^[[:space:]]*(#|$)/ { next }
     /^[[:space:]]*\[.*\][[:space:]]*(#.*)?$/ {
@@ -47,13 +48,21 @@ semantic_git_section() {
       sub(/[[:space:]]+$/, "", line)
       if (line != "") print line
     }
-  ' "$file"
+  ' "$1"
 }
 
-# semantic_git_config <section.key> <default>: a "key = value" setting.
-semantic_git_config() {
-  local section="${1%%.*}" key="${1#*.}" default="$2" value
-  value="$(semantic_git_section "$section" | awk -v k="$key" '
+# semantic_git_section <name>: the repository's section, or the shipped config's
+# when the repository has nothing there.
+semantic_git_section() {
+  local lines
+  lines="$(semantic_git_section_of "$(semantic_git_config_file)" "$1")"
+  [ -n "$lines" ] || lines="$(semantic_git_section_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"
+  [ -z "$lines" ] || printf '%s\n' "$lines"
+}
+
+# semantic_git_value_of <file> <section> <key>: a "key = value" line of one file.
+semantic_git_value_of() {
+  semantic_git_section_of "$1" "$2" | awk -v k="$3" '
     {
       i = index($0, "=")
       if (i == 0) next
@@ -65,8 +74,16 @@ semantic_git_config() {
         print v
         exit
       }
-    }')"
-  printf '%s\n' "${value:-$default}"
+    }'
+}
+
+# semantic_git_config <section.key> <fallback>: a "key = value" setting, from the
+# repository, else from the shipped config.
+semantic_git_config() {
+  local section="${1%%.*}" key="${1#*.}" value
+  value="$(semantic_git_value_of "$(semantic_git_config_file)" "$section" "$key")"
+  [ -n "$value" ] || value="$(semantic_git_value_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$section" "$key")"
+  printf '%s\n' "${value:-$2}"
 }
 
 # semantic_git_config_true <section.key> <default>: succeeds if the setting is true.
@@ -77,35 +94,27 @@ semantic_git_config_true() {
   esac
 }
 
-# One-line description of a commit type: the text after its name in [types] or,
-# for the built-in types, a default.
+# semantic_git_description_in <file> <type>: the text after the name in [types].
+semantic_git_description_in() {
+  semantic_git_section_of "$1" types | awk -v t="$2" '
+    $1 == t { $1 = ""; sub(/^[[:space:]]+/, ""); print; exit }'
+}
+
+# One-line description of a commit type: from the repository's [types], else
+# from the shipped config.
 semantic_git_type_description() {
-  local type="$1" desc
-  desc="$(semantic_git_section types | awk -v t="$type" '
-    $1 == t { $1 = ""; sub(/^[[:space:]]+/, ""); print; exit }')"
-  if [ -z "$desc" ]; then
-    case "$type" in
-      feat) desc="A new feature" ;;
-      fix) desc="A bug fix" ;;
-      chore) desc="Maintenance that changes neither source nor tests" ;;
-      test) desc="Adding or fixing tests" ;;
-      refactor) desc="A change that neither fixes a bug nor adds a feature" ;;
-      docs) desc="Documentation only" ;;
-      style) desc="Formatting, with no change in behavior" ;;
-      perf) desc="A performance improvement" ;;
-      build) desc="Build system or dependency changes" ;;
-      ci) desc="CI configuration" ;;
-    esac
-  fi
+  local desc
+  desc="$(semantic_git_description_in "$(semantic_git_config_file)" "$1")"
+  [ -n "$desc" ] || desc="$(semantic_git_description_in "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"
   printf '%s\n' "$desc"
 }
 
-# Ticket pattern precedence: env var > .semantic-git > default.
+# Ticket pattern precedence: env var > config.
 semantic_git_ticket_pattern() {
   if [ -n "${SEMANTIC_GIT_TICKET_PATTERN:-}" ]; then
     printf '%s\n' "$SEMANTIC_GIT_TICKET_PATTERN"
   else
-    semantic_git_config ticket.pattern "$SEMANTIC_GIT_DEFAULT_TICKET_PATTERN"
+    semantic_git_config ticket.pattern ""
   fi
 }
 
@@ -134,8 +143,8 @@ Any other option starting with "-" is passed to 'git commit'
 
 Configuration (see 'git semantic init'):
   .semantic-git                Per-repository settings (types, ticket, tools to skip).
-  SEMANTIC_GIT_TICKET_PATTERN  ERE matching the ticket at the start of the
-                               branch name (default: ${SEMANTIC_GIT_DEFAULT_TICKET_PATTERN}).
+  SEMANTIC_GIT_TICKET_PATTERN  Overrides ticket.pattern: the regex that finds the
+                               ticket at the start of the branch name.
 USAGE
 }
 

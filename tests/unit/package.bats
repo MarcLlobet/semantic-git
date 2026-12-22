@@ -30,3 +30,11 @@ source "$BATS_TEST_DIRNAME/../test_helper.bash"
   [ "$status" -eq 0 ]
   [ "$output" = "0" ]
 }
+
+@test "the shipped config exists, is part of the package and lists the standard types" {
+  [ -f "$REPO_ROOT/config/default.semantic-git" ]
+  run node -p 'require("./package.json").files.includes("config")'
+  [ "$output" = "true" ]
+  grep -q '^\[types\]' "$REPO_ROOT/config/default.semantic-git"
+  grep -q '^feat  ' "$REPO_ROOT/config/default.semantic-git"
+}

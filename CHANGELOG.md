@@ -22,8 +22,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 - `.semantic-git` per-repository config: `[ticket]` (`pattern`, `required`),
   `[types]` (a name and an optional description per line; what you list is what
   is allowed) and `[skip]` (commit prefixes of tools like dependabot that pass
-  every check). `git semantic init` writes a short, documented file with many
-  more types ready to uncomment.
+  every check). The shipped `config/default.semantic-git` is the single source for
+  the standard types and settings: `git semantic init` copies it into your repo,
+  with many more types ready to uncomment, and it is read when a repo has no
+  `.semantic-git`.
 - Options `--dry-run`, `-h`, `--version` and `--`; any other `-` option is passed
   through to `git commit`. `SEMANTIC_GIT_TICKET_PATTERN` overrides the pattern.
 - Install via npm or `install.sh` (with `--uninstall`).

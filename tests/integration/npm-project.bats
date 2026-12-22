@@ -37,6 +37,7 @@ JSON
   # cd first: GNU tar treats "C:/..." as a remote host name on Windows.
   run bash -c 'cd "$(dirname "$1")" && tar -tzf "$(basename "$1")"' _ "$TARBALL"
   [[ "$output" == *"package/bin/git-semantic"* ]] || false
+  [[ "$output" == *"package/config/default.semantic-git"* ]] || false
   # the git <type> commands are generated from .semantic-git, never shipped
   [[ "$output" != *"package/bin/git-feat"* ]] || false
   [[ "$output" == *"package/lib/semantic-git.sh"* ]] || false

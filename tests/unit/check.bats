@@ -210,23 +210,49 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 # --- init / config / misc -------------------------------------------------------
 
-@test "init creates a config that reproduces the defaults" {
+@test "init copies the shipped default.semantic-git, byte for byte" {
   run git semantic init
   [ "$status" -eq 0 ]
-  grep -q '^\[types\]' .semantic-git
-  grep -q '^\[skip\]' .semantic-git
-  run git semantic config
-  [[ "$output" == *"feat fix perf refactor docs style test build ci chore"* ]] || false
-  # nothing is skipped by default: tools are opted in under [skip]
-  echo "$output" | grep -q '^skip: *$'
+  cmp .semantic-git "$REPO_ROOT/config/default.semantic-git"
   run git semantic init
   [ "$status" -eq 1 ]
+}
+
+@test "a repo without .semantic-git behaves exactly like one with the copied template" {
+  run git semantic types
+  without="$output"
+  git semantic init
+  run git semantic types
+  [ "$output" = "$without" ]
+  run git semantic config
+  [[ "$output" == *"feat fix perf refactor docs style test build ci chore"* ]] || false
+  # nothing is skipped until you list a tool
+  echo "$output" | grep -q '^skip: *$'
+}
+
+@test "a section the repo leaves out falls back to the shipped config" {
+  write_config '[ticket]' 'required = true'
+  # [types] is not in this file: the shipped list applies
+  run git semantic types
+  [[ "$output" == *"feat "* ]] || false
+  [[ "$output" == *"chore "* ]] || false
+  # the ticket pattern comes from the shipped config, required from this file
+  run git semantic config
+  [[ "$output" == *"ticket.pattern:  ^[A-Z][A-Z0-9]*-[0-9]+"* ]] || false
+  [[ "$output" == *"ticket.required: true"* ]] || false
+}
+
+@test "setup without a config tells you how to get one" {
+  run git semantic setup
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no .semantic-git here"* ]] || false
+  [[ "$output" == *"git semantic init"* ]] || false
 }
 
 @test "config works without a .semantic-git file" {
   run git semantic config
   [ "$status" -eq 0 ]
-  [[ "$output" == *"<none, using defaults>"* ]] || false
+  [[ "$output" == *"<none: reading "*"config/default.semantic-git>"* ]] || false
 }
 
 @test "unknown command and no repo are reported" {
@@ -258,7 +284,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" == *"feed"* ]] || false
 }
 
-@test "[types] is exactly what is allowed; no [types] means the ten defaults" {
+@test "[types] is exactly what is allowed; without one, the shipped config applies" {
   run git semantic types
   [[ "$output" == *"feat "* ]] || false
   [[ "$output" == *"ci "* ]] || false
@@ -266,7 +292,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   run git semantic types
   [[ "$output" != *"feat "* ]] || false
   [[ "$output" == *"fix "* ]] || false
-  [[ "$output" == *"feed"*"Changes to the content feed"*"(custom)"* ]] || false
+  [[ "$output" == *"feed"*"Changes to the content feed"* ]] || false
   echo "feat: no longer allowed" >msg
   run git semantic check-message msg
   [ "$status" -eq 1 ]
@@ -423,7 +449,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" != *"security"* ]] || false
   sed -i.bak 's/^# security  /security  /' .semantic-git
   run git semantic types
-  [[ "$output" == *"security"*"A security fix"*"(custom)"* ]] || false
+  [[ "$output" == *"security"*"A security fix"* ]] || false
 }
 
 @test "every commented example in the template is a valid type once uncommented" {

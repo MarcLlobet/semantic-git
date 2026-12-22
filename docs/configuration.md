@@ -16,7 +16,7 @@ git semantic init
 The file it writes is ready to use: the standard types are on, and more are
 waiting as comments, grouped by standard (Conventional Commits, extras, Keep a
 Changelog) and by what a release tool usually does with them (`minor`, `patch`,
-`none`). Uncomment what you want, then run `git semantic sync` to get a
+`none`). Uncomment what you want, then run `git semantic setup` to get a
 `git <type>` command for each. A trimmed version looks like this:
 
 ```ini
@@ -73,10 +73,10 @@ fix       A bug fix
 feed      Changes to the content feed
 ```
 
-Leave the section out and you get the ten defaults (`feat`, `fix`, `perf`,
-`refactor`, `docs`, `style`, `test`, `build`, `ci`, `chore`). `git semantic init`
-writes them out, with extra types commented, so you can trim the list or add
-your own.
+`git semantic init` copies [`config/default.semantic-git`](https://github.com/MarcLlobet/semantic-git/blob/main/config/default.semantic-git)
+into your repo: the standard types are on, and more are waiting as comments for you
+to uncomment. Trim the list or add your own. Without a `.semantic-git` (or for a
+section you leave out), semantic-git reads that same shipped file.
 
 That one list is used everywhere:
 

@@ -2,7 +2,6 @@
 # semantic-git checks, hooks and generated commands behind `git semantic`.
 # Requires lib/semantic-git.sh to be sourced first. Compatible with bash 3.2+.
 
-SEMANTIC_GIT_DEFAULT_TYPES="feat fix perf refactor docs style test build ci chore"
 SEMANTIC_GIT_HOOK_MARKER="# semantic-git-hook"
 SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
 
@@ -49,16 +48,9 @@ semantic_warn_invalid_types() {
   done <<<"$(semantic_git_declared_types | grep -vE '^[a-z][a-z0-9]*$' || true)"
 }
 
-# Allowed types: exactly what [types] lists, or the ten defaults when it is empty.
+# Allowed types: exactly what [types] lists.
 semantic_git_types() {
-  local declared
-  declared="$(semantic_git_declared_types | grep -E '^[a-z][a-z0-9]*$' || true)"
-  if [ -n "$declared" ]; then
-    printf '%s\n' "$declared"
-  else
-    # shellcheck disable=SC2086 # a space-separated word list
-    printf '%s\n' $SEMANTIC_GIT_DEFAULT_TYPES
-  fi
+  semantic_git_declared_types | grep -E '^[a-z][a-z0-9]*$' || true
 }
 
 semantic_check_fail() {
@@ -216,13 +208,10 @@ semantic_hooks() {
 }
 
 semantic_types_list() {
-  local t desc mark
+  local t
   semantic_warn_invalid_types
   while IFS= read -r t; do
-    desc="$(semantic_git_type_description "$t")"
-    mark=""
-    case " $SEMANTIC_GIT_DEFAULT_TYPES " in *" $t "*) ;; *) mark=" (custom)" ;; esac
-    printf '%-12s %s%s\n' "$t" "$desc" "$mark"
+    printf '%-12s %s\n' "$t" "$(semantic_git_type_description "$t")"
   done <<<"$(semantic_git_types)"
 }
 
@@ -316,6 +305,9 @@ semantic_sync() {
 
 semantic_setup() {
   local rc=0
+  if [ -z "$(semantic_git_config_file)" ]; then
+    echo "i no .semantic-git here: using the shipped config. Run: git semantic init"
+  fi
   semantic_hooks install "$@" || rc=1
   semantic_sync || rc=1
   return "$rc"
@@ -342,76 +334,20 @@ semantic_commit_cmd() {
 }
 
 semantic_check_init() {
-  local root file
-  root="$(git rev-parse --show-toplevel)"
-  file="$root/.semantic-git"
+  local file
+  file="$(git rev-parse --show-toplevel)/.semantic-git"
   if [ -e "$file" ]; then
     echo ".semantic-git already exists: $file" >&2
     return 1
   fi
-  cat >"$file" <<'TEMPLATE'
-# semantic-git configuration. Commit this file so the whole team shares it.
-# Docs: https://marcllobet.github.io/semantic-git/configuration.html
-
-[ticket]
-# Regex that finds the ticket at the start of your branch name (ABC-123/fix-it).
-# "git <type>" copies it into the commit: fix(ABC-123): fix it
-pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
-# Reject commits that carry no ticket?
-required = false
-
-[types]
-# Allowed commit types: a name, then a description. Uncomment the ones you want.
-# After changing the list, run `git semantic setup` (put it in your "prepare"
-# script): it generates a `git <type>` command for each type, and only for these.
-# "release" is what semantic-release and release-please usually do with a type.
-
-# Conventional Commits (on by default)
-# release: minor
-feat      A new feature
-# release: patch
-fix       A bug fix
-perf      A performance improvement
-# release: none
-refactor  A change that neither fixes a bug nor adds a feature
-docs      Documentation only
-style     Formatting, with no change in behavior
-test      Adding or fixing tests
-build     Build system or dependency changes
-ci        CI configuration
-chore     Maintenance that changes neither source nor tests
-
-# More types
-# release: patch
-# security  A security fix
-# hotfix    An urgent production fix
-# revert    Reverts an earlier commit
-# release: none
-# wip       Work in progress
-# i18n      Translations
-
-# Keep a Changelog
-# added       Something new
-# changed     A change to existing behavior
-# deprecated  Something that will be removed
-# removed     Something that was removed
-# fixed       A bug fix
-
-[skip]
-# Commits that start with one of these pass every check. For tools that write
-# their own messages. One prefix per line.
-# dependabot
-# Bump
-# Update dependency
-# chore(deps)
-TEMPLATE
-  echo "✔ created $file"
+  cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
+  echo "✔ created $file (a copy of config/default.semantic-git)"
 }
 
 semantic_config_show() {
   local file
   file="$(semantic_git_config_file)"
-  echo "config file:     ${file:-<none, using defaults>}"
+  echo "config file:     ${file:-<none: reading $SEMANTIC_GIT_DEFAULT_CONFIG>}"
   echo "ticket.pattern:  $(semantic_git_ticket_pattern)"
   echo "ticket.required: $(semantic_git_config ticket.required false)"
   echo "types:           $(semantic_git_types | paste -sd' ' -)"
