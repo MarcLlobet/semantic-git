@@ -37,10 +37,6 @@
     "LICENSE",
     "README.md"
   ],
-  "os": [
-    "darwin",
-    "linux"
-  ],
   "scripts": {
     "test": "bats -r tests/unit tests/integration",
     "test:unit": "bats -r tests/unit",
