@@ -56,7 +56,7 @@ fi
 
 rm -rf "$SHARE_DIR"
 mkdir -p "$SHARE_DIR" "$BIN_DIR"
-cp -R "$SRC/bin" "$SRC/lib" "$SHARE_DIR/"
+cp -R "$SRC/bin" "$SRC/lib" "$SRC/package.json" "$SHARE_DIR/"
 
 for f in "$SHARE_DIR"/bin/git-*; do
   link="$BIN_DIR/$(basename "$f")"

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 
-# Order: CI (unit + integration + lint + docs build) -> GitHub Release -> npm / Pages / Homebrew.
+# Order: CI -> GitHub Release -> npm and docs.
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
@@ -16,34 +16,19 @@ jobs:
     name: GitHub Release
     needs: ci
     runs-on: ubuntu-latest
-    outputs:
-      sha256: ${{ steps.sha.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v6
-      - name: Check tag matches versions
-        run: scripts/check-version.sh "${GITHUB_REF_NAME}"
-      - name: Build tarball
+      - name: Tag must match package.json
         run: |
-          mkdir -p dist
-          git archive --format=tar.gz --prefix="semantic-git-${GITHUB_REF_NAME#v}/" \
-            -o "dist/semantic-git-${GITHUB_REF_NAME#v}.tar.gz" "$GITHUB_REF_NAME"
-      - name: Checksum
-        id: sha
-        run: |
-          cd dist
-          sha256sum ./*.tar.gz | tee SHA256SUMS
-          # Homebrew hashes GitHub's own tag archive, not our tarball.
-          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${GITHUB_REF_NAME}.tar.gz" -o gh.tar.gz
-          echo "sha256=$(sha256sum gh.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          rm gh.tar.gz
+          version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != package.json ${version}"; exit 1; }
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
       - name: "Move the major version tag (for the GitHub Action, e.g. v0)"
         run: |
-          major="v${GITHUB_REF_NAME#v}"
-          major="${major%%.*}"
+          major="${GITHUB_REF_NAME%%.*}"
           git tag -f "$major" "$GITHUB_REF_NAME"
           git push -f origin "refs/tags/$major"
 
@@ -73,39 +58,13 @@ jobs:
             npm publish --access public
           fi
 
-  pages:
+  docs:
     name: Publish docs for this release
     needs: release
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Build site from the tagged source
-        run: VERSION="${GITHUB_REF_NAME#v}" npm run build:site
+      - name: Build the docs source from the tagged Markdown
+        run: VERSION="${GITHUB_REF_NAME#v}" scripts/build-site.sh
       - name: Publish to the gh-pages branch (PR previews are kept)
         run: scripts/publish-pages.sh publish _site
-
-  homebrew:
-    name: Update Homebrew tap
-    needs: release
-    runs-on: ubuntu-latest
-    env:
-      TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-    steps:
-      - name: Bump formula
-        if: env.TAP_TOKEN != ''
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          SHA256: ${{ needs.release.outputs.sha256 }}
-        run: |
-          gh workflow run bump.yml --repo MarcLlobet/homebrew-tap \
-            -f formula=semantic-git -f tag="$GITHUB_REF_NAME" -f sha256="$SHA256"
-      - name: Skipped
-        if: env.TAP_TOKEN == ''
-        run: echo "HOMEBREW_TAP_TOKEN not set, skipping tap update."

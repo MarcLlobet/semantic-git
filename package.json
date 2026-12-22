@@ -41,17 +41,9 @@
     "test": "bats -r tests/unit tests/integration",
     "test:unit": "bats -r tests/unit",
     "test:integration": "bats -r tests/integration",
-    "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts",
-    "build:site": "node scripts/build-site.mts",
-    "typecheck": "tsc --noEmit",
-    "check:ts": "ts-only && tsc --noEmit"
+    "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "bats": "^1.11.0",
-    "marked": "^15.0.0",
-    "marked-gfm-heading-id": "^4.1.0",
-    "ts-only": "^2.6.0",
-    "typescript": "^5.9.0"
+    "bats": "^1.11.0"
   }
 }

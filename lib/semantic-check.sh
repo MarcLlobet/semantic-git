@@ -272,7 +272,7 @@ semantic_check_main() {
       return 0
       ;;
     --version)
-      echo "semantic-git $SEMANTIC_GIT_VERSION"
+      echo "semantic-git $(semantic_git_version)"
       return 0
       ;;
   esac

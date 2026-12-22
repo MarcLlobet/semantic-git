@@ -19,14 +19,35 @@ files_on_pages() {
   (cd "$BATS_TEST_TMPDIR/check" && find . -path ./.git -prune -o -type f -print | sort)
 }
 
-@test "first publish creates the gh-pages branch with the site and .nojekyll" {
+@test "first publish creates the gh-pages branch with the site and no .nojekyll" {
   site "$BATS_TEST_TMPDIR/s1" one
   run "$PUBLISH" publish "$BATS_TEST_TMPDIR/s1"
   [ "$status" -eq 0 ]
   run files_on_pages
   [[ "$output" == *"./index.html"* ]]
   [[ "$output" == *"./docs/index.html"* ]]
-  [[ "$output" == *"./.nojekyll"* ]]
+  [[ "$output" != *".nojekyll"* ]]
+}
+
+@test "a leftover .nojekyll is removed so Jekyll runs" {
+  site "$BATS_TEST_TMPDIR/s1" one
+  "$PUBLISH" publish "$BATS_TEST_TMPDIR/s1"
+  git clone -q --branch gh-pages "$BATS_TEST_TMPDIR/remote.git" "$BATS_TEST_TMPDIR/fix"
+  (cd "$BATS_TEST_TMPDIR/fix" && touch .nojekyll && git add -A && git commit -q -m "add nojekyll" && git push -q origin gh-pages)
+  run "$PUBLISH" publish "$BATS_TEST_TMPDIR/s1" PR-3
+  [ "$status" -eq 0 ]
+  run files_on_pages
+  [[ "$output" != *".nojekyll"* ]]
+}
+
+@test "previews do not carry _config.yml, the root does" {
+  site "$BATS_TEST_TMPDIR/s1" one
+  echo "title: x" >"$BATS_TEST_TMPDIR/s1/_config.yml"
+  "$PUBLISH" publish "$BATS_TEST_TMPDIR/s1"
+  "$PUBLISH" publish "$BATS_TEST_TMPDIR/s1" PR-5
+  run files_on_pages
+  [[ "$output" == *"./_config.yml"* ]]
+  [[ "$output" != *"PR-5/_config.yml"* ]]
 }
 
 @test "previews live in their own folder and survive a root publish" {

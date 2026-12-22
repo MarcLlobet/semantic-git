@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes the built site to the gh-pages branch.
+# Publishes the Jekyll source (see scripts/build-site.sh) to the gh-pages branch.
 #
 #   scripts/publish-pages.sh publish <site-dir> [<subdir>]
 #       Without <subdir> the site becomes the root of the branch (previews in
@@ -27,8 +27,8 @@ case "$action" in
     ;;
 esac
 
-if [ "$action" = "publish" ] && [ ! -f "$site/index.html" ]; then
-  echo "publish-pages: $site/index.html not found" >&2
+if [ "$action" = "publish" ] && [ ! -f "$site/index.md" ] && [ ! -f "$site/index.html" ]; then
+  echo "publish-pages: $site has no index.md or index.html" >&2
   exit 1
 fi
 if [ "$action" = "remove" ] && [ -z "$subdir" ]; then
@@ -72,13 +72,15 @@ attempt() {
     message="docs: remove preview $subdir"
   elif [ -n "$subdir" ]; then
     mkdir -p "$work/wt/$subdir"
-    rsync -a --checksum --delete "$site/" "$work/wt/$subdir/"
+    # Jekyll only reads _config.yml at the site root, so previews do not need it.
+    rsync -a --checksum --delete --exclude '/_config.yml' "$site/" "$work/wt/$subdir/"
     message="docs: publish preview $subdir"
   else
     rsync -a --checksum --delete --exclude '/.git' --exclude '/PR-*/' "$site/" "$work/wt/"
     message="docs: publish site"
   fi
-  touch "$work/wt/.nojekyll"
+  # GitHub Pages must run Jekyll: make sure no .nojekyll is left on the branch.
+  rm -f "$work/wt/.nojekyll"
 
   git -C "$work/wt" add -A
   if git -C "$work/wt" diff --cached --quiet && git -C "$work/wt" rev-parse -q --verify HEAD^ >/dev/null 2>&1; then

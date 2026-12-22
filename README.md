@@ -10,7 +10,7 @@
 [![npm version](https://img.shields.io/npm/v/semantic-git?logo=npm&color=cb3837)](https://www.npmjs.com/package/semantic-git)
 [![GitHub release](https://img.shields.io/github/v/release/MarcLlobet/semantic-git?logo=github&label=release)](https://github.com/MarcLlobet/semantic-git/releases)
 [![npm downloads](https://img.shields.io/npm/dm/semantic-git?logo=npm&label=downloads)](https://www.npmjs.com/package/semantic-git)
-[![License: MIT](https://img.shields.io/github/license/MarcLlobet/semantic-git?color=green)](LICENSE)
+[![License: MIT](https://img.shields.io/github/license/MarcLlobet/semantic-git?color=green)](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](#installation)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
@@ -65,14 +65,13 @@ as a `git <name>` command, so there are no aliases to set up and we never touch
 your shell config. 🙌
 
 **You need:** `git` and `bash` 3.2 or newer (the one that ships with macOS is
-fine). On Windows, use Git Bash, which comes with Git for Windows.
+fine). On Windows, use Git Bash, which comes with Git for Windows; we run the test suite there in CI.
 
 | Method                            | Great for                     | Update                       | Uninstall                       |
 | --------------------------------- | ----------------------------- | ---------------------------- | ------------------------------- |
 | [npm](#npm)                       | JavaScript / Node projects    | `npm update -g semantic-git` | `npm uninstall -g semantic-git` |
 | [Install script](#install-script) | Any macOS / Linux machine     | run the script again         | `install.sh --uninstall`        |
 | [From a clone](#from-a-clone)     | Poking around, contributing   | `git pull && ./install.sh`   | `./install.sh --uninstall`      |
-| [Homebrew](#homebrew)             | macOS / Linux (coming soon)   | `brew upgrade semantic-git`  | `brew uninstall semantic-git`   |
 
 ### npm
 
@@ -112,14 +111,6 @@ Pinning looks like this: `curl -fsSL …/install.sh | SEMANTIC_GIT_VERSION=v0.1.
 git clone https://github.com/MarcLlobet/semantic-git.git
 cd semantic-git
 ./install.sh
-```
-
-### Homebrew
-
-Coming soon:
-
-```sh
-brew install MarcLlobet/tap/semantic-git
 ```
 
 ### Did it work?
@@ -221,8 +212,7 @@ npm install --save-dev semantic-git
 also work inside your npm scripts. The hook finds `node_modules/.bin` on its
 own, so it works from any terminal or Git GUI too.
 
-> [!NOTE]
-> Already have a `commit-msg` hook (husky, for example)? `hooks install` won't
+> **Note:** already have a `commit-msg` hook (husky, for example)? `hooks install` won't
 > overwrite it. Call `git semantic check-message "$1"` from your existing hook,
 > or pass `--force` to replace it. And remember `git commit --no-verify`
 > skips hooks, which is why CI should check as well.
@@ -326,9 +316,9 @@ config file, and `SEMANTIC_GIT_TICKET_PATTERN` in your environment beats
 
 Want to help? Awesome. Have a look at [CONTRIBUTING.md](CONTRIBUTING.md).
 Changes are listed in [CHANGELOG.md](CHANGELOG.md). The docs site is rebuilt
-from the tagged source on every release, and every pull request gets its own
-preview at `/PR-<number>/`.
+from the tagged Markdown files on every release, and every pull request gets
+its own preview at `/PR-<number>/`.
 
 ## License
 
-[MIT](LICENSE). Do what you like with it.
+[MIT](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE). Do what you like with it.

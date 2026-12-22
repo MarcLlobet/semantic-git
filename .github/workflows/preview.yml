@@ -29,9 +29,8 @@ jobs:
       - name: Build and publish the preview
         if: github.event.action != 'closed'
         run: |
-          npm ci
-          version="$(node -p "require('./package.json').version")"
-          VERSION="${version}-pr.${PR}" npm run build:site
+          version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
+          VERSION="${version}-pr.${PR}" scripts/build-site.sh
           scripts/publish-pages.sh publish _site "PR-${PR}"
 
       - name: Remove the preview

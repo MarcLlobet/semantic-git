@@ -2,7 +2,12 @@
 # semantic-git core library. Sourced by the bin/git-<type> wrappers.
 # Compatible with bash 3.2+.
 
-SEMANTIC_GIT_VERSION="0.1.0"
+SEMANTIC_GIT_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# The version lives only in package.json.
+semantic_git_version() {
+  sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SEMANTIC_GIT_ROOT/package.json" 2>/dev/null | head -n 1
+}
 
 # Default regex (ERE) matched at the start of the branch name to find the ticket.
 SEMANTIC_GIT_DEFAULT_TICKET_PATTERN='^[A-Z][A-Z0-9]*-[0-9]+'
@@ -141,7 +146,7 @@ semantic_git_main() {
         return 0
         ;;
       --version)
-        echo "semantic-git $SEMANTIC_GIT_VERSION"
+        echo "semantic-git $(semantic_git_version)"
         return 0
         ;;
       --dry-run) dry_run=1 ;;

@@ -25,8 +25,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 - Composite GitHub Action (`MarcLlobet/semantic-git`) to check pull requests.
 - bats unit and integration tests (the integration suite installs the packed
   npm tarball into a throwaway project), shellcheck/shfmt linting and CI.
-- Documentation site on GitHub Pages, rebuilt from the tagged source on each
-  release, plus a preview of every pull request at `/PR-<number>/`.
+- Documentation site on GitHub Pages, rendered by Jekyll from the Markdown
+  files on each release, plus a preview of every pull request at
+  `/PR-<number>/`.
 - GitHub Action inputs `commits`, `title` and `branch`.
 
 ### Changed

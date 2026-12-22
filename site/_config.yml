@@ -1,0 +1,14 @@
+# Jekyll config for the GitHub Pages docs. scripts/build-site.sh fills __VERSION__.
+title: semantic-git
+description: Consistent, ticket-aware commit messages from one short command. Docs for release v__VERSION__.
+theme: jekyll-theme-minimal
+markdown: kramdown
+kramdown:
+  input: GFM
+  parse_block_html: true
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false
+show_downloads: false
