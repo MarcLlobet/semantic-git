@@ -1,0 +1,15 @@
+accept = [200, 206, 429]
+max_retries = 2
+timeout = 20
+exclude_path = ["node_modules", "package-lock.json"]
+# These only exist after the corresponding release / publish / deploy.
+exclude = [
+  '^https://www\.npmjs\.com/package/semantic-git',
+  '^https://marcllobet\.github\.io/semantic-git',
+  '^https://raw\.githubusercontent\.com/MarcLlobet/semantic-git',
+  '^https://github\.com/MarcLlobet/semantic-git/(releases|security|blob)',
+  '^https://github\.com/MarcLlobet/semantic-git/actions',
+  '^https://github\.com/MarcLlobet/homebrew-tap',
+  '^https://img\.shields\.io/',
+  '^file://',
+]

@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (shellcheck + shfmt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: shellcheck
+        run: shellcheck bin/* lib/*.sh install.sh scripts/*.sh
+      - name: shfmt
+        run: |
+          curl -fsSL -o shfmt https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64
+          chmod +x shfmt
+          ./shfmt -d -i 2 -ci bin lib install.sh scripts
+
+  unit:
+    name: Unit tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run unit tests
+        run: npm run test:unit -- --print-output-on-failure
+      - name: Run unit tests with bash 3.2 (macOS system bash)
+        if: runner.os == 'macOS'
+        run: /bin/bash -c 'npx bats --print-output-on-failure -r tests/unit'
+
+  integration:
+    name: Integration tests (${{ matrix.os }})
+    needs: [lint, unit]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install the packed tarball into a throwaway project and use it
+        run: npm run test:integration -- --print-output-on-failure
+
+  version:
+    name: Version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: scripts/check-version.sh
+
+  install-smoke:
+    name: Install script smoke test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install via install.sh
+        run: PREFIX="$RUNNER_TEMP/prefix" ./install.sh
+      - name: Run installed command in a clean repo
+        run: |
+          export PATH="$RUNNER_TEMP/prefix/bin:$PATH"
+          git config --global user.name ci
+          git config --global user.email ci@example.com
+          git config --global init.defaultBranch main
+          git init "$RUNNER_TEMP/repo" && cd "$RUNNER_TEMP/repo"
+          git checkout -q -b ABC-1/smoke-test
+          git feat -h
+          test "$(git fix --dry-run)" = "fix(ABC-1): smoke test"
+          git feat --allow-empty
+          test "$(git log -1 --format=%s)" = "feat(ABC-1): smoke test"
+          git semantic check
+
+  docs:
+    name: Docs (markdown lint, links, site build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: DavidAnson/markdownlint-cli2-action@v20
+        with:
+          globs: "**/*.md"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the documentation site
+        run: |
+          npm run build:site
+          for f in index.html docs/index.html changelog/index.html preview.png; do
+            test -s "_site/$f" || { echo "missing _site/$f"; exit 1; }
+          done
+          grep -q 'id="enforce-it-in-your-team"' _site/docs/index.html
+      - name: Link check
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --config .lychee.toml './**/*.md' 'site/*.html' '_site/**/*.html'
+          fail: true
+
+  # Single required check for branch protection.
+  ci-ok:
+    name: CI OK
+    if: always()
+    needs: [lint, unit, integration, version, install-smoke, docs]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "true" ]; then
+            echo "One or more CI jobs failed or were skipped"; exit 1
+          fi

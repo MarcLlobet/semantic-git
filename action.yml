@@ -1,0 +1,40 @@
+name: semantic-git check
+description: Check that commits (and optionally the branch name) follow the semantic-git standard.
+author: Marc Llobet
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  range:
+    description: >-
+      Git revision range to check. Defaults to the pull request commits
+      (origin/<base>..HEAD) or, outside pull requests, the last commit.
+    required: false
+    default: ""
+  branch:
+    description: Also check the branch name ("true" or "false").
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Check commits
+      shell: bash
+      env:
+        RANGE: ${{ inputs.range }}
+        BASE_REF: ${{ github.base_ref }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        if [ -z "$RANGE" ] && [ -n "$BASE_REF" ]; then
+          RANGE="origin/${BASE_REF}..HEAD"
+        fi
+        "$ACTION_PATH/bin/git-semantic" check $RANGE
+    - name: Check branch name
+      if: inputs.branch == 'true'
+      shell: bash
+      env:
+        BRANCH: ${{ github.head_ref || github.ref_name }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: '"$ACTION_PATH/bin/git-semantic" check-branch "$BRANCH"'

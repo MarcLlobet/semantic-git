@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Resolve symlinks (Homebrew, npm and install.sh link this file into PATH).
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  [[ $src != /* ]] && src="$dir/$src"
+done
+root="$(cd -P "$(dirname "$src")/.." && pwd)"
+# shellcheck source=../lib/semantic-git.sh
+. "$root/lib/semantic-git.sh"
+semantic_git_main ci "$@"
