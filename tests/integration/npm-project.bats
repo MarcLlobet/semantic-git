@@ -22,11 +22,12 @@ setup() {
   "name": "demo-project",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "prepare": "git semantic hooks install" },
+  "scripts": { "prepare": "git semantic setup" },
   "devDependencies": { "semantic-git": "file:$TARBALL" }
 }
 JSON
   printf 'node_modules\n' >.gitignore
+  printf '[type "feed"]\n  description = Changes to the content feed\n' >.semantic-git
   npm install --no-audit --no-fund --loglevel=error >/dev/null
   # Commands run from inside the project, as they would in the team's shell.
   export PATH="$PWD/node_modules/.bin:$PATH"
@@ -97,4 +98,22 @@ JSON
   run git semantic check "$base..HEAD"
   [ "$status" -eq 1 ]
   [[ "$output" == *"sneaky bad one"* ]]
+}
+
+@test "prepare also creates commands for custom types, usable outside npm scripts" {
+  # a shell that does not have node_modules/.bin on its PATH
+  PATH="$(path_without_repo_bin)"
+  PATH="${PATH//"$PWD/node_modules/.bin:"/}"
+  run git feed --allow-empty "add rss"
+  [ "$status" -eq 0 ]
+  [ "$(last_message)" = "feed: add rss" ]
+}
+
+@test "the same .semantic-git is what CI checks: custom types pass, others fail" {
+  echo "feed: add rss" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 0 ]
+  echo "nope: add rss" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 1 ]
 }

@@ -16,7 +16,10 @@ in CI.
 | `git semantic check [<range>]`   | Checks commit subjects (default: the ones you haven't pushed). |
 | `git semantic check-branch`      | Checks a branch name (default: the current one).               |
 | `git semantic check-message <f>` | Checks a message file. The hook uses this.                     |
+| `git semantic setup`             | Installs the hook and the commands for your custom types. Meant for `prepare`. |
 | `git semantic hooks install`     | Adds a `commit-msg` hook that rejects bad messages.            |
+| `git semantic sync`              | Creates a `git <type>` command for each custom type.           |
+| `git semantic types`             | Lists the allowed types and their descriptions.                |
 | `git semantic init`              | Creates a documented [`.semantic-git`](configuration.md) file. |
 | `git semantic config`            | Shows what's actually in effect.                               |
 
@@ -31,13 +34,15 @@ npm install --save-dev semantic-git
 ```json
 {
   "scripts": {
-    "prepare": "git semantic hooks install"
+    "prepare": "git semantic setup"
   }
 }
 ```
 
-`prepare` runs after every `npm install`, so each teammate gets the `commit-msg`
-hook without lifting a finger. `git feat`, `git fix` and friends also work inside
+`prepare` runs after every `npm install` (and `npm ci`), so each teammate gets the
+`commit-msg` hook, and a `git <type>` command for every [custom type](configuration.md#custom-types),
+without lifting a finger. The generated pieces live only in that clone's
+`.git` folder: nothing to commit or gitignore. `git feat`, `git fix` and friends also work inside
 your npm scripts. The hook finds `node_modules/.bin` on its own, so it works from
 any terminal or Git GUI too.
 
@@ -72,6 +77,9 @@ jobs:
 | `range`   | auto    | Revision range to check (default: `origin/<base>..HEAD`). |
 
 We use this action on our own pull requests, so it gets tested all the time. 🐶
+
+CI only needs the committed `.semantic-git` file: the checks read the allowed
+types from it, so there is nothing to generate there.
 
 Not on GitHub? Any CI works. After installing:
 

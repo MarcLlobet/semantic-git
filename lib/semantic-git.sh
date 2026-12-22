@@ -51,6 +51,28 @@ semantic_git_config_true() {
   esac
 }
 
+# One-line description of a commit type: from .semantic-git ([type "<name>"]
+# description = ...) or, for the built-in types, a default.
+semantic_git_type_description() {
+  local type="$1" desc
+  desc="$(semantic_git_config "type.$type.description" "")"
+  if [ -z "$desc" ]; then
+    case "$type" in
+      feat) desc="A new feature" ;;
+      fix) desc="A bug fix" ;;
+      chore) desc="Maintenance that changes neither source nor tests" ;;
+      test) desc="Adding or fixing tests" ;;
+      refactor) desc="A change that neither fixes a bug nor adds a feature" ;;
+      docs) desc="Documentation only" ;;
+      style) desc="Formatting, with no change in behavior" ;;
+      perf) desc="A performance improvement" ;;
+      build) desc="Build system or dependency changes" ;;
+      ci) desc="CI configuration" ;;
+    esac
+  fi
+  printf '%s\n' "$desc"
+}
+
 # Ticket pattern precedence: env var > .semantic-git > default.
 semantic_git_ticket_pattern() {
   if [ -n "${SEMANTIC_GIT_TICKET_PATTERN:-}" ]; then
@@ -61,11 +83,12 @@ semantic_git_ticket_pattern() {
 }
 
 semantic_git_usage() {
-  local type="$1"
+  local type="$1" desc
+  desc="$(semantic_git_type_description "$type")"
   cat <<USAGE
 Usage: git ${type} [--dry-run] [<git commit options>] [<message>...]
 
-Creates a "${type}" commit with a consistent message:
+Creates a "${type}" commit${desc:+ ($desc)} with a consistent message:
 
   ${type}(TICKET): <message>   on a ticket branch, e.g. ABC-123/my-change
   ${type}: <message>           on any other branch

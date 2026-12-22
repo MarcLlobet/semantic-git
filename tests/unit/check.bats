@@ -239,3 +239,128 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   run git semantic --version
   [[ "$output" == semantic-git\ * ]]
 }
+
+# --- custom types: types, commit, sync, setup ------------------------------------
+
+@test "a [type] section adds a custom type that the checks accept" {
+  write_config '[type "feed"]' '  description = Changes to the content feed'
+  echo "feed: add rss" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 0 ]
+  echo "other: nope" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"feed"* ]]
+}
+
+@test "custom types add to the defaults, commit.type replaces them" {
+  write_config '[type "feed"]' '  description = x'
+  run git semantic types
+  [[ "$output" == *"feat "* ]]
+  [[ "$output" == *"feed"*"(custom)"* ]]
+  write_config '[commit]' '  type = fix' '[type "feed"]' '  description = x'
+  run git semantic types
+  [[ "$output" != *"feat "* ]]
+  [[ "$output" == *"fix "* ]]
+  [[ "$output" == *"feed"* ]]
+}
+
+@test "types shows the built-in descriptions" {
+  run git semantic types
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"feat "*"A new feature"* ]]
+  [[ "$output" == *"docs "*"Documentation only"* ]]
+}
+
+@test "invalid custom type names are ignored with a warning" {
+  write_config '[type "Bad-Name"]' '  description = nope'
+  run git semantic types
+  [[ "$output" == *'ignoring type "Bad-Name"'* ]]
+  echo "Bad-Name: x" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 1 ]
+}
+
+@test "git semantic commit makes a commit with any allowed type" {
+  write_config '[type "feed"]' '  description = x'
+  run git semantic commit feed --allow-empty "add rss"
+  [ "$status" -eq 0 ]
+  [ "$(last_message)" = "feed: add rss" ]
+}
+
+@test "git semantic commit rejects unknown types and lists the allowed ones" {
+  run git semantic commit nope --allow-empty "x"
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"Unknown type"* ]]
+  [[ "$output" == *"feat fix"* ]]
+}
+
+@test "sync adds a git <type> command for custom types, and it commits" {
+  write_config '[type "feed"]' '  description = Changes to the content feed'
+  run git semantic sync
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"+ added: git feed"* ]]
+  checkout ABC-5/feed-things
+  run git feed --allow-empty
+  [ "$status" -eq 0 ]
+  [ "$(last_message)" = "feed(ABC-5): feed things" ]
+  run git feed -h
+  [[ "$output" == *"Changes to the content feed"* ]]
+}
+
+@test "sync is idempotent and does not touch built-in types" {
+  write_config '[type "feed"]' '  description = x'
+  git semantic sync
+  run git semantic sync
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"added"* ]]
+  [ -z "$(git config --local --get alias.feat || true)" ]
+}
+
+@test "sync removes commands of types that were dropped, and keeps foreign aliases" {
+  git config --local alias.mine '!echo mine'
+  write_config '[type "feed"]' '  description = x'
+  git semantic sync
+  [ -n "$(git config --local --get alias.feed)" ]
+  write_config '[type "other"]' '  description = x'
+  run git semantic sync
+  [[ "$output" == *"- removed: git feed"* ]]
+  [ -z "$(git config --local --get alias.feed || true)" ]
+  [ -n "$(git config --local --get alias.other)" ]
+  [ "$(git config --local --get alias.mine)" = "!echo mine" ]
+}
+
+@test "sync never overwrites an alias you wrote yourself" {
+  git config --local alias.feed '!echo mine'
+  write_config '[type "feed"]' '  description = x'
+  run git semantic sync
+  [[ "$output" == *"you already have an alias.feed"* ]]
+  [ "$(git config --local --get alias.feed)" = "!echo mine" ]
+}
+
+@test "sync skips types that collide with git's own commands" {
+  write_config '[type "merge"]' '  description = x'
+  run git semantic sync
+  [[ "$output" == *"git already has a 'merge' command"* ]]
+  [ -z "$(git config --local --get alias.merge || true)" ]
+  # the generic command still works
+  run git semantic commit merge --dry-run "x"
+  [ "$output" = "merge: x" ]
+}
+
+@test "setup installs the hook and the commands in one go" {
+  write_config '[type "feed"]' '  description = x'
+  run git semantic setup
+  [ "$status" -eq 0 ]
+  [ -x .git/hooks/commit-msg ]
+  [ -n "$(git config --local --get alias.feed)" ]
+  run git commit --allow-empty -m "not conventional"
+  [ "$status" -ne 0 ]
+  run git commit --allow-empty -m "feed: allowed by the hook too"
+  [ "$status" -eq 0 ]
+}
+
+@test "init mentions custom types" {
+  git semantic init
+  grep -q '\[type "feed"\]' .semantic-git
+}

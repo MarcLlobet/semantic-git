@@ -24,6 +24,10 @@ git <type> [--dry-run] [<git commit options>] [<message>...]
 | `git build`    | `build`    |
 | `git ci`       | `ci`       |
 
+Need more tags than these ten? Define your own in
+[Configuration](configuration.md#custom-types); each one gets a `git <type>`
+command too.
+
 ## How the message is picked
 
 - Got a message? That's what gets used.

@@ -86,11 +86,12 @@ npm install --save-dev semantic-git
 ```
 
 ```json
-{ "scripts": { "prepare": "git semantic hooks install" } }
+{ "scripts": { "prepare": "git semantic setup" } }
 ```
 
 Every `npm install` now adds a `commit-msg` hook that rejects messages that don't
-follow the standard, and CI can run the same check with the
+follow the standard (and gives you a `git <type>` command for each custom type
+you define), and CI can run the same check with the
 [GitHub Action](docs/team.md#in-ci-github-actions). Rules (ticket pattern, allowed
 types, branch names) live in a committed [`.semantic-git`](docs/configuration.md) file.
 

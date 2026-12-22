@@ -18,6 +18,10 @@ Commands:
   hooks install [--force] Install a commit-msg hook that runs check-message.
   hooks uninstall         Remove the hook installed by semantic-git.
   hooks status            Show whether the hook is installed.
+  setup                   Install the hook and sync the commit commands (for "prepare").
+  sync                    Create "git <type>" commands for your custom types.
+  commit <type> [args]    Commit with any allowed type, e.g. git semantic commit feed.
+  types                   List the allowed types and their descriptions.
   init                    Create a documented .semantic-git file in the repository.
   config                  Show the effective configuration.
 
@@ -30,9 +34,35 @@ in CI. Configuration lives in .semantic-git (same syntax as .gitconfig).
 USAGE
 }
 
+# Names of the [type "<name>"] sections in .semantic-git. Only one lowercase
+# word is valid: release tools parse the type that way.
+semantic_git_declared_types() {
+  local file
+  file="$(semantic_git_config_file)"
+  [ -n "$file" ] || return 0
+  git config --file "$file" --name-only --list 2>/dev/null |
+    sed -n 's/^type\.\(.*\)\.[^.]*$/\1/p' | awk '!seen[$0]++'
+}
+
+semantic_git_custom_types() {
+  semantic_git_declared_types | grep -E '^[a-z][a-z0-9]*$' || true
+}
+
+semantic_warn_invalid_types() {
+  local name
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    printf '! ignoring type "%s": use one lowercase word (letters and digits)\n' "$name" >&2
+  done <<<"$(semantic_git_declared_types | grep -vE '^[a-z][a-z0-9]*$' || true)"
+}
+
+# Allowed types: commit.type (or the defaults) plus every [type "<name>"] section.
 semantic_git_types() {
-  # shellcheck disable=SC2086
-  semantic_git_config_all commit.type $SEMANTIC_GIT_DEFAULT_TYPES
+  {
+    # shellcheck disable=SC2086
+    semantic_git_config_all commit.type $SEMANTIC_GIT_DEFAULT_TYPES
+    semantic_git_custom_types
+  } | awk 'NF && !seen[$0]++'
 }
 
 semantic_check_fail() {
@@ -209,6 +239,101 @@ HOOK
   esac
 }
 
+semantic_types_list() {
+  local t desc mark
+  semantic_warn_invalid_types
+  while IFS= read -r t; do
+    desc="$(semantic_git_type_description "$t")"
+    mark=""
+    case " $SEMANTIC_GIT_DEFAULT_TYPES " in *" $t "*) ;; *) mark=" (custom)" ;; esac
+    printf '%-12s %s%s\n' "$t" "$desc" "$mark"
+  done <<<"$(semantic_git_types)"
+}
+
+# --- commit commands for custom types (git aliases, local to this clone) -----
+
+SEMANTIC_GIT_ALIAS_MARKER="semantic-git-alias"
+
+# The alias adds node_modules/.bin to PATH, like the hook does, so it works
+# outside npm scripts too (terminals, Git GUIs).
+# shellcheck disable=SC2016 # the $(...) and $PATH must stay literal in the alias
+semantic_alias_value() {
+  printf '!: %s; PATH="$(git rev-parse --show-toplevel 2>/dev/null)/node_modules/.bin:$PATH" git semantic commit %s' \
+    "$SEMANTIC_GIT_ALIAS_MARKER" "$1"
+}
+
+# Names of the aliases that semantic-git created in this clone.
+semantic_managed_aliases() {
+  git config --local --get-regexp '^alias\.' 2>/dev/null |
+    sed -n "s/^alias\\.\\([^ ]*\\) .*$SEMANTIC_GIT_ALIAS_MARKER.*/\\1/p" || true
+}
+
+semantic_sync() {
+  local allowed builtin_cmds name type current desired
+  allowed="$(semantic_git_types)"
+  builtin_cmds="$(git --list-cmds=builtins,main 2>/dev/null || true)"
+  semantic_warn_invalid_types
+
+  # drop aliases of types that are no longer allowed
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    if ! printf '%s\n' "$allowed" | grep -qx -- "$name"; then
+      git config --local --unset "alias.$name"
+      echo "- removed: git $name"
+    fi
+  done <<<"$(semantic_managed_aliases)"
+
+  # add the missing ones
+  while IFS= read -r type; do
+    [ -n "$type" ] || continue
+    # git's own commands win over aliases, so a short command is impossible
+    if printf '%s\n' "$builtin_cmds" | grep -qx -- "$type"; then
+      echo "! skipped \"$type\": git already has a '$type' command; use: git semantic commit $type" >&2
+      continue
+    fi
+    # already a command (the built-in types ship a git-<type> executable)
+    if command -v "git-$type" >/dev/null 2>&1; then continue; fi
+    current="$(git config --local --get "alias.$type" 2>/dev/null || true)"
+    if [ -n "$current" ] && [[ $current != *"$SEMANTIC_GIT_ALIAS_MARKER"* ]]; then
+      echo "! skipped \"$type\": you already have an alias.$type" >&2
+      continue
+    fi
+    desired="$(semantic_alias_value "$type")"
+    if [ "$current" != "$desired" ]; then
+      git config --local "alias.$type" "$desired"
+      echo "+ added: git $type"
+    fi
+  done <<<"$allowed"
+  return 0
+}
+
+semantic_setup() {
+  local rc=0
+  semantic_hooks install "$@" || rc=1
+  semantic_sync || rc=1
+  return "$rc"
+}
+
+semantic_commit_cmd() {
+  local type="${1:-}"
+  case "$type" in
+    "" | -h | --help)
+      echo "usage: git semantic commit <type> [--dry-run] [<git commit options>] [<message>...]" >&2
+      echo "types: $(semantic_git_types | paste -sd' ' -)" >&2
+      [ -n "$type" ] && return 0
+      return 2
+      ;;
+  esac
+  shift
+  if ! semantic_git_types | grep -qx -- "$type"; then
+    semantic_check_fail "Unknown type \"$type\"" \
+      "allowed: $(semantic_git_types | paste -sd' ' -)" \
+      "add it to .semantic-git with a [type \"$type\"] section"
+    return 2
+  fi
+  semantic_git_main "$type" "$@"
+}
+
 semantic_check_init() {
   local root file t
   root="$(git rev-parse --show-toplevel)"
@@ -244,6 +369,11 @@ MID
 	exempt = develop
 	# Replace the default "<TICKET>/<kebab-case>" rule with your own ERE:
 	# pattern = ^(feature|bugfix)/[a-z0-9-]+$
+
+# Custom commit types: one section per type adds it to the allowed list, and
+# "git semantic sync" gives you a "git <type>" command for it. One lowercase word.
+# [type "feed"]
+#	description = Changes to the content feed
 TAIL
   } >"$file"
   echo "✔ created $file"
@@ -287,6 +417,10 @@ semantic_check_main() {
     check-message) semantic_check_message_file "$@" ;;
     check-branch) semantic_check_branch_cmd "$@" ;;
     hooks) semantic_hooks "$@" ;;
+    setup) semantic_setup "$@" ;;
+    sync) semantic_sync ;;
+    commit) semantic_commit_cmd "$@" ;;
+    types) semantic_types_list ;;
     init) semantic_check_init ;;
     config) semantic_config_show ;;
     *)
