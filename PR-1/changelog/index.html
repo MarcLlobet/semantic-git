@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Changelog · semantic-git v0.1.0-pr.1</title>
+  <meta name="description" content="semantic-git v0.1.0-pr.1 documentation">
+  <link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="../">semantic-git</a>
+    <span class="badge">v0.1.0-pr.1</span>
+    <nav>
+      <a href="../docs/">Docs</a>
+      <a href="../changelog/">Changelog</a>
+      <a href="https://github.com/MarcLlobet/semantic-git">GitHub</a>
+    </nav>
+  </header>
+  <main>
+<h1 id="changelog">Changelog</h1>
+<p>All notable changes are documented here. The format is based on
+<a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and this project
+adheres to <a href="https://semver.org/">Semantic Versioning</a>.</p>
+<h2 id="unreleased">Unreleased</h2>
+<h2 id="010">0.1.0</h2>
+<h3 id="added">Added</h3>
+<ul>
+<li>Installable <code>git-*</code> executables (<code>git feat</code>, <code>fix</code>, <code>chore</code>, <code>test</code>,
+<code>refactor</code>) that work without aliases or shell configuration.</li>
+<li>New commands: <code>git docs</code>, <code>style</code>, <code>perf</code>, <code>build</code>, <code>ci</code>.</li>
+<li>Options: <code>--dry-run</code>, <code>-h</code>, <code>--version</code>, <code>--</code>; any other <code>-</code> option is
+passed through to <code>git commit</code>.</li>
+<li><code>SEMANTIC_GIT_TICKET_PATTERN</code> to customise ticket detection.</li>
+<li>Install via Homebrew, npm, or <code>install.sh</code> (with <code>--uninstall</code>).</li>
+<li><code>git semantic</code>: <code>check</code> (commit ranges), <code>check-branch</code>, <code>check-message</code>,
+<code>hooks install|uninstall|status</code>, <code>init</code> and <code>config</code> to enforce the standard
+locally (commit-msg hook, <code>prepare</code> script in npm projects) and in CI.</li>
+<li><code>.semantic-git</code> per-repository config (<code>ticket.pattern</code>, <code>ticket.required</code>,
+<code>commit.type</code>, <code>branch.exempt</code>, <code>branch.pattern</code>).</li>
+<li>Composite GitHub Action (<code>MarcLlobet/semantic-git</code>) to check pull requests.</li>
+<li>bats unit and integration tests (the integration suite installs the packed
+npm tarball into a throwaway project), shellcheck/shfmt linting and CI.</li>
+<li>Documentation site on GitHub Pages, rebuilt from the tagged source on each
+release, plus a preview of every pull request at <code>/PR-&lt;number&gt;/</code>.</li>
+<li>GitHub Action inputs <code>commits</code>, <code>title</code> and <code>branch</code>.</li>
+</ul>
+<h3 id="changed">Changed</h3>
+<ul>
+<li><strong>Breaking:</strong> the alias-based install (<code>git-functions.sh</code>,
+<code>git-config-aliases.ini</code>, sourcing from your shell rc) is removed. See the
+upgrade notes in the README.</li>
+<li>Options starting with <code>-</code> are no longer treated as part of the message.</li>
+<li>Ticket branches with no description now fall back to <code>add &lt;type&gt;</code>.</li>
+</ul>
+
+  </main>
+  <footer>Documentation for release v0.1.0-pr.1. Built from the tagged source.</footer>
+</body>
+</html>
