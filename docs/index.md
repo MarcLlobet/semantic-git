@@ -8,8 +8,8 @@ hero:
   tagline: List the types your project allows in one file. Each one becomes a command that writes the message for you, and your machine and CI check commits against that same list.
   actions:
     - theme: brand
-      text: See the examples
-      link: /examples
+      text: Start the guide
+      link: /guide/first-commit
     - theme: alt
       text: Install
       link: /installation
@@ -20,16 +20,16 @@ hero:
 features:
   - title: No built-in types
     details: List only feat and you get only git feat. Add fix, or a word of your own like feed, and the command follows.
-    link: /examples
-    linkText: Start from one type
+    link: /guide/types
+    linkText: Choose your types
   - title: Tickets come from the branch
     details: On ABC-123/fix-login-redirect, git fix writes fix(ABC-123) fix login redirect. With no ticket, a clean fix message.
-    link: /usage#where-the-ticket-comes-from
+    link: /guide/tickets
     linkText: How it reads branches
   - title: Same rules, locally and in CI
     details: A commit hook stops bad messages on your machine. One line in GitHub Actions checks the pull request against the same file.
-    link: /team
-    linkText: Set it up for a team
+    link: /guide/ci
+    linkText: Check pull requests
 ---
 
 <div class="badges">
@@ -75,4 +75,4 @@ git add .
 git fix                                # fix(ABC-123): fix login redirect
 ```
 
-New to it? The [examples](./examples.md) start from a single type.
+New to it? The [guide](./guide/first-commit.md) goes one step at a time.

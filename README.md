@@ -19,7 +19,7 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [Local and CI](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+[Docs](https://marcllobet.github.io/semantic-git/) · [Guide](docs/guide/first-commit.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [CI](docs/guide/ci.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -43,7 +43,7 @@ git feat "add dark mode"          # feat: add dark mode
 ```
 
 Add `fix`, or a word of your own like `feed`, and you get `git fix` and `git feed`.
-Anything not in the list is stopped. **[See it step by step](docs/examples.md).**
+Anything not in the list is stopped. **[See it step by step](docs/guide/first-commit.md).**
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
@@ -138,14 +138,14 @@ list allows nothing. `[skip]` lists the bots whose commits aren't checked. That'
 the whole file, with no patterns to define. After a change, run
 `git semantic setup` again (it runs on `npm install` anyway). Details are in the
 [configuration docs](docs/configuration.md); for the hook and the GitHub Action,
-see [Local and CI in sync](docs/team.md).
+see [Check pull requests](docs/guide/ci.md).
 
 ## Learn more
 
-- [Examples](docs/examples.md): from one type to your own, step by step
+- [Guide](docs/guide/first-commit.md): every feature, one page at a time
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Commands](docs/usage.md): every command, option and example
-- [Local and CI in sync](docs/team.md): the hook, `git semantic`, GitHub Action
+- [Check pull requests](docs/guide/ci.md): the one-line GitHub Action
 - [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)
 
