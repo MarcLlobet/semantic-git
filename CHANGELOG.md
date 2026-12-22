@@ -6,6 +6,22 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- **No built-in types.** A repository allows exactly the types its `.semantic-git`
+  lists. Without the file, or with an empty `[types]`, there are no `git <type>`
+  commands and every commit is rejected, with a message that says how to start.
+  Before, both fell back to the ten types of the shipped file. To keep them, run
+  `git semantic init` and uncomment the ones you use.
+- `git semantic init` allows `feat` and `fix`, and lists the other usual types as
+  comments.
+- The example in the error message uses one of your types.
+
+### Added
+
+- An [Examples](https://marcllobet.github.io/semantic-git/examples.html) page that
+  starts from a single type.
+
 ## 0.1.0
 
 ### Added

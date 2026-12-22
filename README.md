@@ -17,7 +17,7 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [Install](docs/installation.md) · [Usage](docs/usage.md) · [Team setup](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+[Docs](https://marcllobet.github.io/semantic-git/) · [Examples](docs/examples.md) · [Install](docs/installation.md) · [Usage](docs/usage.md) · [Team setup](docs/team.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -25,11 +25,23 @@
 
 ## What is this?
 
-You list the commit types your project allows in a small file, `.semantic-git`.
-semantic-git then gives you one git command per type (`git feat`, `git fix`, …)
-that writes a [Conventional Commits](https://www.conventionalcommits.org/) message
-for you, and checks the same list in a commit hook and in CI. List `feat`, `fix` and
-`chore`, and you get `git feat`, `git fix` and `git chore`, and nothing else.
+You write the commit types your project allows in a small file, `.semantic-git`.
+semantic-git turns each one into a git command that writes a
+[Conventional Commits](https://www.conventionalcommits.org/) message for you, and
+checks every commit against the same list. There are no built-in types: list only
+`feat`, and you get only `git feat`.
+
+```ini
+[types]
+feat
+```
+
+```sh
+git feat "add dark mode"          # feat: add dark mode
+```
+
+Add `fix`, or a word of your own like `feed`, and you get `git fix` and `git feed`.
+Anything not in the list is stopped. **[See it step by step](docs/examples.md).**
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
@@ -39,37 +51,36 @@ keep them; semantic-git only carries their keys into your commits.
 
 | | |
 | --- | --- |
+| 🧩 **Your own types** | The commands come from your list, not from a fixed one: one type, ten, or words of your own. |
 | 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
-| 🧩 **Your own types** | The commands come from your config, not from a fixed list. |
-| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Dependabot is skipped by default. |
+| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. |
 | 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
 
 ## Quick start
 
 ```sh
-# 1. add it to your project, and prepare the repo
+# 1. add it to your project
 npm install --save-dev semantic-git
 npm pkg set scripts.prepare="git semantic setup"
+
+# 2. choose your types
+git semantic init        # writes .semantic-git with feat and fix; edit it as you like
 npm run prepare          # installs the hook, generates one git command per type
 
-# 2. work on a branch named after your ticket
+# 3. commit
 git switch -c ABC-123/fix-login-redirect
-
-# 3. stage your stuff and commit
 git add .
 git fix                  # -> fix(ABC-123): fix login redirect
 git fix "handle null"    # -> fix(ABC-123): handle null
-git fix -a "handle null" # same, but stages tracked changes first
 ```
 
 Not sure what it'll write? Add `--dry-run` and it just prints the message.
 
 The `git <type>` commands are **generated** by `git semantic setup`, so they only
 exist in a repo that has been prepared. Putting it in the `prepare` script means
-every teammate, and CI, gets them on `npm install`. Without it, nothing is
-generated, and `git semantic commit <type>` still always works.
+every teammate, and CI, gets them on `npm install`.
 
 ## Install globally
 
@@ -88,30 +99,30 @@ Git Bash. Pinning versions and uninstalling are in the
 
 ## Choose your types
 
-```sh
-git semantic init        # writes a documented .semantic-git you can edit
-```
+`git semantic init` writes a `.semantic-git` with `feat` and `fix`, and the types
+teams often use as comments, ready to switch on:
 
 ```ini
 [types]
-feat   A new feature
-fix    A bug fix
-chore  Maintenance work
+feat      A new feature
+fix       A bug fix
+# docs      Documentation only
+# chore     Maintenance that changes neither source nor tests
 
 [skip]
 dependabot
 ```
 
-`[types]` is exactly what is allowed, and exactly which commands you get.
-`[skip]` lists the bots whose commits aren't checked; dependabot is there by default.
-That's the whole file, with no patterns to define (see
-[`config/default.semantic-git`](config/default.semantic-git)). After a change, run
-`git semantic setup` again (it runs on `npm install` anyway). Details are in
-the [configuration docs](docs/configuration.md); for the hook and the GitHub
-Action, see [Enforce it in your team](docs/team.md).
+`[types]` is exactly what is allowed, and exactly which commands you get. An empty
+list allows nothing. `[skip]` lists the bots whose commits aren't checked. That's
+the whole file, with no patterns to define. After a change, run
+`git semantic setup` again (it runs on `npm install` anyway). Details are in the
+[configuration docs](docs/configuration.md); for the hook and the GitHub Action,
+see [Enforce it in your team](docs/team.md).
 
 ## Learn more
 
+- [Examples](docs/examples.md): from one type to your own, step by step
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Usage](docs/usage.md): every command, option and example
 - [Enforce it in your team](docs/team.md): the hook, `git semantic`, GitHub Action

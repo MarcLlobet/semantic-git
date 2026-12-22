@@ -28,11 +28,12 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `docs/`                 | The docs site (Jekyll). See "Docs" below.                 |
 | `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment). |
 
-There are no per-type files: `git semantic sync` generates the `git <type>` commands
-from the `[types]` list into `.git/semantic-git/bin`. The only place that lists the
-standard types, their descriptions and the skipped bots is
-`config/default.semantic-git`: `git semantic init` copies it, and it is what is read
-when a repo has no `.semantic-git`. Edit that file to change them.
+There are no per-type files and no built-in types: `git semantic sync` generates the
+`git <type>` commands from the `[types]` list of the repository's `.semantic-git`
+into `.git/semantic-git/bin`, and an empty list means none. `config/default.semantic-git`
+is only the template that `git semantic init` copies; nothing else reads it. This
+repository's own `.semantic-git` lists the types its commits use, and the tests use
+`tests/fixture.semantic-git`.
 
 ## Checks
 
@@ -49,7 +50,7 @@ no `${var,,}`, no `mapfile`. CI runs on Linux, plus an informational Windows
 
 - Use a [Conventional Commits](https://www.conventionalcommits.org/) **PR title**
   (e.g. `feat: add git docs`). Commits and title are checked by semantic-git
-  itself (`.github/workflows/semantic.yml`, default rules). We squash-merge, so
+  itself (`.github/workflows/semantic.yml`, with this repository's `.semantic-git`). We squash-merge, so
   the PR title is what lands on `main`.
 - Add or update tests, and a line under **Unreleased** in `CHANGELOG.md`.
 - The `CI OK` check must pass. A comment shows how the pull request changes the

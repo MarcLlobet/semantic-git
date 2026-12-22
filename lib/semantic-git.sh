@@ -9,9 +9,10 @@ semantic_git_version() {
   sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$SEMANTIC_GIT_ROOT/package.json" 2>/dev/null | head -n 1
 }
 
-# The config that ships with the package. `git semantic init` copies it, and it
-# is what is read when a repository has no .semantic-git (or leaves a section
-# out). Nothing else in the code holds a default.
+# The template that ships with the package. `git semantic init` copies it, and
+# nothing else reads it: a repository allows exactly the types its own
+# .semantic-git lists, and with none, no commit passes.
+# shellcheck disable=SC2034 # read by semantic-check.sh
 SEMANTIC_GIT_DEFAULT_CONFIG="$SEMANTIC_GIT_ROOT/config/default.semantic-git"
 
 # Prints the path of the repository's .semantic-git config file, if present.
@@ -51,18 +52,10 @@ semantic_git_section_of() {
   ' "$1"
 }
 
-# semantic_git_section <name>: the repository's section, or the shipped config's
-# when the repository has nothing there. [skip] is optional: a .semantic-git
-# without it, or with nothing in it, skips nobody.
+# semantic_git_section <name>: a section of the repository's .semantic-git. A
+# section that is missing or empty has nothing in it: there are no defaults.
 semantic_git_section() {
-  local file lines
-  file="$(semantic_git_config_file)"
-  lines="$(semantic_git_section_of "$file" "$1")"
-  if [ -z "$lines" ] && [ "$1" = skip ] && [ -n "$file" ]; then
-    return 0
-  fi
-  [ -n "$lines" ] || lines="$(semantic_git_section_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"
-  [ -z "$lines" ] || printf '%s\n' "$lines"
+  semantic_git_section_of "$(semantic_git_config_file)" "$1"
 }
 
 # semantic_git_value_of <file> <section> <key>: a "key = value" line of one file.
@@ -82,12 +75,11 @@ semantic_git_value_of() {
     }'
 }
 
-# semantic_git_config <section.key> <fallback>: a "key = value" setting, from the
-# repository, else from the shipped config.
+# semantic_git_config <section.key> <fallback>: a "key = value" setting of the
+# repository's .semantic-git, else <fallback>.
 semantic_git_config() {
   local section="${1%%.*}" key="${1#*.}" value
   value="$(semantic_git_value_of "$(semantic_git_config_file)" "$section" "$key")"
-  [ -n "$value" ] || value="$(semantic_git_value_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$section" "$key")"
   printf '%s\n' "${value:-$2}"
 }
 
@@ -105,13 +97,9 @@ semantic_git_description_in() {
     $1 == t { $1 = ""; sub(/^[[:space:]]+/, ""); print; exit }'
 }
 
-# One-line description of a commit type: from the repository's [types], else
-# from the shipped config.
+# One-line description of a commit type, from the repository's [types].
 semantic_git_type_description() {
-  local desc
-  desc="$(semantic_git_description_in "$(semantic_git_config_file)" "$1")"
-  [ -n "$desc" ] || desc="$(semantic_git_description_in "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"
-  printf '%s\n' "$desc"
+  semantic_git_description_in "$(semantic_git_config_file)" "$1"
 }
 
 # What a ticket looks like at the start of a branch name: ABC-123, as in Jira and

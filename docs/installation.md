@@ -1,6 +1,6 @@
 ---
 title: Installation
-nav_order: 2
+nav_order: 3
 ---
 
 # Installation
@@ -13,8 +13,8 @@ Windows, use Git Bash, which comes with Git for Windows.
 ```sh
 npm install --save-dev semantic-git
 npm pkg set scripts.prepare="git semantic setup"
+git semantic init        # .semantic-git with feat and fix: choose your types there
 npm run prepare
-git semantic init        # optional: copies a documented .semantic-git for you to edit
 ```
 
 That's it. `prepare` runs after every `npm install` and `npm ci`, so your teammates
@@ -41,6 +41,7 @@ Either way you get one executable, `git-semantic`. Then, **in each repo** you wa
 to use it in:
 
 ```sh
+git semantic init        # if the repo has no .semantic-git yet
 git semantic setup
 ```
 

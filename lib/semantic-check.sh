@@ -85,13 +85,19 @@ semantic_check_subject() {
   semantic_check_is_skipped "$subject" "$author" && return 0
 
   types="$(semantic_git_types | paste -sd'|' -)"
+  if [ -z "$types" ]; then
+    semantic_check_fail "No commit types are allowed yet: \"$subject\"" \
+      "list the ones you want in the [types] section of .semantic-git" \
+      "git semantic init writes one with feat and fix"
+    return 1
+  fi
   regex="^(${types})(\\(([^)]+)\\))?(!)?: (.+)\$"
 
   if ! [[ $subject =~ $regex ]]; then
     semantic_check_fail "Invalid commit message: \"$subject\"" \
       "expected: <type>(<scope>): <description>" \
       "types:    $(semantic_git_types | paste -sd' ' -)" \
-      "example:  fix(ABC-123): handle empty cart"
+      "example:  $(semantic_git_types | head -n 1)(ABC-123): handle empty cart"
     return 1
   fi
 
@@ -209,9 +215,20 @@ semantic_hooks() {
   esac
 }
 
+# The allowed types on one line, or "(none)".
+semantic_types_inline() {
+  local types
+  types="$(semantic_git_types | paste -sd' ' -)"
+  printf '%s\n' "${types:-(none)}"
+}
+
 semantic_types_list() {
   local t
   semantic_warn_invalid_types
+  if [ -z "$(semantic_git_types)" ]; then
+    echo "No types in .semantic-git yet: list them under [types]." >&2
+    return 0
+  fi
   while IFS= read -r t; do
     printf '%-12s %s\n' "$t" "$(semantic_git_type_description "$t")"
   done <<<"$(semantic_git_types)"
@@ -302,13 +319,14 @@ semantic_sync() {
     fi
     [ "$existed" -eq 1 ] || echo "+ added: git $type"
   done <<<"$allowed"
+  [ -n "$allowed" ] || echo "i no types in .semantic-git: no git <type> commands"
   return 0
 }
 
 semantic_setup() {
   local rc=0
   if [ -z "$(semantic_git_config_file)" ]; then
-    echo "i no .semantic-git here: using the shipped config. Run: git semantic init"
+    echo "i no .semantic-git here, so no commit types are allowed. Run: git semantic init"
   fi
   semantic_hooks install "$@" || rc=1
   semantic_sync || rc=1
@@ -320,7 +338,7 @@ semantic_commit_cmd() {
   case "$type" in
     "" | -h | --help)
       echo "usage: git semantic commit <type> [--dry-run] [<git commit options>] [<message>...]" >&2
-      echo "types: $(semantic_git_types | paste -sd' ' -)" >&2
+      echo "types: $(semantic_types_inline)" >&2
       [ -n "$type" ] && return 0
       return 2
       ;;
@@ -328,7 +346,7 @@ semantic_commit_cmd() {
   shift
   if ! semantic_git_types | grep -qx -- "$type"; then
     semantic_check_fail "Unknown type \"$type\"" \
-      "allowed: $(semantic_git_types | paste -sd' ' -)" \
+      "allowed: $(semantic_types_inline)" \
       "add it to the [types] section of .semantic-git"
     return 2
   fi
@@ -343,15 +361,15 @@ semantic_check_init() {
     return 1
   fi
   cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
-  echo "✔ created $file (a copy of config/default.semantic-git)"
+  echo "✔ created $file with feat and fix: edit [types] to choose yours"
 }
 
 semantic_config_show() {
   local file
   file="$(semantic_git_config_file)"
-  echo "config file:     ${file:-<none: reading $SEMANTIC_GIT_DEFAULT_CONFIG>}"
+  echo "config file:     ${file:-<none>}"
   echo "ticket.required: $(semantic_git_config ticket.required false)"
-  echo "types:           $(semantic_git_types | paste -sd' ' -)"
+  echo "types:           $(semantic_types_inline)"
   echo "skip:            $(semantic_git_section skip | paste -sd',' - | sed 's/,/, /g')"
 }
 
