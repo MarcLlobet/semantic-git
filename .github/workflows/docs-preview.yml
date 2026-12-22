@@ -34,7 +34,7 @@ jobs:
             echo "baseurl: /${GITHUB_REPOSITORY#*/}/PR-${PR}"
           } >>docs/_config.yml
 
-      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/jekyll-build-pages@v1.0.13
         with:
           source: ./docs
           destination: ./_site
