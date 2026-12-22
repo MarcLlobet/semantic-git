@@ -1,6 +1,6 @@
 ---
 title: Enforce it in your team
-nav_order: 4
+nav_order: 5
 ---
 
 {% raw %}
@@ -114,8 +114,8 @@ When something's off, it exits with `1` and tells you how to fix it:
 ```text
 ✖ Invalid commit message: "add thing"
   expected: <type>(<scope>): <description>
-  types:    feat fix chore test refactor docs style perf build ci
-  example:  fix(ABC-123): handle empty cart
+  types:    feat fix
+  example:  feat(ABC-123): handle empty cart
 ```
 
 Merge, `Revert`, `fixup!` and `squash!` commits always pass.

@@ -99,7 +99,7 @@ JSON
 }
 
 @test "a committed .semantic-git config is enforced for everyone" {
-  printf '[ticket]\n  required = true\n' >.semantic-git
+  printf '[types]\nfeat\n[ticket]\n  required = true\n' >.semantic-git
   run git commit --allow-empty -m "feat: no ticket"
   [ "$status" -ne 0 ]
   checkout ABC-1/with-ticket

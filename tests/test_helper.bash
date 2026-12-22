@@ -17,9 +17,11 @@ setup_repo() {
   mkdir -p "$WORK"
   cd "$WORK"
   git init -q
-  git commit -q --allow-empty -m "initial"
-  # Nothing ships a `git <type>` command: they are generated from .semantic-git
-  # (here, the ten defaults), exactly like `prepare` does in a real project.
+  # There are no default types: each test repo lists its own, here the ten of the
+  # fixture. The git <type> commands are generated from them, like `prepare` does.
+  cp "$REPO_ROOT/tests/fixture.semantic-git" .semantic-git
+  git add .semantic-git
+  git commit -q -m "initial"
   git semantic sync >/dev/null
 }
 

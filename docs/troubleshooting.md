@@ -1,10 +1,14 @@
 ---
 title: Troubleshooting
-nav_order: 6
+nav_order: 7
 ---
 
 # Troubleshooting
 
+- **`No commit types are allowed yet`**: the repo has no `.semantic-git`, or its
+  `[types]` list is empty. semantic-git has no types of its own: run
+  `git semantic init` (it allows `feat` and `fix`), or list yours, then
+  `git semantic setup`.
 - **`git: 'feat' is not a git command`**: the repo hasn't been prepared, or `feat`
   isn't in your `[types]` list. Run `git semantic setup` (it belongs in your
   `prepare` script) and check `git semantic types`. If `git semantic` itself isn't

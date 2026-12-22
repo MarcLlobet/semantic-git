@@ -50,7 +50,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "ticket.required demands a ticket scope" {
-  write_config '[ticket]' '  required = true'
+  write_config '[types]' 'feat' '[ticket]' '  required = true'
   echo "feat: no ticket" >msg
   run git semantic check-message msg
   [ "$status" -eq 1 ]
@@ -89,7 +89,8 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 1 ]
 }
 
-@test "dependabot commits are skipped by default, by author" {
+@test "init skips dependabot commits, by author" {
+  rm .semantic-git
   git semantic init
   git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
   run git semantic check
@@ -110,7 +111,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 @test "no [skip], or an empty one, skips nobody and is not an error" {
   for config in '[types]' '[skip]'; do
-    write_config "$config" '# dependabot'
+    write_config '[types]' 'feat' "$config" '# dependabot'
     git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
     run git semantic check
     [ "$status" -eq 1 ]
@@ -123,7 +124,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "skipped commits count as conforming in a range check" {
-  write_config '[skip]' 'Bump'
+  write_config '[types]' 'fix' '[skip]' 'Bump'
   git commit -q --allow-empty -m "Bump lodash from 1 to 2"
   git commit -q --allow-empty -m "fix: real change"
   run git semantic check HEAD~2..HEAD
@@ -218,7 +219,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 # --- git <type> + config --------------------------------------------------------
 
 @test "git <type> fails on a non-ticket branch when ticket.required" {
-  write_config '[ticket]' '  required = true'
+  write_config '[types]' 'feat' '[ticket]' '  required = true'
   run git feat --allow-empty
   [ "$status" -eq 1 ]
   [[ "$output" == *"ticket.required"* ]] || false
@@ -230,6 +231,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 # --- init / config / misc -------------------------------------------------------
 
 @test "init copies the shipped default.semantic-git, byte for byte" {
+  rm .semantic-git
   run git semantic init
   [ "$status" -eq 0 ]
   cmp .semantic-git "$REPO_ROOT/config/default.semantic-git"
@@ -237,38 +239,81 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 1 ]
 }
 
-@test "a repo without .semantic-git behaves exactly like one with the copied template" {
-  run git semantic types
-  without="$output"
+@test "init allows feat and fix, and leaves the others as comments to pick from" {
+  rm .semantic-git
   git semantic init
-  run git semantic types
-  [ "$output" = "$without" ]
   run git semantic config
-  [[ "$output" == *"feat fix perf refactor docs style test build ci chore"* ]] || false
+  echo "$output" | grep -q '^types: *feat fix$'
   echo "$output" | grep -q '^skip: *dependabot$'
+  grep -q '^# chore ' .semantic-git
+  run git semantic sync
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-feat git-fix " ]
 }
 
-@test "a section the repo leaves out falls back to the shipped config" {
+@test "without .semantic-git there are no types: no commands, and no commit passes" {
+  rm .semantic-git
+  run git semantic sync
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no types in .semantic-git"* ]] || false
+  [ -z "$(ls .git/semantic-git/bin)" ]
+  echo "feat: anything" >msg
+  run git semantic check-message msg
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"No commit types are allowed yet"* ]] || false
+}
+
+@test "an empty [types] is no types, not the shipped list" {
+  for content in '' '[types]' '[types]\n# feat  commented out\n' '[skip]\nrenovate\n'; do
+    printf "$content" >.semantic-git
+    run git semantic sync
+    [ "$status" -eq 0 ]
+    [ -z "$(ls .git/semantic-git/bin)" ]
+    [ -z "$(git config --local --get-regexp '^alias\.' || true)" ]
+    for msg in "feat: x" "fix(ABC-1): x" ": x" "x"; do
+      echo "$msg" >msg
+      run git semantic check-message msg
+      [ "$status" -eq 1 ]
+    done
+    run git semantic types
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"No types in .semantic-git yet"* ]] || false
+    run git semantic commit feat --allow-empty "x"
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"allowed: (none)"* ]] || false
+  done
+}
+
+@test "git messages and skipped bots still pass with no types" {
+  printf '[types]\n[skip]\nrenovate\n' >.semantic-git
+  for msg in "Merge branch 'x'" "renovate: bump"; do
+    echo "$msg" >msg
+    run git semantic check-message msg
+    [ "$status" -eq 0 ]
+  done
+}
+
+@test "a section the repo leaves out is empty, never the shipped one" {
   write_config '[ticket]' 'required = true'
-  # [types] is not in this file: the shipped list applies
-  run git semantic types
-  [[ "$output" == *"feat "* ]] || false
-  [[ "$output" == *"chore "* ]] || false
   run git semantic config
   [[ "$output" == *"ticket.required: true"* ]] || false
+  echo "$output" | grep -q '^types: *(none)$'
+  echo "$output" | grep -q '^skip: *$'
 }
 
-@test "setup without a config tells you how to get one" {
+@test "setup without a config says that nothing is allowed, and how to start" {
+  rm .semantic-git
   run git semantic setup
   [ "$status" -eq 0 ]
-  [[ "$output" == *"no .semantic-git here"* ]] || false
+  [[ "$output" == *"no .semantic-git here, so no commit types are allowed"* ]] || false
   [[ "$output" == *"git semantic init"* ]] || false
 }
 
 @test "config works without a .semantic-git file" {
+  rm .semantic-git
   run git semantic config
   [ "$status" -eq 0 ]
-  [[ "$output" == *"<none: reading "*"config/default.semantic-git>"* ]] || false
+  [[ "$output" == *"config file:     <none>"* ]] || false
+  [[ "$output" == *"types:           (none)"* ]] || false
 }
 
 @test "unknown command and no repo are reported" {
@@ -300,13 +345,13 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" == *"feed"* ]] || false
 }
 
-@test "[types] is exactly what is allowed; without one, the shipped config applies" {
+@test "[types] is exactly what is allowed" {
+  write_config '[types]' 'feat'
   run git semantic types
-  [[ "$output" == *"feat "* ]] || false
-  [[ "$output" == *"ci "* ]] || false
+  [ "$(echo "$output" | tr -d ' ')" = "feat" ]
   write_config '[types]' 'fix' 'feed  Changes to the content feed'
   run git semantic types
-  [[ "$output" != *"feat "* ]] || false
+  [[ "$output" != *"feat"* ]] || false
   [[ "$output" == *"fix "* ]] || false
   [[ "$output" == *"feed"*"Changes to the content feed"* ]] || false
   echo "feat: no longer allowed" >msg
@@ -314,7 +359,24 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 1 ]
 }
 
-@test "types shows the built-in descriptions" {
+@test "the error's example uses a type you allow" {
+  write_config '[types]' 'feed' 'feat'
+  echo "nope" >msg
+  run git semantic check-message msg
+  [[ "$output" == *"example:  feed(ABC-123): handle empty cart"* ]] || false
+}
+
+@test "a single type gives a single command" {
+  write_config '[types]' 'feat'
+  run git semantic sync
+  [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-feat " ]
+  run git feat --dry-run "add login"
+  [ "$output" = "feat: add login" ]
+  run git fix --dry-run
+  [ "$status" -ne 0 ]
+}
+
+@test "types shows the descriptions of .semantic-git" {
   run git semantic types
   [ "$status" -eq 0 ]
   [[ "$output" == *"feat "*"A new feature"* ]] || false
@@ -454,6 +516,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 }
 
 @test "the shipped config has no pattern, and describes every type" {
+  rm .semantic-git
   git semantic init
   run grep -iE 'pattern|regex|\^' .semantic-git
   [ "$status" -eq 1 ]
@@ -483,12 +546,12 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 @test "required accepts yes/on/1/true and rejects the rest" {
   for v in true yes on 1; do
-    write_config '[ticket]' "required = $v"
+    write_config '[types]' 'feat' '[ticket]' "required = $v"
     run git feat --allow-empty
     [ "$status" -eq 1 ]
   done
   for v in false no off 0; do
-    write_config '[ticket]' "required = $v"
+    write_config '[types]' 'feat' '[ticket]' "required = $v"
     run git feat --allow-empty
     [ "$status" -eq 0 ]
   done

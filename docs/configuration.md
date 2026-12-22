@@ -1,35 +1,41 @@
 ---
 title: Configuration
-nav_order: 5
+nav_order: 6
 ---
 
 # Configuration
 
 Everything lives in one plain-text file at the root of your repo, `.semantic-git`.
-Commit it, so the whole team (and CI) shares the same rules. Create a documented
-one with:
+Commit it, so the whole team (and CI) shares the same rules. semantic-git has no
+types of its own: **what the file lists is all there is**. Without the file, or
+with an empty list, there are no commands and no commit passes.
+
+Start with a documented one:
 
 ```sh
 git semantic init
 ```
 
-This is all there is in it, and it is ready to use as it is:
+It allows `feat` and `fix`, and lists the types teams often use as comments. Remove
+the `#` to switch one on, or write your own:
 
 ```ini
 [types]
-# The commit types you allow: a name, then a description.
-# Each one gives you a command: "feat" is `git feat`.
+# The commit types you allow: a name, then a description. Only these pass,
+# and each one gives you a command: "feat" is `git feat`.
 # Add, edit or delete lines, then run `git semantic setup`.
 feat      A new feature
 fix       A bug fix
-perf      A performance improvement
-refactor  A change that neither fixes a bug nor adds a feature
-docs      Documentation only
-style     Formatting, with no change in behavior
-test      Adding or fixing tests
-build     Build system or dependency changes
-ci        CI configuration
-chore     Maintenance that changes neither source nor tests
+
+# More that teams often use. Remove the # to allow one, or write your own.
+# perf      A performance improvement
+# refactor  A change that neither fixes a bug nor adds a feature
+# docs      Documentation only
+# style     Formatting, with no change in behavior
+# test      Adding or fixing tests
+# build     Build system or dependency changes
+# ci        CI configuration
+# chore     Maintenance that changes neither source nor tests
 
 [skip]
 # Bots that write their own commit messages. Their commits are not checked.
@@ -56,9 +62,8 @@ fix       A bug fix
 feed      Changes to the content feed
 ```
 
-Trim the list or add your own. Without a `.semantic-git` (or without
-`[types]` in it), semantic-git reads the file it ships,
-[`config/default.semantic-git`](https://github.com/MarcLlobet/semantic-git/blob/main/config/default.semantic-git).
+One type is enough. An empty `[types]`, or none at all, allows nothing: there are
+no commands, and every commit is stopped until you list one.
 
 Some other types teams use: `security`, `hotfix`, `revert`, `wip`, `i18n`, or the
 [Keep a Changelog](https://keepachangelog.com/) ones (`added`, `changed`,
@@ -89,8 +94,8 @@ directly.
 
 ## `[skip]`
 
-Bots write their own commit messages, so their commits aren't checked. Dependabot is
-skipped by default. Add others, one per line:
+Bots write their own commit messages, so their commits aren't checked. List them,
+one per line (`git semantic init` lists dependabot):
 
 ```ini
 [skip]

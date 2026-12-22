@@ -1,0 +1,15 @@
+# The types semantic-git allows in its own commits and pull request titles.
+[types]
+feat      A new feature
+fix       A bug fix
+perf      A performance improvement
+refactor  A change that neither fixes a bug nor adds a feature
+docs      Documentation only
+style     Formatting, with no change in behavior
+test      Adding or fixing tests
+build     Build system or dependency changes
+ci        CI configuration
+chore     Maintenance that changes neither source nor tests
+
+[skip]
+dependabot
