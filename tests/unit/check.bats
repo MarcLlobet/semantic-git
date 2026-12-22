@@ -89,6 +89,32 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 1 ]
 }
 
+@test "dependabot commits are skipped by default, by author" {
+  write_config '[ticket]' 'required = true'
+  git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
+  run git semantic check
+  [ "$status" -eq 0 ]
+  # the same message from a person is checked
+  git commit -q --allow-empty -m "Bump lodash from 1 to 2"
+  run git semantic check
+  [ "$status" -eq 1 ]
+}
+
+@test "a dependabot pull request title is skipped through SEMANTIC_GIT_AUTHOR" {
+  echo "Bump lodash from 1 to 2" >msg
+  SEMANTIC_GIT_AUTHOR='dependabot[bot]' run git semantic check-message msg
+  [ "$status" -eq 0 ]
+  SEMANTIC_GIT_AUTHOR='someone' run git semantic check-message msg
+  [ "$status" -eq 1 ]
+}
+
+@test "an empty [skip] skips nobody" {
+  write_config '[skip]' '# dependabot'
+  git commit -q --allow-empty --author='dependabot[bot] <bot@example.com>' -m "Bump lodash from 1 to 2"
+  run git semantic check
+  [ "$status" -eq 1 ]
+}
+
 @test "skipped commits count as conforming in a range check" {
   write_config '[skip]' 'Bump'
   git commit -q --allow-empty -m "Bump lodash from 1 to 2"
@@ -194,20 +220,6 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-@test "git <type> uses ticket.pattern from .semantic-git" {
-  write_config '[ticket]' '  pattern = ^[0-9]+'
-  checkout 77-fix-login
-  run git fix --dry-run
-  [ "$output" = "fix(77): fix login" ]
-}
-
-@test "env var overrides .semantic-git ticket pattern" {
-  write_config '[ticket]' '  pattern = ^[0-9]+'
-  checkout ABC-1/thing
-  SEMANTIC_GIT_TICKET_PATTERN='^[A-Z]+-[0-9]+' run git fix --dry-run
-  [ "$output" = "fix(ABC-1): thing" ]
-}
-
 # --- init / config / misc -------------------------------------------------------
 
 @test "init copies the shipped default.semantic-git, byte for byte" {
@@ -226,8 +238,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$output" = "$without" ]
   run git semantic config
   [[ "$output" == *"feat fix perf refactor docs style test build ci chore"* ]] || false
-  # nothing is skipped until you list a tool
-  echo "$output" | grep -q '^skip: *$'
+  echo "$output" | grep -q '^skip: *dependabot$'
 }
 
 @test "a section the repo leaves out falls back to the shipped config" {
@@ -236,9 +247,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   run git semantic types
   [[ "$output" == *"feat "* ]] || false
   [[ "$output" == *"chore "* ]] || false
-  # the ticket pattern comes from the shipped config, required from this file
   run git semantic config
-  [[ "$output" == *"ticket.pattern:  ^[A-Z][A-Z0-9]*-[0-9]+"* ]] || false
   [[ "$output" == *"ticket.required: true"* ]] || false
 }
 
@@ -437,31 +446,13 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [ "$status" -eq 0 ]
 }
 
-@test "init ships the defaults on and many other types ready to uncomment" {
+@test "the shipped config has no pattern, and describes every type" {
   git semantic init
-  grep -q 'git semantic setup' .semantic-git
-  # the commented examples are grouped
-  grep -q '^# Keep a Changelog' .semantic-git
-  grep -q '^# More types' .semantic-git
-  grep -q '^# release: minor' .semantic-git
-  # uncommenting one is all it takes to allow it
-  run git semantic types
-  [[ "$output" != *"security"* ]] || false
-  sed -i.bak 's/^# security  /security  /' .semantic-git
-  run git semantic types
-  [[ "$output" == *"security"*"A security fix"* ]] || false
-}
-
-@test "every commented example in the template is a valid type once uncommented" {
-  git semantic init
-  # uncomment every "# name  description" example between [types] and [skip]
-  sed -i.bak -E '/^\[types\]/,/^\[skip\]/ s/^# ([a-z][a-z0-9]*) {2,}([A-Za-z])/\1  \2/' .semantic-git
-  run git semantic types
-  [ "$status" -eq 0 ]
-  [[ "$output" != *"ignoring type"* ]] || false
-  for t in security hotfix revert wip i18n added changed deprecated removed fixed; do
-    [[ "$output" == *"$t "* ]] || false
-  done
+  run grep -iE 'pattern|regex|\^' .semantic-git
+  [ "$status" -eq 1 ]
+  while IFS= read -r line; do
+    [[ "$line" =~ ^[a-z]+\ +[A-Z] ]] || false
+  done <<<"$(git semantic types)"
 }
 
 # --- the .semantic-git file format ------------------------------------------------
@@ -481,16 +472,6 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   echo "Other x" >msg
   run git semantic check-message msg
   [ "$status" -eq 1 ]
-}
-
-@test "values are taken literally: regexes need no escaping" {
-  write_config '[ticket]' 'pattern = ^[A-Z]+\.[0-9]+' 'required = no'
-  checkout ABC.12/dotted
-  run git semantic config
-  [[ "$output" == *'ticket.pattern:  ^[A-Z]+\.[0-9]+'* ]] || false
-  [[ "$output" == *"ticket.required: no"* ]] || false
-  run git fix --dry-run
-  [ "$output" = "fix(ABC.12): dotted" ]
 }
 
 @test "required accepts yes/on/1/true and rejects the rest" {

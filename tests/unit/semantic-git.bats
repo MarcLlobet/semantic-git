@@ -114,13 +114,6 @@ setup() { setup_repo; }
   [ "$output" = "semantic-git $expected" ]
 }
 
-@test "custom ticket pattern via SEMANTIC_GIT_TICKET_PATTERN" {
-  checkout 42-fix-login
-  export SEMANTIC_GIT_TICKET_PATTERN='^[0-9]+'
-  run git fix --dry-run
-  [ "$output" = "fix(42): fix login" ]
-}
-
 # --- edge cases ---------------------------------------------------------------
 
 @test "detached HEAD behaves like a non-ticket branch" {

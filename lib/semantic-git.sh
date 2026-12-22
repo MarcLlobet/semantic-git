@@ -52,10 +52,16 @@ semantic_git_section_of() {
 }
 
 # semantic_git_section <name>: the repository's section, or the shipped config's
-# when the repository has nothing there.
+# when the repository has nothing there. An empty [skip] is respected: it means
+# "skip nobody".
 semantic_git_section() {
-  local lines
-  lines="$(semantic_git_section_of "$(semantic_git_config_file)" "$1")"
+  local file lines
+  file="$(semantic_git_config_file)"
+  lines="$(semantic_git_section_of "$file" "$1")"
+  if [ -z "$lines" ] && [ "$1" = skip ] && [ -n "$file" ] &&
+    grep -qi '^[[:space:]]*\[skip\]' "$file"; then
+    return 0
+  fi
   [ -n "$lines" ] || lines="$(semantic_git_section_of "$SEMANTIC_GIT_DEFAULT_CONFIG" "$1")"
   [ -z "$lines" ] || printf '%s\n' "$lines"
 }
@@ -109,14 +115,9 @@ semantic_git_type_description() {
   printf '%s\n' "$desc"
 }
 
-# Ticket pattern precedence: env var > config.
-semantic_git_ticket_pattern() {
-  if [ -n "${SEMANTIC_GIT_TICKET_PATTERN:-}" ]; then
-    printf '%s\n' "$SEMANTIC_GIT_TICKET_PATTERN"
-  else
-    semantic_git_config ticket.pattern ""
-  fi
-}
+# What a ticket looks like at the start of a branch name: ABC-123, as in Jira and
+# Linear. Built in on purpose: there is no pattern for anyone to define.
+SEMANTIC_GIT_TICKET_PATTERN='^[A-Z][A-Z0-9]*-[0-9]+'
 
 semantic_git_usage() {
   local type="$1" desc
@@ -142,9 +143,7 @@ Any other option starting with "-" is passed to 'git commit'
 (for example: git ${type} -a "message", git ${type} --amend).
 
 Configuration (see 'git semantic init'):
-  .semantic-git                Per-repository settings (types, ticket, tools to skip).
-  SEMANTIC_GIT_TICKET_PATTERN  Overrides ticket.pattern: the regex that finds the
-                               ticket at the start of the branch name.
+  .semantic-git   The commit types you allow and the bots to skip.
 USAGE
 }
 
@@ -155,7 +154,7 @@ semantic_git_branch() {
 
 # Prints the ticket (e.g. ABC-123) at the start of the given branch, if any.
 semantic_git_ticket() {
-  printf '%s\n' "$1" | grep -E -o "$(semantic_git_ticket_pattern)" | head -n 1 || true
+  printf '%s\n' "$1" | grep -E -o "$SEMANTIC_GIT_TICKET_PATTERN" | head -n 1 || true
 }
 
 # Prints the human readable description encoded in the branch name.

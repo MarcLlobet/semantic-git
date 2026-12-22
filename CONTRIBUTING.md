@@ -30,7 +30,7 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 
 There are no per-type files: `git semantic sync` generates the `git <type>` commands
 from the `[types]` list into `.git/semantic-git/bin`. The only place that lists the
-standard types (and their descriptions, the ticket pattern, ...) is
+standard types, their descriptions and the skipped bots is
 `config/default.semantic-git`: `git semantic init` copies it, and it is what is read
 when a repo has no `.semantic-git`. Edit that file to change them.
 

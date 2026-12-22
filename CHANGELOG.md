@@ -19,15 +19,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 - `git semantic commit <type>` commits with any allowed type, no setup needed.
 - `git semantic check`, `check-message`, `types`, `init` and `config`, to enforce
   the standard locally (commit-msg hook) and in CI.
-- `.semantic-git` per-repository config: `[ticket]` (`pattern`, `required`),
-  `[types]` (a name and an optional description per line; what you list is what
-  is allowed) and `[skip]` (commit prefixes of tools like dependabot that pass
-  every check). The shipped `config/default.semantic-git` is the single source for
-  the standard types and settings: `git semantic init` copies it into your repo,
-  with many more types ready to uncomment, and it is read when a repo has no
+- `.semantic-git` per-repository config: `[types]` (a name and a description per
+  line; what you list is what is allowed) and `[skip]` (bots whose commits are not
+  checked, dependabot by default). `git semantic init` copies the shipped
+  `config/default.semantic-git`, which is also read when a repo has no
   `.semantic-git`.
+- Tickets such as `ABC-123` are found in the branch name with nothing to configure.
+  `[ticket] required = true` rejects commits without one.
 - Options `--dry-run`, `-h`, `--version` and `--`; any other `-` option is passed
-  through to `git commit`. `SEMANTIC_GIT_TICKET_PATTERN` overrides the pattern.
+  through to `git commit`.
 - Install via npm or `install.sh` (with `--uninstall`).
 - GitHub Action (`MarcLlobet/semantic-git`) with inputs `commits`, `title`, `range`.
 - bats unit and integration tests (the integration suite installs the packed

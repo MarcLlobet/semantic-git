@@ -43,6 +43,7 @@ runs:
       shell: bash
       env:
         TITLE: ${{ inputs.title }}
+        SEMANTIC_GIT_AUTHOR: ${{ github.event.pull_request.user.login }}
         ACTION_PATH: ${{ github.action_path }}
       run: |
         file="$(mktemp)"

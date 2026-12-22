@@ -30,7 +30,7 @@ same. **Ticket support is built in:** if your branch is named after a ticket, it
 key goes in the commit scope. Without a ticket you still get a clean `fix: …`
 message.
 
-It isn't an issue tracker. Your tickets stay in Jira, Linear, GitHub Issues or
+It isn't an issue tracker. Your tickets stay in Jira, Linear or
 wherever you keep them; semantic-git only carries their keys into your commits.
 
 ## Why
@@ -41,7 +41,7 @@ wherever you keep them; semantic-git only carries their keys into your commits.
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🧩 **Your own types** | The commands come from your config, not from a fixed list: list `feat`, `fix` and `chore` and you get exactly those three. |
-| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Bots like dependabot can be skipped. |
+| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Dependabot is skipped by default. |
 | 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
 
 ## Quick start

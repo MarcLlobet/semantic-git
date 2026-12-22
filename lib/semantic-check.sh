@@ -61,26 +61,28 @@ semantic_check_fail() {
   return 1
 }
 
-# Subjects that start with a [skip] prefix pass every check: bots and tools
-# (dependabot, renovate, ...) write their own messages.
+# semantic_check_is_skipped <subject> [<author>]: bots (dependabot, renovate, ...)
+# write their own messages. A [skip] entry matches the start of the author name
+# or of the subject.
 semantic_check_is_skipped() {
-  local subject="$1" prefix
+  local subject="$1" author="${2:-}" prefix
   while IFS= read -r prefix; do
     [ -n "$prefix" ] || continue
     case "$subject" in "$prefix"*) return 0 ;; esac
+    case "$author" in "$prefix"*) return 0 ;; esac
   done <<<"$(semantic_git_section skip)"
   return 1
 }
 
-# semantic_check_subject <subject>: returns 0 if valid, otherwise prints why.
+# semantic_check_subject <subject> [<author>]: returns 0 if valid, otherwise prints why.
 semantic_check_subject() {
-  local subject="$1" types regex scope ticket_re matched
+  local subject="$1" author="${2:-}" types regex scope
 
   # messages that git itself writes
   case "$subject" in
     "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*) return 0 ;;
   esac
-  semantic_check_is_skipped "$subject" && return 0
+  semantic_check_is_skipped "$subject" "$author" && return 0
 
   types="$(semantic_git_types | paste -sd'|' -)"
   regex="^(${types})(\\(([^)]+)\\))?(!)?: (.+)\$"
@@ -95,9 +97,7 @@ semantic_check_subject() {
 
   if semantic_git_config_true ticket.required false; then
     scope="${BASH_REMATCH[3]}"
-    ticket_re="$(semantic_git_ticket_pattern)"
-    matched="$(printf '%s\n' "$scope" | grep -E -o "$ticket_re" | head -n 1 || true)"
-    if [ -z "$scope" ] || [ "$matched" != "$scope" ]; then
+    if [ -z "$scope" ] || [ "$(semantic_git_ticket "$scope")" != "$scope" ]; then
       semantic_check_fail "Missing ticket in commit message: \"$subject\"" \
         "ticket.required is set: use <type>(<ticket>): <description>" \
         "example:  fix(ABC-123): handle empty cart"
@@ -114,11 +114,12 @@ semantic_check_message_file() {
     return 2
   fi
   subject="$(grep -v '^#' "$file" | sed -e '/^[[:space:]]*$/d' | head -n 1)"
-  semantic_check_subject "$subject"
+  # the GitHub Action sets the author when it checks a pull request title
+  semantic_check_subject "$subject" "${SEMANTIC_GIT_AUTHOR:-}"
 }
 
 semantic_check_range() {
-  local range="${1:-}" revs=() sha subject out shas total=0 bad=0
+  local range="${1:-}" revs=() sha subject author out shas total=0 bad=0
 
   if [ -n "$range" ]; then
     revs=("$range")
@@ -133,7 +134,8 @@ semantic_check_range() {
     [ -z "$sha" ] && continue
     total=$((total + 1))
     subject="$(git log -1 --format=%s "$sha")"
-    if ! out="$(semantic_check_subject "$subject" 2>&1)"; then
+    author="$(git log -1 --format=%an "$sha")"
+    if ! out="$(semantic_check_subject "$subject" "$author" 2>&1)"; then
       bad=$((bad + 1))
       printf '%s\n' "$out" | sed "s/^/${sha:0:7} /" >&2
     fi
@@ -348,7 +350,6 @@ semantic_config_show() {
   local file
   file="$(semantic_git_config_file)"
   echo "config file:     ${file:-<none: reading $SEMANTIC_GIT_DEFAULT_CONFIG>}"
-  echo "ticket.pattern:  $(semantic_git_ticket_pattern)"
   echo "ticket.required: $(semantic_git_config ticket.required false)"
   echo "types:           $(semantic_git_types | paste -sd' ' -)"
   echo "skip:            $(semantic_git_section skip | paste -sd',' - | sed 's/,/, /g')"

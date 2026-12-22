@@ -59,9 +59,8 @@ message:
 | `XY-56789_another-good-example`| `fix(XY-56789): another good example`   |
 | `main`                         | `fix: add fix`                          |
 
-semantic-git never checks branch names: they are only read. The default pattern
-fits Jira and Linear keys; for GitHub issue numbers or anything else, see
-[Configuration](configuration.md#ticket).
+semantic-git never checks branch names: they are only read. This works with Jira and
+Linear style keys (`ABC-123`), with [nothing to configure](configuration.md#tickets).
 
 ## Examples
 

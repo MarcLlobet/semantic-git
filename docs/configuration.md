@@ -13,53 +13,36 @@ one with:
 git semantic init
 ```
 
-The file it writes is ready to use: the standard types are on, and more are
-waiting as comments, grouped by standard (Conventional Commits, extras, Keep a
-Changelog) and by what a release tool usually does with them (`minor`, `patch`,
-`none`). Uncomment what you want, then run `git semantic setup` to get a
-`git <type>` command for each. A trimmed version looks like this:
+This is all there is in it, and it is ready to use as it is:
 
 ```ini
-[ticket]
-# Regex that finds the ticket at the start of your branch name (ABC-123/fix-it).
-pattern  = ^[A-Z][A-Z0-9]*-[0-9]+
-# Reject commits that carry no ticket?
-required = false
-
 [types]
-# The commit types you allow: a name, then an optional description.
+# The commit types you allow: a name, then a description.
+# Each one gives you a command: "feat" is `git feat`.
+# Add, edit or delete lines, then run `git semantic setup`.
 feat      A new feature
 fix       A bug fix
-feed      Changes to the content feed
+perf      A performance improvement
+refactor  A change that neither fixes a bug nor adds a feature
+docs      Documentation only
+style     Formatting, with no change in behavior
+test      Adding or fixing tests
+build     Build system or dependency changes
+ci        CI configuration
+chore     Maintenance that changes neither source nor tests
 
 [skip]
-# Commits that start with one of these pass every check (tools write them).
+# Bots that write their own commit messages. Their commits are not checked.
 dependabot
-Bump
 ```
 
 ## The file format
 
-- `[sections]`, then either `key = value` lines or a plain list, one entry per line.
+- `[sections]`, then a plain list, one entry per line.
 - `#` starts a comment, on its own line or after a space at the end of a line.
-- Values are taken literally. A regular expression needs no escaping: write
-  `^[A-Z]+\.[0-9]+`, not `\\.`.
+- Everything is plain text. There are no patterns to write.
 - Section names aren't case-sensitive. Every section is optional, and `git semantic
   config` shows what ends up in effect.
-
-## `[ticket]`
-
-| Key        | Default                  | What it does                                                  |
-| ---------- | ------------------------ | ------------------------------------------------------------- |
-| `pattern`  | `^[A-Z][A-Z0-9]*-[0-9]+` | Regex that finds the ticket at the start of the branch name.  |
-| `required` | `false`                  | Commits without a ticket in the scope are rejected, and `git <type>` refuses to run on a branch with no ticket. Accepts `true`/`false`, `yes`/`no`, `on`/`off`, `1`/`0`. |
-
-The branch name is only read, to get the ticket for the message. semantic-git
-never checks branch names.
-
-The default fits Jira and Linear keys (`ABC-123`). For GitHub issue numbers, with
-branches like `42-fix-login`, use `pattern = ^[0-9]+`. The environment variable
-`SEMANTIC_GIT_TICKET_PATTERN` beats the file.
 
 ## `[types]`
 
@@ -73,10 +56,13 @@ fix       A bug fix
 feed      Changes to the content feed
 ```
 
-`git semantic init` copies [`config/default.semantic-git`](https://github.com/MarcLlobet/semantic-git/blob/main/config/default.semantic-git)
-into your repo: the standard types are on, and more are waiting as comments for you
-to uncomment. Trim the list or add your own. Without a `.semantic-git` (or for a
-section you leave out), semantic-git reads that same shipped file.
+Trim the list or add your own. Without a `.semantic-git` (or for a section you leave
+out), semantic-git reads the file it ships,
+[`config/default.semantic-git`](https://github.com/MarcLlobet/semantic-git/blob/main/config/default.semantic-git).
+
+Some other types teams use: `security`, `hotfix`, `revert`, `wip`, `i18n`, or the
+[Keep a Changelog](https://keepachangelog.com/) ones (`added`, `changed`,
+`deprecated`, `removed`, `fixed`).
 
 That one list is used everywhere:
 
@@ -103,23 +89,32 @@ directly.
 
 ## `[skip]`
 
-Tools such as dependabot and renovate write their own commit messages. List the
-start of those messages, one prefix per line, and commits that begin with it pass
-every check: the type list and the ticket rule:
+Bots write their own commit messages, so their commits aren't checked. Dependabot is
+skipped by default. Add others, one per line:
 
 ```ini
 [skip]
 dependabot
-Bump
-Update dependency
-chore(deps)
+renovate
 ```
 
-A prefix is literal text, matched at the start of the subject: `Bump` skips
-`Bump lodash from 4.17.20 to 4.17.21`, and `chore(deps)` skips
-`chore(deps): update foo` but not `chore(deps-dev): …`. Merge commits, reverts and
-`fixup!` / `squash!` commits made by git itself always pass, so you don't list them.
+An entry matches the start of the commit author's name (`dependabot` covers
+`dependabot[bot]`), or the start of the message, for tools that commit as you. In the
+GitHub Action, the pull request's author counts for its title too. To skip nobody,
+leave `[skip]` empty. Merge commits, reverts and `fixup!` / `squash!` commits made by
+git itself always pass, so you don't list them.
 
-Many tools can be told which prefix to use, which is often easier than skipping:
-this repository sets `commit-message.prefix` in its `dependabot.yml`, so its bot
-commits already read `ci: bump …` and `build: bump …`.
+## Tickets
+
+There is nothing to configure. When a branch starts with a ticket key such as
+`ABC-123` (Jira and Linear style), `git <type>` copies it into the commit:
+`fix(ABC-123): …`. On any other branch you get `fix: …`. Branch names are only read,
+never checked.
+
+If your team wants every commit to carry a ticket, add this to the file. Commits
+without one are then rejected:
+
+```ini
+[ticket]
+required = true
+```

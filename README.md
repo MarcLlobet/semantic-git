@@ -34,7 +34,7 @@ for you, and checks the same list in a commit hook and in CI. List `feat`, `fix`
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
 description taken from the branch name. No ticket? You still get a clean
-`fix: …` message. Your tickets stay in Jira, Linear, GitHub Issues or wherever you
+`fix: …` message. Your tickets stay in Jira, Linear or wherever you
 keep them; semantic-git only carries their keys into your commits.
 
 | | |
@@ -43,7 +43,7 @@ keep them; semantic-git only carries their keys into your commits.
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🧩 **Your own types** | The commands come from your config, not from a fixed list. |
-| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Bots like dependabot can be skipped. |
+| 🛡️ **Team alignment** | A commit hook and a CI check use the same list. Dependabot is skipped by default. |
 | 🪶 **Zero dependencies** | Plain bash and git, no runtime. The npm package is a few kB. |
 
 ## Quick start
@@ -103,9 +103,9 @@ dependabot
 ```
 
 `[types]` is exactly what is allowed, and exactly which commands you get.
-`[skip]` lists the commit prefixes of tools such as dependabot and renovate, which
-pass every check. The file has many more types ready to uncomment (you can read it
-in [`config/default.semantic-git`](config/default.semantic-git)). Then run
+`[skip]` lists the bots whose commits aren't checked; dependabot is there by default.
+That's the whole file, with no patterns to define (see
+[`config/default.semantic-git`](config/default.semantic-git)). After a change, run
 `git semantic setup` again (it runs on `npm install` anyway). Details are in
 the [configuration docs](docs/configuration.md); for the hook and the GitHub
 Action, see [Enforce it in your team](docs/team.md).
