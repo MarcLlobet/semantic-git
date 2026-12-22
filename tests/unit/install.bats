@@ -9,7 +9,7 @@ setup() {
 @test "install.sh installs commands that work from PATH" {
   run "$REPO_ROOT/install.sh"
   [ "$status" -eq 0 ]
-  [ -L "$PREFIX/bin/git-feat" ]
+  [ -x "$PREFIX/bin/git-feat" ]
 
   setup_repo
   export PATH="$PREFIX/bin:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
@@ -30,4 +30,20 @@ setup() {
   "$REPO_ROOT/install.sh"
   run "$REPO_ROOT/install.sh"
   [ "$status" -eq 0 ]
+}
+
+@test "install.sh falls back to forwarding shims when symlinks are unavailable" {
+  SEMANTIC_GIT_NO_SYMLINKS=1 run "$REPO_ROOT/install.sh"
+  [ "$status" -eq 0 ]
+  [ -x "$PREFIX/bin/git-feat" ]
+  [ ! -L "$PREFIX/bin/git-feat" ]
+
+  setup_repo
+  export PATH="$PREFIX/bin:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+  run git feat --dry-run
+  [ "$status" -eq 0 ]
+  [ "$output" = "feat: add feat" ]
+
+  run "$REPO_ROOT/install.sh" --uninstall
+  [ ! -e "$PREFIX/bin/git-feat" ]
 }

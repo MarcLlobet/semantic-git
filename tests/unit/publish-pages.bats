@@ -3,6 +3,7 @@
 source "$BATS_TEST_DIRNAME/../test_helper.bash"
 
 setup() {
+  command -v rsync >/dev/null 2>&1 || skip "rsync not available (maintainer tool, runs on Linux CI)"
   setup_repo
   git init -q --bare "$BATS_TEST_TMPDIR/remote.git"
   git remote add origin "$BATS_TEST_TMPDIR/remote.git"

@@ -9,6 +9,8 @@ setup_file() {
   mkdir -p "$PACK_DIR"
   (cd "$REPO_ROOT" && npm pack --silent --pack-destination "$PACK_DIR" >/dev/null)
   TARBALL="$(ls "$PACK_DIR"/semantic-git-*.tgz)"
+  # Native Windows npm cannot resolve MSYS paths like /tmp/..., give it C:/...
+  if command -v cygpath >/dev/null 2>&1; then TARBALL="$(cygpath -m "$TARBALL")"; fi
   export TARBALL
 }
 

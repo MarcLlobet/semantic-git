@@ -138,6 +138,8 @@ setup() { setup_repo; }
 }
 
 @test "works through a symlink (as installed by Homebrew/npm)" {
+  # Git Bash copies instead of linking; Windows uses install.sh shims / npm .cmd shims.
+  case "$OSTYPE" in msys* | cygwin*) skip "symlinks are not available in Git Bash by default" ;; esac
   mkdir -p "$BATS_TEST_TMPDIR/linked"
   ln -s "$REPO_ROOT/bin/git-feat" "$BATS_TEST_TMPDIR/linked/git-feat"
   run "$BATS_TEST_TMPDIR/linked/git-feat" --dry-run
