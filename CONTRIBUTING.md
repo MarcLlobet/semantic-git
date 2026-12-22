@@ -68,6 +68,11 @@ npm run docs:dev     # live preview at http://localhost:5173/semantic-git/
 npm run docs:build   # what CI builds (scripts/build-docs.sh)
 ```
 
+**One-time setting:** in *Settings → Pages → Build and deployment*, the source has
+to be **GitHub Actions**. With *Deploy from a branch*, GitHub runs its own Jekyll
+build after every push to `main`, which publishes the README instead of the docs,
+replaces what these workflows deployed and removes the previews.
+
 Two workflows split the work, the same way as in
 [ts-only](https://github.com/MarcLlobet/ts-only):
 
