@@ -1,38 +1,19 @@
 name: semantic-git check
-description: Check that commits, and optionally the PR title, follow semantic commit messages (tickets supported).
+description: Checks that the commits and the title of a pull request use the commit types of your .semantic-git, the same list as on your machine.
 author: Marc Llobet
 branding:
   icon: check-circle
   color: green
 
-inputs:
-  range:
-    description: >-
-      Git revision range to check. Defaults to the pull request commits
-      (origin/<base>..HEAD) or, outside pull requests, the last commit.
-    required: false
-    default: ""
-  commits:
-    description: Check the commit subjects in the range ("true" or "false").
-    required: false
-    default: "true"
-  title:
-    description: >-
-      A message to check as well, typically the pull request title,
-      since squash merges use it as the commit message.
-    required: false
-    default: ""
-
+# No inputs: everything comes from the event and from .semantic-git.
 runs:
   using: composite
   steps:
     - name: Check
       shell: bash
       env:
-        RANGE: ${{ inputs.range }}
-        COMMITS: ${{ inputs.commits }}
-        TITLE: ${{ inputs.title }}
         BASE_REF: ${{ github.base_ref }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         PR_TITLE: ${{ github.event.pull_request.title }}
         SEMANTIC_GIT_AUTHOR: ${{ github.event.pull_request.user.login }}
         ACTION_PATH: ${{ github.action_path }}

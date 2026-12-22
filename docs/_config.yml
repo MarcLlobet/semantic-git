@@ -17,3 +17,6 @@ aux_links:
   npm: https://www.npmjs.com/package/semantic-git
   Changelog: https://github.com/MarcLlobet/semantic-git/releases
 aux_links_new_tab: true
+# Diagrams in ```mermaid blocks
+mermaid:
+  version: "10.9.1"

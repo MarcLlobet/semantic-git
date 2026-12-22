@@ -7,9 +7,26 @@ nav_order: 5
 
 # Enforce it in your team
 
-Writing good messages is easy now. Making sure everyone does it is
-`git semantic`'s job. It checks commit messages, both on your machine and
-in CI.
+The same `.semantic-git` decides on your machine and in CI. You commit with the
+types it lists, the commit hook stops the rest before they leave your machine, and
+CI checks the pull request against that same file. There is no second list to keep
+in sync.
+
+```mermaid
+flowchart LR
+  file[".semantic-git<br>your types, committed"]
+  local["Your machine<br>git feat, git fix<br>commit-msg hook"]
+  ci["CI<br>the GitHub Action"]
+  main["main<br>only commits that<br>follow the list"]
+  file --> local
+  file --> ci
+  local -- push --> ci
+  ci --> main
+```
+
+Most problems are caught locally, where they are cheap to fix. CI is there for what
+gets past: a teammate without the hook, a `git commit --no-verify`, a commit made in
+the browser or a pull request title.
 
 | Command                          | What it does                                                   |
 | -------------------------------- | -------------------------------------------------------------- |
@@ -61,9 +78,15 @@ gitignore. In CI, `npm ci` runs `prepare` too, so the same commands exist there.
 your npm scripts. The hook finds `node_modules/.bin` on its own, so it works from
 any terminal or Git GUI too.
 
-**Note:** already have a `commit-msg` hook (husky, for example)? `hooks install`
-won't overwrite it. Call `git semantic check-message "$1"` from your existing
-hook, or pass `--force` to replace it. And remember `git commit --no-verify`
+**Already using Husky?** `hooks install` won't overwrite your `commit-msg` hook.
+Add one line to `.husky/commit-msg` instead:
+
+```sh
+git semantic check-message "$1"
+```
+
+Any other hook manager works the same way, or pass `--force` to let semantic-git
+replace the hook. And remember `git commit --no-verify`
 skips hooks, which is why CI should check as well.
 
 ## In CI (GitHub Actions)
@@ -77,24 +100,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
       - uses: MarcLlobet/semantic-git@v0
-        with:
-          title: ${{ github.event.pull_request.title }} # squash merges use it
 ```
 
-| Input     | Default | What it does                                               |
-| --------- | ------- | ---------------------------------------------------------- |
-| `commits` | `true`  | Checks the commit subjects in the pull request.            |
-| `title`   | empty   | Also checks this message, usually the pull request title.  |
-| `range`   | auto    | Revision range to check (default: `origin/<base>..HEAD`). |
+That's all: the Action has no settings. On a pull request it checks its commits and
+its title, which a squash merge uses as the commit message, against the committed
+`.semantic-git`. It fetches the commits it needs itself, so `actions/checkout` needs
+no `fetch-depth`. Anywhere else, it checks the commits you haven't pushed, or the
+last one.
 
-We use this action on our own pull requests, so it gets tested all the time. 🐶
-
-The Action only needs the committed `.semantic-git` file: the checks read the
-allowed types from it, so there is nothing to generate for it.
+We use this action on our own pull requests, so it gets tested all the time.
 
 ### Skip one pull request
 
