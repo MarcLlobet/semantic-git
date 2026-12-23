@@ -31,6 +31,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   as its `release` output.
 - `git semantic init angular` starts with the 11 types of the Angular convention.
 - Docs: *From commit to release*, and a guide page per release tool.
+- `git semantic <type>` commits like `git <type>`: for a type that clashes with git
+  (`git semantic merge`), or before `setup` has run.
 
 ### Changed
 

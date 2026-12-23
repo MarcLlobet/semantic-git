@@ -68,7 +68,7 @@ That one list is used everywhere:
 | `git semantic check`, the hook, the GitHub Action | `feed: …` passes, anything not listed is rejected.                     |
 | `git semantic setup` (or `sync`)                  | You get a `git feed` command, and **only** commands for listed types.  |
 | Release tools ([semantic-release](guide/semantic-release.md)…)    | Each commit counts with the release of its type, in its section.       |
-| Anywhere, no setup                                | `git semantic commit feed "message"` always works.                     |
+| Anywhere, no setup                                | `git semantic feed "message"` always works.                            |
 
 A type is **one lowercase word** (letters and digits). Release tools such as
 commitlint and semantic-release parse the type that way, so `build-docs` or
@@ -78,7 +78,7 @@ or pick a one-word type of your own.
 A type can't take over a git command. Git always runs its own `merge`, `log` or
 `checkout` first, so semantic-git makes no `git merge` command for a `merge` type:
 it warns you, the type stays allowed, and you commit with
-`git semantic commit merge`. Your own git aliases are never overwritten either.
+`git semantic merge`. Your own git aliases are never overwritten either.
 
 The commands are generated into `.git/semantic-git/bin`, local to your clone and
 never committed (see [how they get generated](usage.md#how-the-commands-get-generated)).
