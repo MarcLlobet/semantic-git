@@ -4,6 +4,6 @@
   "description": "The semantic-release that the end-to-end tests run, as a user project installs it.",
   "devDependencies": {
     "conventional-changelog-conventionalcommits": "^9.1.0",
-    "semantic-release": "^25.0.9"
+    "semantic-release": "^26.0.3"
   }
 }
