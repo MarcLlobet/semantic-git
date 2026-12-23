@@ -48,7 +48,7 @@ message:
 | `main`                         | `fix: add fix`                          |
 
 semantic-git never checks branch names: they are only read. This works with Jira and
-Linear style keys (`ABC-123`), with [nothing to configure](configuration.md#tickets).
+Linear style keys (`ABC-123`), with [nothing to configure](configuration.md#ticket).
 
 ### Examples
 
