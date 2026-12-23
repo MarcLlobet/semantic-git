@@ -1,12 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 92" width="64" height="92">
   <title>semantic-git</title>
-  <!-- Six commits drawn as an S: o-o, down the left, o-o, down the right, o-o.
-       The last one, the newest, is amber like the commit types. -->
-  <path d="M52 10H12V46H52V82H12" fill="none" stroke="#0e7c86" stroke-width="5" stroke-linejoin="round"/>
-  <g fill="#fff" stroke="#0e7c86" stroke-width="4">
-    <circle cx="52" cy="10" r="6.5"/><circle cx="12" cy="10" r="6.5"/>
-    <circle cx="12" cy="46" r="6.5"/><circle cx="52" cy="46" r="6.5"/>
-    <circle cx="52" cy="82" r="6.5"/>
-  </g>
-  <circle cx="12" cy="82" r="6.5" fill="#e3a84a" stroke="#0e7c86" stroke-width="4"/>
+  <!-- Three commits on one branch that curves into an S. The newest, at the
+       bottom, is amber like the commit types. -->
+  <path d="M52 10H22a17 17 0 0 0 0 36h20a17 17 0 0 1 0 36H12" fill="none" stroke="#0e7c86" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="52" cy="10" r="8" fill="#0e7c86"/>
+  <circle cx="32" cy="46" r="8" fill="#0e7c86"/>
+  <circle cx="12" cy="82" r="8.5" fill="#e3a84a"/>
 </svg>

@@ -632,3 +632,25 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   [[ "$output" == *"use angular"* ]] || false
   [ ! -e .semantic-git.json ]
 }
+
+@test "git semantic <type> commits like git <type>, even without setup" {
+  rm -rf .git/semantic-git
+  git config --local --remove-section alias 2>/dev/null || true
+  run git semantic feat --dry-run "add login"
+  [ "$status" -eq 0 ]
+  [ "$output" = "feat: add login" ]
+  run git semantic nope --dry-run x
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unknown command 'nope'"* ]] || false
+}
+
+@test "a type that clashes with git is skipped, and setup says which command to use" {
+  write_config '[types]' 'feat' 'merge' 'check'
+  run git semantic sync
+  [[ "$output" == *'skipped "merge"'*"use: git semantic merge"* ]] || false
+  run git semantic merge --dry-run "x"
+  [ "$output" = "merge: x" ]
+  # named like a git semantic command: it stays a command, commit <type> works
+  run git semantic commit check --dry-run "x"
+  [ "$output" = "check: x" ]
+}

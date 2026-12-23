@@ -35,3 +35,14 @@ fix: -1 is a valid id
 
 `-h` shows a command's help. Use `-h` and not `--help`: git takes `--help` for
 itself and looks for a manual page.
+
+## When `git <type>` can't exist
+
+Git always runs its own commands first, so a type called `merge` gets no `git merge`.
+`git semantic` works for every type:
+
+```sh
+git semantic merge "join the two configs"
+```
+
+It also works in a clone where `setup` hasn't run yet.

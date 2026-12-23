@@ -1,6 +1,6 @@
 {
   "name": "semantic-git",
-  "version": "0.1.0",
+  "version": "0.0.0-development",
   "description": "Semantic commit messages for git projects, with ticket support: your .semantic-git file defines the git <type> commands and the checks.",
   "license": "MIT",
   "author": "Marc Llobet",
