@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://marcllobet.github.io/semantic-git/schema.json",
+  "title": "semantic-git configuration",
+  "description": "The commit types your project allows. Each one becomes a git command (\"feat\" is `git feat`), and only these pass the commit hook and the CI check.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "types": {
+      "description": "The commit types you allow. The key is the type, one lowercase word; each gives you a `git <type>` command. Start typing a key to see the types teams often use.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/type"
+      },
+      "properties": {
+        "feat": {
+          "$ref": "#/definitions/type",
+          "description": "A new feature. Usually a minor release."
+        },
+        "fix": {
+          "$ref": "#/definitions/type",
+          "description": "A bug fix. Usually a patch release."
+        },
+        "perf": {
+          "$ref": "#/definitions/type",
+          "description": "A performance improvement. Usually a patch release."
+        },
+        "refactor": {
+          "$ref": "#/definitions/type",
+          "description": "A change that neither fixes a bug nor adds a feature."
+        },
+        "docs": {
+          "$ref": "#/definitions/type",
+          "description": "Documentation only."
+        },
+        "style": {
+          "$ref": "#/definitions/type",
+          "description": "Formatting, with no change in behavior."
+        },
+        "test": {
+          "$ref": "#/definitions/type",
+          "description": "Adding or fixing tests."
+        },
+        "build": {
+          "$ref": "#/definitions/type",
+          "description": "Build system or dependency changes."
+        },
+        "ci": {
+          "$ref": "#/definitions/type",
+          "description": "CI configuration."
+        },
+        "chore": {
+          "$ref": "#/definitions/type",
+          "description": "Maintenance that changes neither source nor tests."
+        },
+        "revert": {
+          "$ref": "#/definitions/type",
+          "description": "Reverts an earlier commit."
+        }
+      },
+      "default": {
+        "feat": {
+          "description": "A new feature",
+          "release": "minor"
+        },
+        "fix": {
+          "description": "A bug fix",
+          "release": "patch"
+        }
+      }
+    },
+    "skip": {
+      "description": "Bots whose commits aren't checked, because they write their own messages. Each entry matches the start of the author's name or of the message.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "examples": [
+          "dependabot",
+          "renovate"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "ticket": {
+      "description": "Tickets come from the branch name (ABC-123/my-change). Nothing to configure, unless every commit must have one.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "description": "Reject commits without a ticket in the scope: fix(ABC-123): …",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "definitions": {
+    "type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Just the description, with no release."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "What the type is for. Shown by `git semantic types` and in the help of its command.",
+              "type": "string"
+            },
+            "release": {
+              "description": "The release a commit of this type calls for. A breaking change (feat!: …) is always major.",
+              "enum": [
+                "none",
+                "patch",
+                "minor",
+                "major"
+              ],
+              "default": "none",
+              "markdownEnumDescriptions": [
+                "No release: documentation, tests, maintenance.",
+                "A patch release: 1.4.2 → 1.4.3. For bug fixes.",
+                "A minor release: 1.4.2 → 1.5.0. For new features.",
+                "A major release: 1.4.2 → 2.0.0. For changes that break what exists."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

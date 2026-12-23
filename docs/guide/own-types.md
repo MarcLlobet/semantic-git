@@ -6,11 +6,12 @@ title: Your own words
 
 A type doesn't have to be one of the usual ones. Any word works:
 
-```ini
-[types]
-feat
-fix
-feed      Changes to the content feed
+```json
+"types": {
+  "feat": { "description": "Features" },
+  "fix": { "description": "Bug fixes" },
+  "feed": { "description": "Changes to the content feed" }
+}
 ```
 
 ```sh
@@ -22,8 +23,13 @@ git feed "add rss" --dry-run
 feed: add rss
 ```
 
-The description after the word is optional. It shows up in `git semantic types` and
-in the help:
+The description is optional, and a plain string is enough:
+
+```json
+"feed": "Changes to the content feed"
+```
+
+It shows up in `git semantic types` and in the help of the command:
 
 ```sh
 git feed -h
@@ -36,7 +42,7 @@ Creates a "feed" commit (Changes to the content feed) with a consistent message:
 ## One lowercase word
 
 A type is one lowercase word, letters and digits, because that's what release tools
-read. Anything else is ignored, with a warning:
+read. Your editor flags anything else, and semantic-git ignores it, with a warning:
 
 ```text
 ! ignoring type "Build-Docs": use one lowercase word (letters and digits)

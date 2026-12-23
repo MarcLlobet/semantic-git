@@ -39,7 +39,7 @@ git semantic init        # the starter configuration, once per repo
 ```
 
 It's per repo because the `git <type>` commands come from that repo's
-`.semantic-git`, and are generated into its `.git` folder.
+`.semantic-git.json`, and are generated into its `.git` folder.
 
 ## More about the install script
 

@@ -3,3 +3,4 @@ _site/
 *.tgz
 docs/.vitepress/cache/
 docs/.vitepress/dist/
+docs/public/schema.json

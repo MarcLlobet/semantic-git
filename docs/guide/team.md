@@ -4,7 +4,7 @@ title: Your team
 
 # Your team
 
-You commit two files: `.semantic-git` and `package.json`. When a teammate clones the
+You commit two files: `.semantic-git.json` and `package.json`. When a teammate clones the
 repo and installs:
 
 ```sh

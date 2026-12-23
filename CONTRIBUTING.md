@@ -20,17 +20,24 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `lib/semantic-git.sh`   | Commit messages, argument parsing, config.                |
 | `lib/semantic-check.sh` | `git semantic`: checks, hooks, init, config.              |
 | `bin/git-semantic`      | The one executable. `git <type>` commands are generated.  |
-| `config/default.semantic-git` | The shipped config: what `git semantic init` copies.  |
+| `config/default.semantic-git.json` | The shipped config: what `git semantic init` copies. |
+| `schema.json`           | The JSON schema of `.semantic-git.json`, also served with the docs. |
+| `lib/semantic-release.sh` | The release a pull request calls for, for the Action's summary. |
+| `lib/config.js`         | Reads `.semantic-git.json` in node: for the integrations and `lib/config-json.js`. |
+| `lib/integrations/`     | What release tools load: semantic-release, commitlint, conventional-changelog, release-please. |
 | `action.yml`            | GitHub Action that runs the checks.                       |
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
+| `tests/tools`           | End to end with each release tool, installed in its own folder: `scripts/install-tools.sh`, then `npm run test:tools`. |
 | `docs/`                 | The docs site (VitePress). See "Docs" below.              |
 | `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment), `build-docs.sh` (the docs site). |
 
 There are no per-type files and no built-in types: `git semantic sync` generates the
-`git <type>` commands from the `[types]` list of the repository's `.semantic-git`
-into `.git/semantic-git/bin`, and an empty list means none. `config/default.semantic-git`
+`git <type>` commands from the `types` of the repository's `.semantic-git.json`
+into `.git/semantic-git/bin`, and an empty list means none. The JSON is converted
+(with jq, or `lib/config-json.js` with node) to the text format the bash code reads,
+which `.semantic-git` files of earlier versions already use. `config/default.semantic-git.json`
 is only the template that `git semantic init` copies; nothing else reads it. This
 repository's own `.semantic-git` lists the types its commits use, and the tests use
 `tests/fixture.semantic-git`.

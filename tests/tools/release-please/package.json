@@ -1,0 +1,8 @@
+{
+  "name": "semantic-git-with-release-please",
+  "private": true,
+  "description": "The release-please that the end-to-end tests run, as a user project installs it.",
+  "devDependencies": {
+    "release-please": "^17.13.1"
+  }
+}

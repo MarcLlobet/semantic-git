@@ -230,19 +230,19 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 
 # --- init / config / misc -------------------------------------------------------
 
-@test "init copies the shipped default.semantic-git, byte for byte" {
+@test "init copies the shipped default.semantic-git.json, byte for byte" {
   rm .semantic-git
   run git semantic init
   [ "$status" -eq 0 ]
-  cmp .semantic-git "$REPO_ROOT/config/default.semantic-git"
+  cmp .semantic-git.json "$REPO_ROOT/config/default.semantic-git.json"
 }
 
-@test "init keeps an existing .semantic-git, and can run again" {
-  write_config '[types]' 'feed'
+@test "init keeps an existing .semantic-git.json, and can run again" {
+  printf '{"types":{"feed":{}}}\n' >.semantic-git.json
   run git semantic init
   [ "$status" -eq 0 ]
-  [[ "$output" == *"kept .semantic-git"* ]] || false
-  [ "$(cat .semantic-git)" = "$(printf '[types]\nfeed')" ]
+  [[ "$output" == *"kept .semantic-git.json"* ]] || false
+  [ "$(cat .semantic-git.json)" = '{"types":{"feed":{}}}' ]
   run git semantic init
   [ "$status" -eq 0 ]
 }
@@ -296,13 +296,14 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   git config --local --get alias.semantic | grep -q 'bin/git-semantic"'
 }
 
-@test "init allows feat and fix, and leaves the others as comments to pick from" {
+@test "init allows feat and fix, with their releases" {
   rm .semantic-git
   git semantic init
   run git semantic config
   echo "$output" | grep -q '^types: *feat fix$'
   echo "$output" | grep -q '^skip: *dependabot$'
-  grep -q '^# chore ' .semantic-git
+  [ "$(jq -r '.types.feat.release' .semantic-git.json)" = minor ]
+  [ "$(jq -r '.types.fix.release' .semantic-git.json)" = patch ]
   run git semantic sync
   [ "$(ls .git/semantic-git/bin | tr '\n' ' ')" = "git-feat git-fix " ]
 }
@@ -333,7 +334,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
     done
     run git semantic types
     [ "$status" -eq 0 ]
-    [[ "$output" == *"No types in .semantic-git yet"* ]] || false
+    [[ "$output" == *"No types in .semantic-git.json yet"* ]] || false
     run git semantic commit feat --allow-empty "x"
     [ "$status" -eq 2 ]
     [[ "$output" == *"allowed: (none)"* ]] || false
@@ -361,7 +362,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
   rm .semantic-git
   run git semantic setup
   [ "$status" -eq 0 ]
-  [[ "$output" == *"no .semantic-git here, so no commit types are allowed"* ]] || false
+  [[ "$output" == *"no .semantic-git.json here, so no commit types are allowed"* ]] || false
   [[ "$output" == *"git semantic init"* ]] || false
 }
 
@@ -575,7 +576,7 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
 @test "the shipped config has no pattern, and describes every type" {
   rm .semantic-git
   git semantic init
-  run grep -iE 'pattern|regex|\^' .semantic-git
+  run grep -iE 'pattern|regex|\^' .semantic-git.json
   [ "$status" -eq 1 ]
   while IFS= read -r line; do
     [[ "$line" =~ ^[a-z]+\ +[A-Z] ]] || false
@@ -612,4 +613,22 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
     run git feat --allow-empty
     [ "$status" -eq 0 ]
   done
+}
+
+@test "init angular writes the 11 types of the Angular convention" {
+  rm -f .semantic-git .semantic-git.json
+  run git semantic init angular
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"11 types of the Angular convention"* ]] || false
+  cmp "$REPO_ROOT/config/angular.semantic-git.json" .semantic-git.json
+  [ "$(jq -r '.types | keys_unsorted | join(" ")' .semantic-git.json)" = "feat fix perf refactor docs style test build ci chore revert" ]
+  node "$REPO_ROOT/tests/validate-config.js" .semantic-git.json
+}
+
+@test "init with an unknown starter says which ones exist" {
+  rm -f .semantic-git .semantic-git.json
+  run git semantic init nope
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"use angular"* ]] || false
+  [ ! -e .semantic-git.json ]
 }

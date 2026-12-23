@@ -23,11 +23,11 @@ jobs:
 
 The last line is all there is. It checks every commit of the pull request, and its
 title, which a squash merge uses as the commit message. It reads the same
-`.semantic-git`, so what passes on your machine passes here.
+`.semantic-git.json`, so what passes on your machine passes here.
 
 ```mermaid
 flowchart LR
-  file[".semantic-git<br>your types, committed"]
+  file[".semantic-git.json<br>your types, committed"]
   local["Your machine<br>git feat, git fix<br>commit-msg hook"]
   ci["CI<br>the GitHub Action"]
   main["main<br>only commits that<br>follow the list"]

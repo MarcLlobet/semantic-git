@@ -26,12 +26,22 @@
   "bin": {
     "git-semantic": "bin/git-semantic"
   },
+  "exports": {
+    "./semantic-release": "./lib/integrations/semantic-release.js",
+    "./commitlint": "./lib/integrations/commitlint.js",
+    "./conventional-changelog": "./lib/integrations/conventional-changelog.js",
+    "./release-please": "./lib/integrations/release-please.js",
+    "./config": "./lib/config.js",
+    "./schema.json": "./schema.json",
+    "./package.json": "./package.json"
+  },
   "files": [
     "bin",
     "lib",
     "config",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "schema.json"
   ],
   "scripts": {
     "test": "bats -r tests/unit tests/integration",
@@ -40,11 +50,13 @@
     "lint": "shellcheck bin/* lib/*.sh install.sh scripts/*.sh && shfmt -d -i 2 -ci bin lib install.sh scripts",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "test:tools": "bats -r tests/tools"
   },
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource/commit-mono": "^5.3.1",
+    "ajv": "^8.20.0",
     "bats": "^1.11.0",
     "mermaid": "^11.17.2",
     "vitepress": "^1.6.4",

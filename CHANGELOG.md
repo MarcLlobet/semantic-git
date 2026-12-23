@@ -8,6 +8,32 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The config is `.semantic-git.json`**, with a [JSON schema](https://marcllobet.github.io/semantic-git/schema.json):
+  editors suggest types and values and flag mistakes. It's read with jq or node.
+  `git semantic init` converts a `.semantic-git` text file; until then, it still
+  works.
+- The starter's descriptions are section titles (`Features`, `Bug fixes`), since
+  changelogs use them as headings.
+
+### Added
+
+- **Each type can say which release it calls for:** `"release": "none" | "patch" |
+  "minor" | "major"`. A breaking change is major.
+- **Release tools read the same file**, each tested in CI with the real tool:
+  - semantic-release: `{ "extends": "semantic-git/semantic-release" }` gives it the
+    release of each type and the sections of the notes.
+  - release-please: `lib/integrations/release-please.js` writes its
+    `changelog-sections`.
+  - commit-and-tag-version: `require("semantic-git/conventional-changelog")` gives it
+    the sections of the changelog.
+  - commitlint: `require("semantic-git/commitlint")` checks against your types.
+- The GitHub Action says which release a pull request calls for, in the summary and
+  as its `release` output.
+- `git semantic init angular` starts with the 11 types of the Angular convention.
+- Docs: *From commit to release*, and a guide page per release tool.
+
+### Changed
+
 - **`git semantic init` is the whole starter configuration:** it creates
   `.semantic-git` (or keeps yours), adds `git semantic setup` to the `prepare` script
   of `package.json`, and prepares the clone. It can run again safely. After

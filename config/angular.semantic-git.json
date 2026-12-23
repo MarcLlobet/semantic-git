@@ -1,0 +1,17 @@
+{
+  "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
+  "types": {
+    "feat": { "description": "Features", "release": "minor" },
+    "fix": { "description": "Bug fixes", "release": "patch" },
+    "perf": { "description": "Performance", "release": "patch" },
+    "refactor": { "description": "Refactoring", "release": "none" },
+    "docs": { "description": "Documentation", "release": "none" },
+    "style": { "description": "Style", "release": "none" },
+    "test": { "description": "Tests", "release": "none" },
+    "build": { "description": "Build", "release": "none" },
+    "ci": { "description": "CI", "release": "none" },
+    "chore": { "description": "Chores", "release": "none" },
+    "revert": { "description": "Reverts", "release": "none" }
+  },
+  "skip": ["dependabot"]
+}

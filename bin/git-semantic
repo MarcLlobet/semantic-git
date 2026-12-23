@@ -11,4 +11,6 @@ root="$(cd -P "$(dirname "$src")/.." && pwd)"
 . "$root/lib/semantic-git.sh"
 # shellcheck source=../lib/semantic-check.sh
 . "$root/lib/semantic-check.sh"
+# shellcheck source=../lib/semantic-release.sh
+. "$root/lib/semantic-release.sh"
 semantic_check_main "$@"
