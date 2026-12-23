@@ -19,14 +19,11 @@ Commands:
   check-message <file>    Check the message in <file> (used by the commit-msg hook).
   commit <type> [args]    Commit with any allowed type, e.g. git semantic commit feed.
   types                   List the allowed types and their descriptions.
-  next [<range>]          The next version, from the release of each type (default:
-                          the commits since the latest vX.Y.Z tag).
-  changelog [<range>]     Those commits in Markdown, grouped by type.
-  level [<range>]         The release they call for: none, patch, minor or major.
   hooks install [--force] Install only the commit-msg hook.
   hooks uninstall         Remove the hook installed by semantic-git.
   hooks status            Show whether the hook is installed.
-  init                    The starter configuration: .semantic-git.json, prepare, setup.
+  init [angular]          The starter configuration: .semantic-git.json (feat and fix,
+                          or the 11 types of the Angular convention), prepare, setup.
   config                  Show the effective configuration.
 
 Options:
@@ -388,8 +385,20 @@ semantic_check_init() {
     rm -f "$top/.semantic-git"
     echo "✔ converted .semantic-git to $SEMANTIC_GIT_CONFIG_NAME: commit the change"
   else
-    cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
-    echo "✔ created $SEMANTIC_GIT_CONFIG_NAME with feat and fix: edit \"types\" to choose yours"
+    case "${1:-}" in
+      "")
+        cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
+        echo "✔ created $SEMANTIC_GIT_CONFIG_NAME with feat and fix: edit \"types\" to choose yours"
+        ;;
+      angular)
+        cp "$SEMANTIC_GIT_ROOT/config/angular.semantic-git.json" "$file"
+        echo "✔ created $SEMANTIC_GIT_CONFIG_NAME with the 11 types of the Angular convention: edit \"types\" to choose yours"
+        ;;
+      *)
+        echo "git semantic init: unknown starter '$1': leave it out for feat and fix, or use angular" >&2
+        return 2
+        ;;
+    esac
   fi
   [ ! -f "$top/package.json" ] || semantic_prepare_script "$top/package.json" || return 1
   semantic_setup
@@ -496,10 +505,7 @@ semantic_check_main() {
     sync) semantic_sync ;;
     commit) semantic_commit_cmd "$@" ;;
     types) semantic_types_list ;;
-    next) semantic_release_next_cmd "$@" ;;
-    changelog) semantic_release_changelog_cmd "$@" ;;
-    level) semantic_release_level_cmd "$@" ;;
-    init) semantic_check_init ;;
+    init) semantic_check_init "$@" ;;
     config) semantic_config_show ;;
     *)
       echo "git semantic: unknown command '$cmd'" >&2

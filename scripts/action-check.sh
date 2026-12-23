@@ -6,7 +6,8 @@
 # SEMANTIC_GIT_AUTHOR (read by check-message).
 set -euo pipefail
 
-semantic="$(cd "$(dirname "$0")/.." && pwd)/bin/git-semantic"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+semantic="$root/bin/git-semantic"
 
 # "[skip]" anywhere in the pull request title turns the whole check off
 shopt -s nocasematch
@@ -43,7 +44,13 @@ fi
 # The release the pull request calls for, as the "release" output and in the
 # job summary. The title counts too: a squash merge uses it as the message.
 if [ -n "${BASE_REF:-}" ]; then
-  release="$("$semantic" level "origin/${BASE_REF}..${HEAD_SHA:-HEAD}" --subject "${PR_TITLE:-}")"
+  # shellcheck source=../lib/semantic-git.sh
+  . "$root/lib/semantic-git.sh"
+  # shellcheck source=../lib/semantic-check.sh
+  . "$root/lib/semantic-check.sh"
+  # shellcheck source=../lib/semantic-release.sh
+  . "$root/lib/semantic-release.sh"
+  release="$(semantic_release_level "origin/${BASE_REF}..${HEAD_SHA:-HEAD}" "${PR_TITLE:-}")"
   echo "release: $release"
   [ -z "${GITHUB_OUTPUT:-}" ] || echo "release=$release" >>"$GITHUB_OUTPUT"
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then

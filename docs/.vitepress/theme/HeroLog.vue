@@ -23,8 +23,8 @@
 <span class="sha">8b07d44</span> <span class="ok">fix(ABC-123):</span> handle null
 <span class="sha">c41e0f2</span> <span class="ok">feat:</span> dark mode
 
-<span class="dim">$</span> git semantic next
-<span class="ok">1.5.0</span></pre>
+<span class="dim">$</span> npx semantic-release
+<span class="ok">✔</span> Published release <span class="ok">1.5.0</span></pre>
     </div>
   </figure>
 </template>

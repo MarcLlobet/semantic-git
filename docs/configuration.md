@@ -15,8 +15,8 @@ The [starter configuration](starter.md) writes this one:
 {
   "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
   "types": {
-    "feat": { "description": "A new feature", "release": "minor" },
-    "fix": { "description": "A bug fix", "release": "patch" }
+    "feat": { "description": "Features", "release": "minor" },
+    "fix": { "description": "Bug fixes", "release": "patch" }
   },
   "skip": ["dependabot"]
 }
@@ -42,8 +42,8 @@ the type. Its value holds an optional description and an optional release:
 
 ```json
 "types": {
-  "feat": { "description": "A new feature", "release": "minor" },
-  "fix": { "description": "A bug fix", "release": "patch" },
+  "feat": { "description": "Features", "release": "minor" },
+  "fix": { "description": "Bug fixes", "release": "patch" },
   "feed": { "description": "Changes to the content feed" },
   "docs": "Documentation only"
 }
@@ -54,8 +54,8 @@ nothing.
 
 | Key           | Values                                   | Used by                                       |
 | ------------- | ---------------------------------------- | --------------------------------------------- |
-| `description` | Any text                                 | `git semantic types`, `git <type> -h`, the changelog headings |
-| `release`     | `none` (default), `patch`, `minor`, `major` | [`git semantic next`](guide/releases.md), the changelog, the Action's `release` output |
+| `description` | Any text                                 | `git semantic types`, `git <type> -h`, and the [section title](guide/releases.md) in changelogs |
+| `release`     | `none` (default), `patch`, `minor`, `major` | [semantic-release](guide/semantic-release.md), the Action's `release` output |
 
 Some other types teams use: `perf`, `refactor`, `test`, `chore`, `ci`, `security`,
 `hotfix`, `revert`, or the [Keep a Changelog](https://keepachangelog.com/) ones
@@ -67,7 +67,7 @@ That one list is used everywhere:
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | `git semantic check`, the hook, the GitHub Action | `feed: …` passes, anything not listed is rejected.                     |
 | `git semantic setup` (or `sync`)                  | You get a `git feed` command, and **only** commands for listed types.  |
-| `git semantic next`, `changelog`, `level`         | Each commit counts with the release of its type.                       |
+| Release tools ([semantic-release](guide/semantic-release.md)…)    | Each commit counts with the release of its type, in its section.       |
 | Anywhere, no setup                                | `git semantic commit feed "message"` always works.                     |
 
 A type is **one lowercase word** (letters and digits). Release tools such as

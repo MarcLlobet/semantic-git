@@ -46,31 +46,26 @@ Reviewers see whether a change is a fix, a feature or something that breaks.
 
 ## 3. The release writes itself
 
-Each type says which release it calls for, so after merging:
+Each type says which release it calls for, and what its section is called:
 
-```sh
-git semantic next
+```json
+"feat": { "description": "Features", "release": "minor" }
 ```
 
-```text
-1.5.0
-```
-
-```sh
-git semantic changelog
-```
+After merging, your release tool reads that same file.
+[semantic-release](guide/semantic-release.md) publishes 1.5.0, with these notes:
 
 ```md
 ## 1.5.0
 
 ### Features
 
-- add login (ABC-123)
+* add login (ABC-123)
 ```
 
-No one has to decide the version or write the notes. The commits already say it.
-Tools that read Conventional Commits, like semantic-release or release-please, work
-too: every commit is one.
+No one has to decide the version or write the notes, and no one keeps a second list
+of types for the release tool. release-please, commit-and-tag-version and commitlint
+[read it too](guide/releases.md#who-publishes).
 
 ## 4. The ticket shows the work
 

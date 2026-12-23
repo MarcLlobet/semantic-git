@@ -22,11 +22,14 @@ For linting, install [`shellcheck`](https://www.shellcheck.net/) and
 | `bin/git-semantic`      | The one executable. `git <type>` commands are generated.  |
 | `config/default.semantic-git.json` | The shipped config: what `git semantic init` copies. |
 | `schema.json`           | The JSON schema of `.semantic-git.json`, also served with the docs. |
-| `lib/semantic-release.sh` | `next`, `changelog` and `level`: releases from the types. |
+| `lib/semantic-release.sh` | The release a pull request calls for, for the Action's summary. |
+| `lib/config.js`         | Reads `.semantic-git.json` in node: for the integrations and `lib/config-json.js`. |
+| `lib/integrations/`     | What release tools load: semantic-release, commitlint, conventional-changelog, release-please. |
 | `action.yml`            | GitHub Action that runs the checks.                       |
 | `install.sh`            | Installer / uninstaller.                                  |
 | `tests/unit`            | [bats](https://github.com/bats-core/bats-core) unit tests. |
 | `tests/integration`     | Installs the packed npm tarball in a throwaway project.   |
+| `tests/tools`           | End to end with each release tool, installed in its own folder: `scripts/install-tools.sh`, then `npm run test:tools`. |
 | `docs/`                 | The docs site (VitePress). See "Docs" below.              |
 | `scripts/`              | `action-check.sh` (what the Action runs), `add-previews.sh` (PR previews), `size-report.sh` (PR size comment), `build-docs.sh` (the docs site). |
 

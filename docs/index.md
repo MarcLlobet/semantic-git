@@ -31,7 +31,7 @@ features:
     link: /guide/ci
     linkText: Check pull requests
   - title: Releases come out of it
-    details: Each type says if it's a patch, a minor or a major. git semantic next gives the version, git semantic changelog the notes.
+    details: Each type says if it's a patch, a minor or a major. semantic-release, release-please and commitlint read the same file.
     link: /why
     linkText: From commit to release
 ---

@@ -39,12 +39,11 @@ checks every commit against the same list. There are no built-in types: list onl
 
 ```sh
 git feat "add dark mode"          # feat: add dark mode
-git semantic next                 # 1.5.0
 ```
 
 Add `fix`, or a word of your own like `feed`, and you get `git fix` and `git feed`.
-Anything not in the list is stopped, and each type says which release it calls
-for, so the next version and the changelog come out of your commits.
+Anything not in the list is stopped. Each type also says which release it calls
+for, and your release tool (semantic-release, release-please…) reads the same file.
 **[See it step by step](docs/guide/first-commit.md)**, or follow one change
 [from commit to release](docs/why.md).
 
@@ -57,7 +56,7 @@ keep them; semantic-git only carries their keys into your commits.
 | | |
 | --- | --- |
 | 🧩 **Your own types** | The commands come from your list, not from a fixed one: one type, ten, or words of your own. |
-| 🚀 **Releases** | Each type says if it's a patch, a minor or a major: `git semantic next` gives the version and `git semantic changelog` the notes. Every commit is also a valid Conventional Commit, for semantic-release or release-please. |
+| 🚀 **Releases** | Each type says if it's a patch, a minor or a major. [semantic-release](docs/guide/semantic-release.md), [release-please](docs/guide/release-please.md), [commit-and-tag-version](docs/guide/commit-and-tag-version.md) and [commitlint](docs/guide/commitlint.md) read the same file, tested in CI with each of them. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🛡️ **Local and CI in sync** | The commit hook and the CI check read the same committed file. |
@@ -128,8 +127,8 @@ Git Bash. Pinning versions and uninstalling are in the
 {
   "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
   "types": {
-    "feat": { "description": "A new feature", "release": "minor" },
-    "fix": { "description": "A bug fix", "release": "patch" }
+    "feat": { "description": "Features", "release": "minor" },
+    "fix": { "description": "Bug fixes", "release": "patch" }
   },
   "skip": ["dependabot"]
 }

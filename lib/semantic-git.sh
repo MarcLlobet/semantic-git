@@ -39,7 +39,7 @@ semantic_git_json_to_text() {
   if command -v jq >/dev/null 2>&1; then
     jq -r '
       def desc: if type == "string" then . else (.description // "") end;
-      def rel: if type == "object" then (.release // "none") else "none" end;
+      def rel: if type == "object" and ((.release // "") as $r | ["patch", "minor", "major"] | index($r)) then .release else "none" end;
       (.types // {} | to_entries) as $t
       | "[types]", ($t[] | "\(.key)  \(.value | desc)" | sub(" +$"; "")),
         "[release]", ($t[] | "\(.key) = \(.value | rel)"),

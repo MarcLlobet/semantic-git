@@ -29,5 +29,5 @@ steps:
 
 The output is `none`, `patch`, `minor` or `major`.
 
-On `main`, `git semantic next` and `git semantic changelog` give the version and the
-notes to [publish the release](./releases.md#in-a-script).
+It counts each type with its `release`, the same way
+[semantic-release](./semantic-release.md) does when it publishes after the merge.

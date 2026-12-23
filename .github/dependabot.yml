@@ -12,3 +12,11 @@ updates:
       interval: monthly
     commit-message:
       prefix: build
+  # The release tools of the end-to-end tests: each update runs them on the new version
+  - package-ecosystem: npm
+    directories:
+      - /tests/tools/*
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: test

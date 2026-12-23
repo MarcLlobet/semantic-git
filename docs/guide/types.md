@@ -11,8 +11,8 @@ allows two:
 {
   "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
   "types": {
-    "feat": { "description": "A new feature", "release": "minor" },
-    "fix": { "description": "A bug fix", "release": "patch" }
+    "feat": { "description": "Features", "release": "minor" },
+    "fix": { "description": "Bug fixes", "release": "patch" }
   },
   "skip": ["dependabot"]
 }
@@ -50,8 +50,8 @@ git semantic types
 ```
 
 ```text
-feat         A new feature
-fix          A bug fix
+feat         Features
+fix          Bug fixes
 docs         Documentation only
 ```
 

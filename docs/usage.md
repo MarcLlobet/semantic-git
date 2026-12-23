@@ -73,10 +73,7 @@ More, step by step, in the [guide](guide/first-commit.md).
 | `git semantic check-message <f>` | Checks a message file. The hook uses this.                     |
 | `git semantic hooks install`     | Installs only the `commit-msg` hook.                           |
 | `git semantic types`             | Lists the allowed types and their descriptions.                |
-| `git semantic next [<range>]`    | The [next version](guide/releases.md), from the release of each type. |
-| `git semantic changelog [<range>]` | The [changelog](guide/changelog.md) of those commits, in Markdown. |
-| `git semantic level [<range>]`   | The release they call for: `none`, `patch`, `minor` or `major`. |
-| `git semantic init`              | The [starter configuration](starter.md): `.semantic-git.json`, the `prepare` script and setup. |
+| `git semantic init [angular]`    | The [starter configuration](starter.md): `.semantic-git.json` (`feat` and `fix`, or the 11 Angular types), the `prepare` script and setup. |
 | `git semantic config`            | Shows what's actually in effect.                               |
 
 ### How the commands get generated

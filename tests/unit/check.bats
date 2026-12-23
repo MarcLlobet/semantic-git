@@ -614,3 +614,21 @@ write_config() { printf '%s\n' "$@" >.semantic-git; }
     [ "$status" -eq 0 ]
   done
 }
+
+@test "init angular writes the 11 types of the Angular convention" {
+  rm -f .semantic-git .semantic-git.json
+  run git semantic init angular
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"11 types of the Angular convention"* ]] || false
+  cmp "$REPO_ROOT/config/angular.semantic-git.json" .semantic-git.json
+  [ "$(jq -r '.types | keys_unsorted | join(" ")' .semantic-git.json)" = "feat fix perf refactor docs style test build ci chore revert" ]
+  node "$REPO_ROOT/tests/validate-config.js" .semantic-git.json
+}
+
+@test "init with an unknown starter says which ones exist" {
+  rm -f .semantic-git .semantic-git.json
+  run git semantic init nope
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"use angular"* ]] || false
+  [ ! -e .semantic-git.json ]
+}

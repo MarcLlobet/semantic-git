@@ -49,6 +49,21 @@ jobs:
           args: --offline --include-fragments --no-progress README.md CHANGELOG.md CONTRIBUTING.md docs/*.md
           fail: true
 
+  tools:
+    name: Release tools (end to end)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/tools/*/package-lock.json
+      - run: npm ci
+      - run: scripts/install-tools.sh
+      - run: npm run test:tools -- --print-output-on-failure
 
   # Informational (not in "CI OK"): comments the npm package size on pull requests.
   size:
@@ -86,7 +101,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [lint, test, docs]
+    needs: [lint, test, docs, tools]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any required job failed

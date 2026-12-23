@@ -12,18 +12,25 @@ adheres to [Semantic Versioning](https://semver.org/).
   editors suggest types and values and flag mistakes. It's read with jq or node.
   `git semantic init` converts a `.semantic-git` text file; until then, it still
   works.
+- The starter's descriptions are section titles (`Features`, `Bug fixes`), since
+  changelogs use them as headings.
 
 ### Added
 
-- **Releases from your types.** Each type can say which release it calls for:
-  `"release": "none" | "patch" | "minor" | "major"`. A breaking change is major.
-  - `git semantic next`: the next version, from the commits since the latest tag.
-  - `git semantic changelog`: those commits in Markdown, grouped by type.
-  - `git semantic level`: the release they call for.
-  - The GitHub Action says which release a pull request calls for, in the summary
-    and as its `release` output.
-- Docs: *From commit to release*, and three guide pages on releases.
-
+- **Each type can say which release it calls for:** `"release": "none" | "patch" |
+  "minor" | "major"`. A breaking change is major.
+- **Release tools read the same file**, each tested in CI with the real tool:
+  - semantic-release: `{ "extends": "semantic-git/semantic-release" }` gives it the
+    release of each type and the sections of the notes.
+  - release-please: `lib/integrations/release-please.js` writes its
+    `changelog-sections`.
+  - commit-and-tag-version: `require("semantic-git/conventional-changelog")` gives it
+    the sections of the changelog.
+  - commitlint: `require("semantic-git/commitlint")` checks against your types.
+- The GitHub Action says which release a pull request calls for, in the summary and
+  as its `release` output.
+- `git semantic init angular` starts with the 11 types of the Angular convention.
+- Docs: *From commit to release*, and a guide page per release tool.
 
 ### Changed
 

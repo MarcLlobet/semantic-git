@@ -8,8 +8,8 @@ A type doesn't have to be one of the usual ones. Any word works:
 
 ```json
 "types": {
-  "feat": { "description": "A new feature" },
-  "fix": { "description": "A bug fix" },
+  "feat": { "description": "Features" },
+  "fix": { "description": "Bug fixes" },
   "feed": { "description": "Changes to the content feed" }
 }
 ```

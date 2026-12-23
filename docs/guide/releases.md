@@ -4,56 +4,43 @@ title: Which release
 
 # Which release
 
-Each type says which release its commits call for. The starter already has two:
+Each type says which release its commits call for, and what its section of the
+changelog is called:
 
 ```json
-"feat": { "description": "A new feature", "release": "minor" },
-"fix": { "description": "A bug fix", "release": "patch" }
+"feat": { "description": "Features", "release": "minor" },
+"fix": { "description": "Bug fixes", "release": "patch" },
+"docs": { "description": "Documentation" }
 ```
 
-Ask for the next version:
+| `release`         | A commit of this type…                   | From 1.4.2 |
+| ----------------- | ---------------------------------------- | ---------- |
+| `none` (default)  | doesn't make a release                   | —          |
+| `patch`           | makes a patch release                    | 1.4.3      |
+| `minor`           | makes a minor release                    | 1.5.0      |
+| `major`           | makes a major release                    | 2.0.0      |
 
-```sh
-git semantic next
-```
+The highest one among the commits wins. A breaking change is always major, whatever
+its type: `feat!: …`, or a `BREAKING CHANGE:` footer.
 
-```text
-1.5.0
-minor release, from v1.4.2:
-  minor  feat       1 commit(s)
-  patch  fix        1 commit(s)
-  none   docs       1 commit(s)
-```
+## Who publishes
 
-It looks at the commits since your latest tag, `v1.4.2`, and takes the highest
-release among them: one `feat` makes it minor.
+semantic-git doesn't publish releases: tools that do it well already exist. They
+read the same `.semantic-git.json`, so your types, their releases and their sections
+are written once:
 
-| `release` | From 1.4.2 | For                                   |
-| --------- | ---------- | ------------------------------------- |
-| `none`    | no release | documentation, tests, maintenance     |
-| `patch`   | 1.4.3      | bug fixes                             |
-| `minor`   | 1.5.0      | new features                          |
-| `major`   | 2.0.0      | changes that break what exists        |
+| Tool | What it takes from your types | Set up |
+| --- | --- | --- |
+| [semantic-release](./semantic-release.md) | The release of each type, and the sections of the notes | One line |
+| [release-please](./release-please.md) | The sections of the changelog | One command |
+| [commit-and-tag-version](./commit-and-tag-version.md) | The sections of the changelog | One line |
+| [commitlint](./commitlint.md) | The list of types, to check messages | One line |
 
-A type without `release` calls for none.
+Only semantic-release can give each type its own release. release-please and
+commit-and-tag-version have fixed rules: `feat` is minor, a breaking change is major,
+and every other type is patch.
 
-## Breaking changes
+Each of these is tested in semantic-git's CI with the real tool, on a real
+repository.
 
-A `!` after the type makes any commit major:
-
-```sh
-git commit -m "feat!: drop node 16"
-git semantic next   # 2.0.0
-```
-
-So does a `BREAKING CHANGE:` line in the commit's body.
-
-## In a script
-
-The version goes to the standard output, and the reasons to the standard error. When
-nothing calls for a release, the output is empty:
-
-```sh
-version="$(git semantic next)"
-[ -n "$version" ] && npm version "$version"
-```
+Next: [semantic-release](./semantic-release.md).

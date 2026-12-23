@@ -32,6 +32,31 @@ It does three things:
 
 Commit `.semantic-git.json` and `package.json`, and you're done.
 
+## With the usual types
+
+To start from the 11 types of the Angular convention, the ones commitlint's
+config-conventional allows, name them:
+
+```sh
+npx git-semantic init angular
+```
+
+```text
+✔ created .semantic-git.json with the 11 types of the Angular convention: edit "types" to choose yours
+```
+
+They're all written in the file, where you can change or remove any of them:
+
+```json
+"feat": { "description": "Features", "release": "minor" },
+"fix": { "description": "Bug fixes", "release": "patch" },
+"perf": { "description": "Performance", "release": "patch" },
+"refactor": { "description": "Refactoring", "release": "none" },
+"docs": { "description": "Documentation", "release": "none" },
+```
+
+…and `style`, `test`, `build`, `ci`, `chore` and `revert`, with no release.
+
 ## Run it again
 
 It's safe: an existing `.semantic-git.json` is kept as it is, and the `prepare` script

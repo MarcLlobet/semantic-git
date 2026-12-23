@@ -74,11 +74,14 @@ export default withMermaid(
           ],
         },
         {
-          text: "Releases",
+          text: "Releases and tools",
           items: [
             { text: "14. Which release", link: "/guide/releases" },
-            { text: "15. The changelog", link: "/guide/changelog" },
-            { text: "16. Releases in pull requests", link: "/guide/release-in-ci" },
+            { text: "15. semantic-release", link: "/guide/semantic-release" },
+            { text: "16. release-please", link: "/guide/release-please" },
+            { text: "17. commit-and-tag-version", link: "/guide/commit-and-tag-version" },
+            { text: "18. commitlint", link: "/guide/commitlint" },
+            { text: "19. Releases in pull requests", link: "/guide/release-in-ci" },
           ],
         },
         {
