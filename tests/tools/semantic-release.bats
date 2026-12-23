@@ -17,8 +17,12 @@ module.exports = {
 JS
 }
 
+# sr: semantic-release in a clean environment. In GitHub Actions it would read the
+# branch of the CI run (refs/pull/N/merge) instead of the test repository's main.
+sr() { env -i PATH="$PATH" HOME="$HOME" "$BIN/semantic-release" "$@"; }
+
 # release: the output of a dry run, which decides but publishes nothing
-release() { "$BIN/semantic-release" --dry-run --no-ci 2>&1; }
+release() { sr --dry-run --no-ci 2>&1; }
 
 next_version() { release | sed -n 's/.*The next release version is \([0-9.]*\).*/\1/p'; }
 
@@ -65,7 +69,7 @@ next_version() { release | sed -n 's/.*The next release version is \([0-9.]*\).*
   c "docs: explain install"
   push
   # the notes come after this line of the log
-  run bash -c "\"$BIN/semantic-release\" --dry-run --no-ci 2>&1 | sed -n '/Release note for version/,\$p'"
+  run bash -c "env -i PATH=\"\$PATH\" HOME=\"\$HOME\" \"$BIN/semantic-release\" --dry-run --no-ci 2>&1 | sed -n '/Release note for version/,\$p'"
   [[ "$output" == *"Release note for version 1.5.0"* ]] || false
   [[ "$output" == *"### Features"* ]] || false
   [[ "$output" == *"dark mode"* ]] || false
