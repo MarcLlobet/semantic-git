@@ -1,10 +1,11 @@
 # Changelog
 
-All notable changes are documented here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
-adheres to [Semantic Versioning](https://semver.org/).
+**From the release after 0.1.0, the notes are in
+[GitHub Releases](https://github.com/MarcLlobet/semantic-git/releases)**: semantic-release
+writes them from the pull request titles, with this repository's own types. This file
+keeps what came before.
 
-## Unreleased
+## Since 0.1.0
 
 ### Changed
 
@@ -31,6 +32,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   as its `release` output.
 - `git semantic init angular` starts with the 11 types of the Angular convention.
 - Docs: *From commit to release*, and a guide page per release tool.
+- `git semantic <type>` commits like `git <type>`: for a type that clashes with git
+  (`git semantic merge`), or before `setup` has run.
 
 ### Changed
 

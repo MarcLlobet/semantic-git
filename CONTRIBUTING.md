@@ -57,9 +57,11 @@ the Actions tab (`.github/workflows/windows.yml`), because there they take minut
 
 - Use a [Conventional Commits](https://www.conventionalcommits.org/) **PR title**
   (e.g. `feat: add git docs`). Commits and title are checked by semantic-git
-  itself (`.github/workflows/semantic.yml`, with this repository's `.semantic-git`). We squash-merge, so
-  the PR title is what lands on `main`.
-- Add or update tests, and a line under **Unreleased** in `CHANGELOG.md`.
+  itself (`.github/workflows/semantic.yml`, with this repository's `.semantic-git.json`).
+  We squash-merge, so the PR title is what lands on `main`, and what decides the
+  release: `feat` is a minor, `fix` and `perf` a patch, a `!` a major. The title is
+  also the line in the release notes, so write it for the people who use semantic-git.
+- Add or update tests.
 - The `CI OK` check must pass. A comment shows how the pull request changes the
   npm package size (it should stay tiny, with zero runtime dependencies).
 
@@ -90,14 +92,23 @@ Two workflows split the work, the same way as in
   `/PR-<number>/` (`scripts/add-previews.sh`), and comments the link. Previews
   only exist for branches in this repository, and vanish when the PR closes.
 
-## Releasing (maintainers)
+## Releasing
 
-1. Move the Unreleased notes in `CHANGELOG.md` under a new version heading and
-   bump `version` in `package.json`, the only place the version lives.
-2. Merge, then tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. The **Release** workflow runs CI, checks the tag matches `package.json`,
-   creates the GitHub Release, moves the `v0`-style major tag and publishes to
-   npm. When it finishes, **Pages** deploys the docs of that release.
+Nobody releases by hand: semantic-git releases itself with its own
+[semantic-release integration](docs/guide/semantic-release.md). On every push to
+`main`, the **Release** workflow runs CI, then `scripts/release.sh`:
+
+1. semantic-release reads the commits since the latest `vX.Y.Z` tag, with the types
+   of `.semantic-git.json` (`.releaserc.js`). Only `docs:` or `ci:` commits: no
+   release.
+2. Otherwise it tags, writes the GitHub Release with the notes, and publishes to
+   npm with that version. `version` in `package.json` stays `0.0.0-development`: the
+   tags hold the version.
+3. The major tag (`v1`) moves to the new release, for the GitHub Action.
+
+When it finishes, **Pages** deploys the docs of that release. It runs the
+semantic-release of `tests/tools/semantic-release`, the version the end-to-end tests
+check.
 
 ### One-time setup
 

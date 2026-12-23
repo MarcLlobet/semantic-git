@@ -1,59 +1,41 @@
 name: Release
 
+# On every push to main, semantic-release decides with semantic-git's own types
+# whether there's a release: if there is, it tags, writes the GitHub Release and
+# publishes to npm. Pages (pages.yml) deploys the docs after this run.
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
-# Order: CI -> GitHub Release -> npm. Pages (pages.yml) deploys the docs after this run.
+# One release at a time, in order: none is cancelled halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
 
   release:
-    name: GitHub Release
+    name: Release
     needs: ci
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Tag must match package.json
-        run: |
-          version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -n 1)"
-          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != package.json ${version}"; exit 1; }
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-      - name: "Move the major version tag (for the GitHub Action, e.g. v0)"
-        run: |
-          major="${GITHUB_REF_NAME%%.*}"
-          git tag -f "$major" "$GITHUB_REF_NAME"
-          git push -f origin "refs/tags/$major"
-
-  npm:
-    name: Publish to npm
-    needs: release
-    runs-on: ubuntu-latest
-    # Trusted publishing (OIDC): no token. Configure it on npmjs.com for
+    # Trusted publishing (OIDC): no npm token. Configure it on npmjs.com for
     # MarcLlobet/semantic-git, workflow "release.yml", no environment.
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
-      - name: Use npm with trusted publishing support (>= 11.5.1)
-        run: npm install -g npm@latest
-      - name: Publish
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          if npm view "semantic-git@${version}" version >/dev/null 2>&1; then
-            echo "semantic-git@${version} is already on npm, skipping."
-          else
-            npm publish --access public
-          fi
+      - run: scripts/release.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
