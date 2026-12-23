@@ -126,6 +126,10 @@
   font-size: 0.9em;
 }
 .vp-doc table { display: table; width: 100%; }
+/* On a phone, a wide table scrolls inside itself instead of widening the page. */
+@media (max-width: 767px) {
+  .vp-doc table { display: block; overflow-x: auto; }
+}
 
 /* What a command prints (```text blocks): set apart from the commands themselves. */
 .vp-doc div.language-text {
