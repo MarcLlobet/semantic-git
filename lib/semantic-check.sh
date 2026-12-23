@@ -17,7 +17,9 @@ Commands:
   check [<range>]         Check commit subjects in a range (default: commits not
                           yet pushed, or the last commit when there is no upstream).
   check-message <file>    Check the message in <file> (used by the commit-msg hook).
-  commit <type> [args]    Commit with any allowed type, e.g. git semantic commit feed.
+  <type> [args]           Commit with any allowed type, as git <type> does: for a
+                          type that clashes with git (merge), or before setup.
+  commit <type> [args]    The same, for a type named like a command above.
   types                   List the allowed types and their descriptions.
   hooks install [--force] Install only the commit-msg hook.
   hooks uninstall         Remove the hook installed by semantic-git.
@@ -286,6 +288,17 @@ semantic_write_command() {
   chmod +x "$file"
 }
 
+# What follows "git semantic" to commit with a type: the type itself, or
+# "commit <type>" when it's named like one of git semantic's own commands.
+semantic_type_command() {
+  case "$1" in
+    setup | sync | check | check-message | commit | types | hooks | init | config | next | changelog | level | help)
+      echo "commit $1"
+      ;;
+    *) echo "$1" ;;
+  esac
+}
+
 semantic_sync() {
   local dir allowed builtin_cmds stale name type current desired existed f
   dir="$(semantic_commands_dir)"
@@ -315,7 +328,7 @@ semantic_sync() {
     [ -n "$type" ] || continue
     # git's own commands win over aliases, so a short command is impossible
     if [ "$type" = semantic ] || printf '%s\n' "$builtin_cmds" | grep -qx -- "$type"; then
-      echo "! skipped \"$type\": git already has a '$type' command; use: git semantic commit $type" >&2
+      echo "! skipped \"$type\": git already has a '$type' command; use: git semantic $(semantic_type_command "$type")" >&2
       continue
     fi
     current="$(git config --local --get "alias.$type" 2>/dev/null || true)"
@@ -508,6 +521,12 @@ semantic_check_main() {
     init) semantic_check_init "$@" ;;
     config) semantic_config_show ;;
     *)
+      # git semantic <type>: the same as git <type>, for a type whose command
+      # can't exist (git has its own "merge"), or before setup has run.
+      if semantic_git_types | grep -qx -- "$cmd"; then
+        semantic_git_main "$cmd" "$@"
+        return
+      fi
       echo "git semantic: unknown command '$cmd'" >&2
       semantic_check_usage >&2
       return 2
