@@ -35,8 +35,8 @@ ones git writes itself: merges, reverts, and `fixup!` and `squash!` commits.
 
 With no types, nothing passes:
 
-```ini
-[types]
+```json
+{ "types": {} }
 ```
 
 ```text

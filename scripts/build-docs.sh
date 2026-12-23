@@ -22,6 +22,8 @@ version="${4:-$(node -p "require('./$source_dir/package.json').version")}"
 (
   cd "$source_dir"
   npm ci --no-audit --no-fund --loglevel=error
+  # The schema that .semantic-git.json files point at, served with the docs.
+  [ ! -f schema.json ] || cp schema.json docs/public/schema.json
   DOCS_BASE="$base" DOCS_VERSION="$version" npx vitepress build docs
 )
 rm -rf "$out"

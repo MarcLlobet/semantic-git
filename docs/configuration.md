@@ -4,123 +4,135 @@ title: Configuration
 
 # Configuration
 
-Everything lives in one plain-text file at the root of your repo, `.semantic-git`.
-Commit it, so the whole team (and CI) shares the same rules. semantic-git has no
-types of its own: **what the file lists is all there is**. Without the file, or
-with an empty list, there are no commands and no commit passes.
+Everything lives in one file at the root of your repo, `.semantic-git.json`. Commit
+it, so the whole team and CI share the same rules. semantic-git has no types of its
+own: **what the file lists is all there is**. Without the file, or with an empty
+list, there are no commands and no commit passes.
 
-Start with the [starter configuration](starter.md):
+The [starter configuration](starter.md) writes this one:
 
-```sh
-npx git-semantic init
+```json
+{
+  "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
+  "types": {
+    "feat": { "description": "A new feature", "release": "minor" },
+    "fix": { "description": "A bug fix", "release": "patch" }
+  },
+  "skip": ["dependabot"]
+}
 ```
 
-It allows `feat` and `fix`, and lists the types teams often use as comments. Remove
-the `#` to switch one on, or write your own:
+The `$schema` line gives you completion and checks in your editor: it suggests the
+types teams often use, lists the possible values of `release`, and underlines what
+doesn't fit. The same [schema](https://marcllobet.github.io/semantic-git/schema.json)
+can validate the file in CI.
 
-```ini
-[types]
-# The commit types you allow: a name, then a description. Only these pass,
-# and each one gives you a command: "feat" is `git feat`.
-# Add, edit or delete lines, then run `git semantic setup`.
-feat      A new feature
-fix       A bug fix
+| Key                | What it holds                                                   |
+| ------------------ | --------------------------------------------------------------- |
+| `types`            | The commit types you allow, each with its description and release |
+| `skip`             | The bots whose commits aren't checked                           |
+| `ticket.required`  | Whether every commit must name a ticket                         |
 
-# More that teams often use. Remove the # to allow one, or write your own.
-# perf      A performance improvement
-# refactor  A change that neither fixes a bug nor adds a feature
-# docs      Documentation only
-# style     Formatting, with no change in behavior
-# test      Adding or fixing tests
-# build     Build system or dependency changes
-# ci        CI configuration
-# chore     Maintenance that changes neither source nor tests
+`git semantic config` shows what ends up in effect.
 
-[skip]
-# Bots that write their own commit messages. Their commits are not checked.
-dependabot
+## `types`
+
+The commit types you allow. **What you list is exactly what is allowed.** The key is
+the type. Its value holds an optional description and an optional release:
+
+```json
+"types": {
+  "feat": { "description": "A new feature", "release": "minor" },
+  "fix": { "description": "A bug fix", "release": "patch" },
+  "feed": { "description": "Changes to the content feed" },
+  "docs": "Documentation only"
+}
 ```
 
-## The file format
+A plain string is a description with no release. One type is enough, and `{}` allows
+nothing.
 
-- `[sections]`, then a plain list, one entry per line.
-- `#` starts a comment, on its own line or after a space at the end of a line.
-- Everything is plain text. There are no patterns to write.
-- Section names aren't case-sensitive. Every section is optional, and `git semantic
-  config` shows what ends up in effect.
+| Key           | Values                                   | Used by                                       |
+| ------------- | ---------------------------------------- | --------------------------------------------- |
+| `description` | Any text                                 | `git semantic types`, `git <type> -h`, the changelog headings |
+| `release`     | `none` (default), `patch`, `minor`, `major` | [`git semantic next`](guide/releases.md), the changelog, the Action's `release` output |
 
-## `[types]`
-
-The commit types you allow. **What you list is exactly what is allowed.** Each line
-is a name, then an optional description:
-
-```ini
-[types]
-feat      A new feature
-fix       A bug fix
-feed      Changes to the content feed
-```
-
-One type is enough. An empty `[types]`, or none at all, allows nothing: there are
-no commands, and every commit is stopped until you list one.
-
-Some other types teams use: `security`, `hotfix`, `revert`, `wip`, `i18n`, or the
-[Keep a Changelog](https://keepachangelog.com/) ones (`added`, `changed`,
-`deprecated`, `removed`, `fixed`).
+Some other types teams use: `perf`, `refactor`, `test`, `chore`, `ci`, `security`,
+`hotfix`, `revert`, or the [Keep a Changelog](https://keepachangelog.com/) ones
+(`added`, `changed`, `deprecated`, `removed`, `fixed`).
 
 That one list is used everywhere:
 
 | Where                                             | What happens                                                           |
 | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | `git semantic check`, the hook, the GitHub Action | `feed: …` passes, anything not listed is rejected.                     |
-| `git semantic setup` (or `sync`)                  | You get a `git feed` command, with the description in `git feed -h`, and **only** commands for listed types. |
-| `git semantic types`                              | Lists every allowed type and its description.                          |
+| `git semantic setup` (or `sync`)                  | You get a `git feed` command, and **only** commands for listed types.  |
+| `git semantic next`, `changelog`, `level`         | Each commit counts with the release of its type.                       |
 | Anywhere, no setup                                | `git semantic commit feed "message"` always works.                     |
 
 A type is **one lowercase word** (letters and digits). Release tools such as
 commitlint and semantic-release parse the type that way, so `build-docs` or
 `Build Docs` is ignored with a warning. For "build docs" write `build(docs): …`,
-or pick a one-word type of your own. A type can't be named like a git command
-(`merge`, `log`, …), because git always runs its own command first. It stays
-allowed, and you commit with `git semantic commit merge`.
+or pick a one-word type of your own.
+
+A type can't take over a git command. Git always runs its own `merge`, `log` or
+`checkout` first, so semantic-git makes no `git merge` command for a `merge` type:
+it warns you, the type stays allowed, and you commit with
+`git semantic commit merge`. Your own git aliases are never overwritten either.
 
 The commands are generated into `.git/semantic-git/bin`, local to your clone and
 never committed (see [how they get generated](usage.md#how-the-commands-get-generated)).
-Run `git semantic setup` after changing the list; put it in your `prepare` script so
-it runs on every `npm install`. A type you drop loses its command. Your own aliases
-are never overwritten. CI doesn't need the commands: the checks read the file
-directly.
+Run `git semantic setup` after changing the list. CI doesn't need the commands: the
+checks read the file directly.
 
-## `[skip]`
+## `skip`
 
-Bots write their own commit messages, so their commits aren't checked. List them,
-one per line (`git semantic init` lists dependabot):
+Bots write their own commit messages, so their commits aren't checked:
 
-```ini
-[skip]
-dependabot
-renovate
+```json
+"skip": ["dependabot", "renovate"]
 ```
 
 An entry matches the start of the commit author's name (`dependabot` covers
 `dependabot[bot]`), or the start of the message, for tools that commit as you. In the
 GitHub Action, the pull request's author counts for its title too.
 
-`[skip]` is optional: leave it empty or delete it, and nobody is skipped. To skip a
-single pull request, put [`[skip]` in its title](guide/ci.md#skip-one-pull-request). Merge commits, reverts and `fixup!` / `squash!` commits made by
-git itself always pass, so you don't list them.
+`skip` is optional: leave it out, and nobody is skipped. To skip a single pull
+request, put [`[skip]` in its title](guide/ci.md#skip-one-pull-request). Merge
+commits, reverts and `fixup!` / `squash!` commits made by git itself always pass, so
+you don't list them.
 
-## Tickets
+## `ticket`
 
 There is nothing to configure. When a branch starts with a ticket key such as
 `ABC-123` (Jira and Linear style), `git <type>` copies it into the commit:
 `fix(ABC-123): …`. On any other branch you get `fix: …`. Branch names are only read,
 never checked.
 
-If your team wants every commit to carry a ticket, add this to the file. Commits
-without one are then rejected:
+If your team wants every commit to carry a ticket, commits without one are rejected
+with:
+
+```json
+"ticket": { "required": true }
+```
+
+## Reading the file
+
+semantic-git reads the JSON with `jq` or, without it, with `node`. One of the two is
+needed. It keeps what it read in `.git/semantic-git`, so it reads the file again only
+when it changes.
+
+## The text format of earlier versions
+
+Before 0.2, the config was a text file named `.semantic-git`:
 
 ```ini
-[ticket]
-required = true
+[types]
+feat      A new feature
+fix       A bug fix
+[skip]
+dependabot
 ```
+
+It still works when there's no `.semantic-git.json`. `git semantic init` converts it,
+keeping the types, their descriptions, `skip` and `ticket`, and deletes it.

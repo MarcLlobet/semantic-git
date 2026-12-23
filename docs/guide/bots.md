@@ -5,12 +5,10 @@ title: Skip bots
 # Skip bots
 
 Bots like Dependabot write their own commit messages, which don't follow your list.
-List them under `[skip]`, and their commits aren't checked:
+List them under `skip`, and their commits aren't checked:
 
-```ini
-[skip]
-dependabot
-renovate
+```json
+"skip": ["dependabot", "renovate"]
 ```
 
 The starter already lists `dependabot`.

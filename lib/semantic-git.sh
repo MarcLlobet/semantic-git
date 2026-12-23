@@ -10,17 +10,76 @@ semantic_git_version() {
 }
 
 # The template that ships with the package. `git semantic init` copies it, and
-# nothing else reads it: a repository allows exactly the types its own
-# .semantic-git lists, and with none, no commit passes.
+# nothing else reads it: a repository allows exactly the types its own config
+# lists, and with none, no commit passes.
 # shellcheck disable=SC2034 # read by semantic-check.sh
-SEMANTIC_GIT_DEFAULT_CONFIG="$SEMANTIC_GIT_ROOT/config/default.semantic-git"
+SEMANTIC_GIT_DEFAULT_CONFIG="$SEMANTIC_GIT_ROOT/config/default.semantic-git.json"
 
-# Prints the path of the repository's .semantic-git config file, if present.
+# The config file, which `git semantic init` writes. The text format of the first
+# versions, .semantic-git, is still read when there is no JSON file.
+SEMANTIC_GIT_CONFIG_NAME=".semantic-git.json"
+# shellcheck disable=SC2034 # read by semantic-check.sh
+SEMANTIC_GIT_SCHEMA_URL="https://marcllobet.github.io/semantic-git/schema.json"
+
+# Prints the path of the repository's config file, if there is one.
 semantic_git_config_file() {
   local root
   root="$(git rev-parse --show-toplevel 2>/dev/null)" || return 0
-  [ -f "$root/.semantic-git" ] && printf '%s\n' "$root/.semantic-git"
+  if [ -f "$root/$SEMANTIC_GIT_CONFIG_NAME" ]; then
+    printf '%s\n' "$root/$SEMANTIC_GIT_CONFIG_NAME"
+  elif [ -f "$root/.semantic-git" ]; then
+    printf '%s\n' "$root/.semantic-git"
+  fi
   return 0
+}
+
+# semantic_git_json_to_text <file>: the JSON config in the text format below, with
+# jq (fast), else node. Without either, it says what to install.
+semantic_git_json_to_text() {
+  if command -v jq >/dev/null 2>&1; then
+    jq -r '
+      def desc: if type == "string" then . else (.description // "") end;
+      def rel: if type == "object" then (.release // "none") else "none" end;
+      (.types // {} | to_entries) as $t
+      | "[types]", ($t[] | "\(.key)  \(.value | desc)" | sub(" +$"; "")),
+        "[release]", ($t[] | "\(.key) = \(.value | rel)"),
+        "[skip]", ((.skip // [])[]),
+        "[ticket]", (if .ticket.required == true then "required = true" else empty end)
+    ' "$1" 2>/dev/null || {
+      echo "✖ $1 is not valid JSON" >&2
+      return 1
+    }
+  elif command -v node >/dev/null 2>&1; then
+    node "$SEMANTIC_GIT_ROOT/lib/config-json.js" "$1"
+  else
+    echo "✖ reading $1 needs jq or node: install one of them" >&2
+    return 1
+  fi
+}
+
+# semantic_git_text_of <file>: a config file in the text format. A JSON file is
+# converted once and kept in .git/semantic-git until it changes.
+semantic_git_text_of() {
+  case "$1" in
+    *.json) ;;
+    *)
+      cat "$1"
+      return 0
+      ;;
+  esac
+  local cache sum
+  sum="$(cksum <"$1")"
+  cache="$(git rev-parse --git-dir 2>/dev/null)/semantic-git/config.cache"
+  if [ -f "$cache" ] && [ "$(head -n 1 "$cache")" = "# $sum" ]; then
+    tail -n +2 "$cache"
+    return 0
+  fi
+  local text
+  text="$(semantic_git_json_to_text "$1")" || return 0
+  if mkdir -p "${cache%/*}" 2>/dev/null; then
+    printf '# %s\n%s\n' "$sum" "$text" >"$cache" 2>/dev/null || true
+  fi
+  printf '%s\n' "$text"
 }
 
 # --- reading .semantic-git ---------------------------------------------------
@@ -32,7 +91,7 @@ semantic_git_config_file() {
 # trimmed and without comments.
 semantic_git_section_of() {
   [ -f "$1" ] || return 0
-  awk -v want="$2" '
+  semantic_git_text_of "$1" | awk -v want="$2" '
     { sub(/\r$/, "") }
     /^[[:space:]]*(#|$)/ { next }
     /^[[:space:]]*\[.*\][[:space:]]*(#.*)?$/ {
@@ -49,10 +108,10 @@ semantic_git_section_of() {
       sub(/[[:space:]]+$/, "", line)
       if (line != "") print line
     }
-  ' "$1"
+  '
 }
 
-# semantic_git_section <name>: a section of the repository's .semantic-git. A
+# semantic_git_section <name>: a section of the repository's config. A
 # section that is missing or empty has nothing in it: there are no defaults.
 semantic_git_section() {
   semantic_git_section_of "$(semantic_git_config_file)" "$1"
@@ -130,7 +189,7 @@ Any other option starting with "-" is passed to 'git commit'
 (for example: git ${type} -a "message", git ${type} --amend).
 
 Configuration (see 'git semantic init'):
-  .semantic-git   The commit types you allow and the bots to skip.
+  .semantic-git.json   The commit types you allow and the bots to skip.
 USAGE
 }
 
@@ -209,7 +268,7 @@ semantic_git_main() {
   if semantic_git_config_true ticket.required false &&
     [ -z "$(semantic_git_ticket "$(semantic_git_branch)")" ]; then
     echo "git ${type}: ticket.required is set but the current branch has no ticket" >&2
-    echo "  rename the branch (e.g. ABC-123/short-description) or relax .semantic-git" >&2
+    echo "  rename the branch (e.g. ABC-123/short-description) or relax .semantic-git.json" >&2
     return 1
   fi
 

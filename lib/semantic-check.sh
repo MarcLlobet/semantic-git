@@ -11,7 +11,7 @@ Usage: git semantic <command> [options]
 
 Commands:
   setup                   Install the commit-msg hook and generate a "git <type>"
-                          command for every type in .semantic-git. Run it from your
+                          command for every type in .semantic-git.json. Run it from your
                           "prepare" script.
   sync                    Only generate the "git <type>" commands.
   check [<range>]         Check commit subjects in a range (default: commits not
@@ -19,10 +19,14 @@ Commands:
   check-message <file>    Check the message in <file> (used by the commit-msg hook).
   commit <type> [args]    Commit with any allowed type, e.g. git semantic commit feed.
   types                   List the allowed types and their descriptions.
+  next [<range>]          The next version, from the release of each type (default:
+                          the commits since the latest vX.Y.Z tag).
+  changelog [<range>]     Those commits in Markdown, grouped by type.
+  level [<range>]         The release they call for: none, patch, minor or major.
   hooks install [--force] Install only the commit-msg hook.
   hooks uninstall         Remove the hook installed by semantic-git.
   hooks status            Show whether the hook is installed.
-  init                    Create a documented .semantic-git file in the repository.
+  init                    The starter configuration: .semantic-git.json, prepare, setup.
   config                  Show the effective configuration.
 
 Options:
@@ -30,7 +34,7 @@ Options:
   --version               Show the semantic-git version.
 
 Checks exit with status 1 when something does not conform, so they can be used
-in CI. Configuration lives in .semantic-git.
+in CI. Configuration lives in .semantic-git.json.
 USAGE
 }
 
@@ -87,7 +91,7 @@ semantic_check_subject() {
   types="$(semantic_git_types | paste -sd'|' -)"
   if [ -z "$types" ]; then
     semantic_check_fail "No commit types are allowed yet: \"$subject\"" \
-      "list the ones you want in the [types] section of .semantic-git" \
+      "list the ones you want under \"types\" in .semantic-git.json" \
       "git semantic init writes one with feat and fix"
     return 1
   fi
@@ -226,7 +230,7 @@ semantic_types_list() {
   local t
   semantic_warn_invalid_types
   if [ -z "$(semantic_git_types)" ]; then
-    echo "No types in .semantic-git yet: list them under [types]." >&2
+    echo "No types in .semantic-git.json yet: list them under \"types\"." >&2
     return 0
   fi
   while IFS= read -r t; do
@@ -332,7 +336,7 @@ semantic_sync() {
     fi
     [ "$existed" -eq 1 ] || echo "+ added: git $type"
   done <<<"$allowed"
-  [ -n "$allowed" ] || echo "i no types in .semantic-git: no git <type> commands"
+  [ -n "$allowed" ] || echo "i no types in .semantic-git.json: no git <type> commands"
   semantic_alias_self
   return 0
 }
@@ -340,7 +344,7 @@ semantic_sync() {
 semantic_setup() {
   local rc=0
   if [ -z "$(semantic_git_config_file)" ]; then
-    echo "i no .semantic-git here, so no commit types are allowed. Run: git semantic init"
+    echo "i no .semantic-git.json here, so no commit types are allowed. Run: git semantic init"
   fi
   semantic_hooks install "$@" || rc=1
   semantic_sync || rc=1
@@ -361,26 +365,31 @@ semantic_commit_cmd() {
   if ! semantic_git_types | grep -qx -- "$type"; then
     semantic_check_fail "Unknown type \"$type\"" \
       "allowed: $(semantic_types_inline)" \
-      "add it to the [types] section of .semantic-git"
+      "add it under \"types\" in .semantic-git.json"
     return 2
   fi
   semantic_git_main "$type" "$@"
 }
 
 # The starter configuration, in one command, and safe to run again:
-# 1. a .semantic-git with feat and fix (an existing one is kept)
+# 1. a .semantic-git.json with feat and fix (an existing one is kept, and the
+#    text format of the first versions is converted)
 # 2. in an npm project, "git semantic setup" in the prepare script, so that
 #    every `npm install` prepares the clone (an existing prepare keeps its steps)
 # 3. the hook and the git <type> commands in this clone (setup)
 semantic_check_init() {
   local top file
   top="$(git rev-parse --show-toplevel)"
-  file="$top/.semantic-git"
+  file="$top/$SEMANTIC_GIT_CONFIG_NAME"
   if [ -e "$file" ]; then
-    echo "✔ kept .semantic-git: it already exists"
+    echo "✔ kept $SEMANTIC_GIT_CONFIG_NAME: it already exists"
+  elif [ -e "$top/.semantic-git" ]; then
+    semantic_convert_text_config "$top/.semantic-git" "$file" || return 1
+    rm -f "$top/.semantic-git"
+    echo "✔ converted .semantic-git to $SEMANTIC_GIT_CONFIG_NAME: commit the change"
   else
     cp "$SEMANTIC_GIT_DEFAULT_CONFIG" "$file"
-    echo "✔ created .semantic-git with feat and fix: edit [types] to choose yours"
+    echo "✔ created $SEMANTIC_GIT_CONFIG_NAME with feat and fix: edit \"types\" to choose yours"
   fi
   [ ! -f "$top/package.json" ] || semantic_prepare_script "$top/package.json" || return 1
   semantic_setup
@@ -409,6 +418,44 @@ const indent = (text.match(/^[ \t]+(?=")/m) || ["  "])[0];
 fs.writeFileSync(file, JSON.stringify(pkg, null, indent) + (text.endsWith("\n") ? "\n" : ""));
 console.log(`✔ added "${step}" to the prepare script in package.json`);
 JS
+}
+
+# semantic_convert_text_config <text file> <json file>: the old text format, as JSON.
+semantic_convert_text_config() {
+  local types skip required
+  types="$(semantic_git_section_of "$1" types)"
+  skip="$(semantic_git_section_of "$1" skip)"
+  required="$(semantic_git_value_of "$1" ticket required)"
+  {
+    # shellcheck disable=SC2016 # "$schema" is a JSON key, not a variable
+    printf '{\n  "$schema": "%s",\n  "types": {' "$SEMANTIC_GIT_SCHEMA_URL"
+    local first=1 name desc
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      name="${line%%[[:space:]]*}"
+      desc="$(printf '%s' "${line#"$name"}" | sed 's/^[[:space:]]*//')"
+      [ "$first" -eq 1 ] || printf ','
+      first=0
+      printf '\n    "%s": { "description": "%s" }' "$name" "$(semantic_json_escape "$desc")"
+    done <<<"$types"
+    printf '\n  },\n  "skip": ['
+    first=1
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      [ "$first" -eq 1 ] || printf ', '
+      first=0
+      printf '"%s"' "$(semantic_json_escape "$line")"
+    done <<<"$skip"
+    printf ']'
+    case "$required" in
+      true | yes | on | 1) printf ',\n  "ticket": { "required": true }' ;;
+    esac
+    printf '\n}\n'
+  } >"$2"
+}
+
+semantic_json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
 
 semantic_config_show() {
@@ -449,6 +496,9 @@ semantic_check_main() {
     sync) semantic_sync ;;
     commit) semantic_commit_cmd "$@" ;;
     types) semantic_types_list ;;
+    next) semantic_release_next_cmd "$@" ;;
+    changelog) semantic_release_changelog_cmd "$@" ;;
+    level) semantic_release_level_cmd "$@" ;;
     init) semantic_check_init ;;
     config) semantic_config_show ;;
     *)

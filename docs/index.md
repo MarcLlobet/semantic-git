@@ -5,14 +5,14 @@ title: semantic-git
 hero:
   name: semantic-git
   text: Your commit types, as git commands.
-  tagline: List the types your project allows in one file. Each one becomes a command that writes the message for you, and your machine and CI check commits against that same list.
+  tagline: List the types your project allows in one file. Each one becomes a command that writes the message for you. Your machine and CI check commits against that list, and your releases come out of it.
   actions:
     - theme: brand
       text: Start the guide
       link: /guide/first-commit
     - theme: alt
-      text: Install
-      link: /installation
+      text: From commit to release
+      link: /why
     - theme: alt
       text: GitHub
       link: https://github.com/MarcLlobet/semantic-git
@@ -30,6 +30,10 @@ features:
     details: A commit hook stops bad messages on your machine. One line in GitHub Actions checks the pull request against the same file.
     link: /guide/ci
     linkText: Check pull requests
+  - title: Releases come out of it
+    details: Each type says if it's a patch, a minor or a major. git semantic next gives the version, git semantic changelog the notes.
+    link: /why
+    linkText: From commit to release
 ---
 
 <div class="badges">
@@ -47,7 +51,7 @@ features:
 
 ```mermaid
 flowchart LR
-  file[".semantic-git<br>your types, committed"]
+  file[".semantic-git.json<br>your types, committed"]
   local["Your machine<br>git feat, git fix<br>commit-msg hook"]
   ci["CI<br>the GitHub Action"]
   main["main<br>only commits that<br>follow the list"]

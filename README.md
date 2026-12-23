@@ -27,23 +27,26 @@
 
 ## What is this?
 
-You write the commit types your project allows in a small file, `.semantic-git`.
+You write the commit types your project allows in a small file, `.semantic-git.json`.
 semantic-git turns each one into a git command that writes a
 [Conventional Commits](https://www.conventionalcommits.org/) message for you, and
 checks every commit against the same list. There are no built-in types: list only
 `feat`, and you get only `git feat`.
 
-```ini
-[types]
-feat
+```json
+{ "types": { "feat": { "release": "minor" } } }
 ```
 
 ```sh
 git feat "add dark mode"          # feat: add dark mode
+git semantic next                 # 1.5.0
 ```
 
 Add `fix`, or a word of your own like `feed`, and you get `git fix` and `git feed`.
-Anything not in the list is stopped. **[See it step by step](docs/guide/first-commit.md).**
+Anything not in the list is stopped, and each type says which release it calls
+for, so the next version and the changelog come out of your commits.
+**[See it step by step](docs/guide/first-commit.md)**, or follow one change
+[from commit to release](docs/why.md).
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a
@@ -54,7 +57,7 @@ keep them; semantic-git only carries their keys into your commits.
 | | |
 | --- | --- |
 | 🧩 **Your own types** | The commands come from your list, not from a fixed one: one type, ten, or words of your own. |
-| 🚀 **Releases** | Every commit is a valid Conventional Commit, which is what tools like semantic-release, release-please and commitlint read to pick versions and write changelogs. |
+| 🚀 **Releases** | Each type says if it's a patch, a minor or a major: `git semantic next` gives the version and `git semantic changelog` the notes. Every commit is also a valid Conventional Commit, for semantic-release or release-please. |
 | 🎫 **Ticket support** | The key sits in the commit scope, so `git log --grep ABC-123` finds the work, and trackers such as Jira and Linear can link commits to tickets. |
 | ⚡ **Less typing** | `git fix` instead of `git commit -m "fix(ABC-123): …"`. |
 | 🛡️ **Local and CI in sync** | The commit hook and the CI check read the same committed file. |
@@ -67,7 +70,7 @@ what passes locally passes in CI:
 
 ```mermaid
 flowchart LR
-  file[".semantic-git<br>your types, committed"]
+  file[".semantic-git.json<br>your types, committed"]
   local["Your machine<br>git feat, git fix<br>commit-msg hook"]
   ci["CI<br>the GitHub Action"]
   main["main<br>only commits that<br>follow the list"]
@@ -99,7 +102,7 @@ git fix                                # fix(ABC-123): fix login redirect
 Not sure what it'll write? Add `--dry-run` and it just prints the message.
 
 `npx git-semantic init` is the [starter configuration](docs/starter.md): it writes
-`.semantic-git`, adds `git semantic setup` to your `prepare` script, so every
+`.semantic-git.json`, adds `git semantic setup` to your `prepare` script, so every
 teammate and CI get the commands on `npm install`, and prepares your clone.
 
 ## Install globally
@@ -119,29 +122,29 @@ Git Bash. Pinning versions and uninstalling are in the
 
 ## Choose your types
 
-`git semantic init` writes a `.semantic-git` with `feat` and `fix`, and the types
-teams often use as comments, ready to switch on:
+`git semantic init` writes a `.semantic-git.json` with `feat` and `fix`:
 
-```ini
-[types]
-feat      A new feature
-fix       A bug fix
-# docs      Documentation only
-# chore     Maintenance that changes neither source nor tests
-
-[skip]
-dependabot
+```json
+{
+  "$schema": "https://marcllobet.github.io/semantic-git/schema.json",
+  "types": {
+    "feat": { "description": "A new feature", "release": "minor" },
+    "fix": { "description": "A bug fix", "release": "patch" }
+  },
+  "skip": ["dependabot"]
+}
 ```
 
-`[types]` is exactly what is allowed, and exactly which commands you get. An empty
-list allows nothing. `[skip]` lists the bots whose commits aren't checked. That's
-the whole file, with no patterns to define. After a change, run
-`git semantic setup` again (it runs on `npm install` anyway). Details are in the
-[configuration docs](docs/configuration.md); for the hook and the GitHub Action,
-see [Check pull requests](docs/guide/ci.md).
+`types` is exactly what is allowed, and exactly which commands you get; `{}` allows
+nothing. `release` is `none`, `patch`, `minor` or `major`. `skip` lists the bots
+whose commits aren't checked. Thanks to the `$schema` line, your editor suggests
+types and values as you type. After a change, run `git semantic setup` again (it
+runs on `npm install` anyway). Details are in the
+[configuration docs](docs/configuration.md).
 
 ## Learn more
 
+- [From commit to release](docs/why.md): what every tool after your commit gets from it
 - [Guide](docs/guide/first-commit.md): every feature, one page at a time
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Commands](docs/usage.md): every command, option and example

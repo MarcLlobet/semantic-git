@@ -73,3 +73,18 @@ setup() {
   run grep -q '^inputs:' "$REPO_ROOT/action.yml"
   [ "$status" -eq 1 ]
 }
+
+@test "action: says which release the pull request calls for, title included" {
+  printf '[types]\nfeat\nfix\ndocs\n[release]\nfeat = minor\nfix = patch\n' >.semantic-git
+  git add .semantic-git && git commit -q -m "docs: config"
+  git update-ref refs/remotes/origin/main HEAD
+  git commit -q --allow-empty -m "fix: one"
+  out="$BATS_TEST_TMPDIR/out" summary="$BATS_TEST_TMPDIR/summary"
+  BASE_REF=main HEAD_SHA="$(git rev-parse HEAD)" PR_TITLE="fix: one" GITHUB_OUTPUT="$out" GITHUB_STEP_SUMMARY="$summary" run bash "$ACTION"
+  [ "$status" -eq 0 ]
+  grep -qx 'release=patch' "$out"
+  grep -q 'a \*\*patch\*\* release' "$summary"
+  : >"$out"
+  BASE_REF=main HEAD_SHA="$(git rev-parse HEAD)" PR_TITLE="feat: the whole thing" GITHUB_OUTPUT="$out" run bash "$ACTION"
+  grep -qx 'release=minor' "$out"
+}

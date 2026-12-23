@@ -31,7 +31,8 @@
     "lib",
     "config",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "schema.json"
   ],
   "scripts": {
     "test": "bats -r tests/unit tests/integration",
@@ -45,6 +46,7 @@
   "devDependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource/commit-mono": "^5.3.1",
+    "ajv": "^8.20.0",
     "bats": "^1.11.0",
     "mermaid": "^11.17.2",
     "vitepress": "^1.6.4",

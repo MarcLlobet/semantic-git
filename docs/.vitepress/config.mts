@@ -20,6 +20,7 @@ export default withMermaid(
     themeConfig: {
       logo: "/favicon.svg",
       nav: [
+        { text: "Why", link: "/why" },
         { text: "Guide", link: "/guide/first-commit" },
         { text: "Reference", link: "/usage" },
         {
@@ -34,6 +35,7 @@ export default withMermaid(
         {
           text: "Get started",
           items: [
+            { text: "From commit to release", link: "/why" },
             { text: "Installation", link: "/installation" },
             { text: "Starter configuration", link: "/starter" },
           ],
@@ -69,6 +71,14 @@ export default withMermaid(
             { text: "11. Your team", link: "/guide/team" },
             { text: "12. Check pull requests", link: "/guide/ci" },
             { text: "13. Husky and other hooks", link: "/guide/hooks" },
+          ],
+        },
+        {
+          text: "Releases",
+          items: [
+            { text: "14. Which release", link: "/guide/releases" },
+            { text: "15. The changelog", link: "/guide/changelog" },
+            { text: "16. Releases in pull requests", link: "/guide/release-in-ci" },
           ],
         },
         {

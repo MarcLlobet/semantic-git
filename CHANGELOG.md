@@ -8,6 +8,25 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **The config is `.semantic-git.json`**, with a [JSON schema](https://marcllobet.github.io/semantic-git/schema.json):
+  editors suggest types and values and flag mistakes. It's read with jq or node.
+  `git semantic init` converts a `.semantic-git` text file; until then, it still
+  works.
+
+### Added
+
+- **Releases from your types.** Each type can say which release it calls for:
+  `"release": "none" | "patch" | "minor" | "major"`. A breaking change is major.
+  - `git semantic next`: the next version, from the commits since the latest tag.
+  - `git semantic changelog`: those commits in Markdown, grouped by type.
+  - `git semantic level`: the release they call for.
+  - The GitHub Action says which release a pull request calls for, in the summary
+    and as its `release` output.
+- Docs: *From commit to release*, and three guide pages on releases.
+
+
+### Changed
+
 - **`git semantic init` is the whole starter configuration:** it creates
   `.semantic-git` (or keeps yours), adds `git semantic setup` to the `prepare` script
   of `package.json`, and prepares the clone. It can run again safely. After

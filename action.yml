@@ -1,15 +1,21 @@
 name: semantic-git check
-description: Checks that the commits and the title of a pull request use the commit types of your .semantic-git, the same list as on your machine.
+description: Checks that the commits and the title of a pull request use the commit types of your .semantic-git.json, the same list as on your machine.
 author: Marc Llobet
 branding:
   icon: check-circle
   color: green
 
-# No inputs: everything comes from the event and from .semantic-git.
+# No inputs: everything comes from the event and from .semantic-git.json.
+outputs:
+  release:
+    description: "The release the pull request calls for: none, patch, minor or major."
+    value: ${{ steps.check.outputs.release }}
+
 runs:
   using: composite
   steps:
     - name: Check
+      id: check
       shell: bash
       env:
         BASE_REF: ${{ github.base_ref }}

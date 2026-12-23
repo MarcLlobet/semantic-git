@@ -33,5 +33,5 @@ For a bug fix, there's `git fix`:
 git fix "handle empty cart"   # fix: handle empty cart
 ```
 
-You get one command per type in your `.semantic-git`. The starter has two, `feat`
+You get one command per type in your `.semantic-git.json`. The starter has two, `feat`
 and `fix`. You'll choose your own a few pages later.

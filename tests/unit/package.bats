@@ -31,12 +31,8 @@ source "$BATS_TEST_DIRNAME/../test_helper.bash"
   [ "$output" = "0" ]
 }
 
-@test "the shipped config exists, is part of the package and allows only feat and fix" {
-  [ -f "$REPO_ROOT/config/default.semantic-git" ]
-  run node -p 'require("./package.json").files.includes("config")'
+@test "the shipped config and the schema are part of the package, and allow only feat and fix" {
+  run node -p 'const f = require("./package.json").files; f.includes("config") && f.includes("schema.json")'
   [ "$output" = "true" ]
-  grep -q '^\[types\]' "$REPO_ROOT/config/default.semantic-git"
-  [ "$(grep -cE '^[a-z]' "$REPO_ROOT/config/default.semantic-git")" -eq 3 ] # feat, fix, dependabot
-  grep -q '^feat  ' "$REPO_ROOT/config/default.semantic-git"
-  grep -q '^fix  ' "$REPO_ROOT/config/default.semantic-git"
+  [ "$(jq -r '.types | keys | join(" ")' "$REPO_ROOT/config/default.semantic-git.json")" = "feat fix" ]
 }

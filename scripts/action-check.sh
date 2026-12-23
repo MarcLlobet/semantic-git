@@ -40,4 +40,18 @@ if [ -n "${PR_TITLE:-}" ]; then
   rm -f "$file"
 fi
 
+# The release the pull request calls for, as the "release" output and in the
+# job summary. The title counts too: a squash merge uses it as the message.
+if [ -n "${BASE_REF:-}" ]; then
+  release="$("$semantic" level "origin/${BASE_REF}..${HEAD_SHA:-HEAD}" --subject "${PR_TITLE:-}")"
+  echo "release: $release"
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "release=$release" >>"$GITHUB_OUTPUT"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    case "$release" in
+      none) echo "This pull request calls for **no release**." ;;
+      *) echo "This pull request calls for a **$release** release." ;;
+    esac >>"$GITHUB_STEP_SUMMARY"
+  fi
+fi
+
 exit "$status"
