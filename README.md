@@ -19,7 +19,7 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [Guide](docs/guide/first-commit.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [CI](docs/guide/ci.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+[Docs](https://marcllobet.github.io/semantic-git/) · [With your tools](docs/with-your-tools.md) · [Guide](docs/guide/first-commit.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [CI](docs/guide/ci.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -27,25 +27,25 @@
 
 ## What is this?
 
-You write the commit types your project allows in a small file, `.semantic-git.json`.
-semantic-git turns each one into a git command that writes a
-[Conventional Commits](https://www.conventionalcommits.org/) message for you, and
-checks every commit against the same list. There are no built-in types: list only
-`feat`, and you get only `git feat`.
-
-```json
-{ "types": { "feat": { "release": "minor" } } }
-```
+**Already using commitlint, Husky or semantic-release? Keep them.** semantic-git
+adds what they don't have: a git command for each commit type your project allows,
+so the right message is the quickest one to write.
 
 ```sh
+git fe⇥                           # fetch  feat  feed
 git feat "add dark mode"          # feat: add dark mode
+git feed "add rss"                # feed: add rss
 ```
 
-Add `fix`, or a word of your own like `feed`, and you get `git fix` and `git feed`.
-Anything not in the list is stopped. Each type also says which release it calls
-for, and your release tool (semantic-release, release-please…) reads the same file.
-**[See it step by step](docs/guide/first-commit.md)**, or follow one change
-[from commit to release](docs/why.md).
+The types are yours, listed in `.semantic-git.json`: there are no built-in ones, and
+a type that isn't listed has no command. commitlint, semantic-release and
+release-please can read that same file, so the list is written once.
+**[How it fits your tools](docs/with-your-tools.md)**, or
+**[see it step by step](docs/guide/first-commit.md)**.
+
+```json
+{ "types": { "feat": { "release": "minor" }, "feed": { "release": "minor" } } }
+```
 
 **Tickets are supported out of the box.** Name your branch after a ticket
 (`ABC-123/fix-login-redirect`) and its key lands in the commit scope, with a

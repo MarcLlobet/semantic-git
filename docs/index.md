@@ -5,35 +5,35 @@ title: semantic-git
 hero:
   name: semantic-git
   text: Your commit types, as git commands.
-  tagline: List the types your project allows in one file. Each one becomes a command that writes the message for you. Your machine and CI check commits against that list, and your releases come out of it.
+  tagline: Keep commitlint, semantic-release and your CI. semantic-git adds a git command for each of your types, so the right commit message is the quickest one to write, and your other tools read the same list.
   actions:
     - theme: brand
       text: Start the guide
       link: /guide/first-commit
     - theme: alt
-      text: From commit to release
-      link: /why
+      text: With your tools
+      link: /with-your-tools
     - theme: alt
       text: GitHub
       link: https://github.com/MarcLlobet/semantic-git
 
 features:
-  - title: No built-in types
-    details: List only feat and you get only git feat. Add fix, or a word of your own like feed, and the command follows.
+  - title: Your types, with tab
+    details: git + Tab lists feat, fix and your own types next to git's commands. A type that isn't listed has no command, so there's nothing to type it with.
     link: /guide/types
     linkText: Choose your types
   - title: Tickets come from the branch
     details: On ABC-123/fix-login-redirect, git fix writes fix(ABC-123) fix login redirect. With no ticket, a clean fix message.
     link: /guide/tickets
     linkText: How it reads branches
+  - title: Fits the tools you have
+    details: commitlint, semantic-release and release-please read the same file. Each integration is tested in CI with the real tool.
+    link: /with-your-tools
+    linkText: With your tools
   - title: Same rules, locally and in CI
-    details: A commit hook stops bad messages on your machine. One line in GitHub Actions checks the pull request against the same file.
+    details: No checks yet? A commit hook and one line in GitHub Actions check commits against the same list.
     link: /guide/ci
     linkText: Check pull requests
-  - title: Releases come out of it
-    details: Each type says if it's a patch, a minor or a major. semantic-release, release-please and commitlint read the same file.
-    link: /why
-    linkText: From commit to release
 ---
 
 <div class="badges">

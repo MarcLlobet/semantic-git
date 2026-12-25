@@ -11,12 +11,11 @@
     </div>
     <div class="pane">
       <p class="file">terminal</p>
-      <pre><span class="dim">$</span> git feed "add rss"
-<span class="ok">feed:</span> add rss
+      <pre><span class="dim">$</span> git fe<span class="dim">⇥</span>
+fetch  <span class="ok">feat  feed</span>
 
-<span class="dim">$</span> git commit -m "fixed stuff"
-<span class="bad">✖ Invalid commit message</span>
-<span class="dim">  types: feat fix feed</span>
+<span class="dim">$</span> git feed "add rss"
+<span class="ok">feed:</span> add rss
 
 <span class="dim">$</span> git log --oneline
 <span class="sha">3f2a91c</span> <span class="ok">feed:</span> add rss

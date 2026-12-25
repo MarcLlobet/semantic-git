@@ -20,7 +20,7 @@ export default withMermaid(
     themeConfig: {
       logo: "/favicon.svg",
       nav: [
-        { text: "Why", link: "/why" },
+        { text: "Why", link: "/with-your-tools" },
         { text: "Guide", link: "/guide/first-commit" },
         { text: "Reference", link: "/usage" },
         {
@@ -35,6 +35,7 @@ export default withMermaid(
         {
           text: "Get started",
           items: [
+            { text: "With the tools you already have", link: "/with-your-tools" },
             { text: "From commit to release", link: "/why" },
             { text: "Installation", link: "/installation" },
             { text: "Starter configuration", link: "/starter" },
