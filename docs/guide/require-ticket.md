@@ -28,7 +28,7 @@ changes there:
 
 ```sh
 git switch -c ABC-9/login
-git fix "with ticket" --dry-run
+git fix with ticket --dry-run
 ```
 
 ```text

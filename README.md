@@ -19,7 +19,9 @@
 [![bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4eaa25?logo=gnubash&logoColor=white)](https://marcllobet.github.io/semantic-git/installation/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Docs](https://marcllobet.github.io/semantic-git/) · [With your tools](docs/with-your-tools.md) · [Guide](docs/guide/first-commit.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [CI](docs/guide/ci.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
+### 📖 [Read the docs: marcllobet.github.io/semantic-git](https://marcllobet.github.io/semantic-git/)
+
+[With your tools](docs/with-your-tools.md) · [Guide](docs/guide/first-commit.md) · [Install](docs/installation.md) · [Starter](docs/starter.md) · [Commands](docs/usage.md) · [CI](docs/guide/ci.md) · [Config](docs/configuration.md) · [Releases](https://github.com/MarcLlobet/semantic-git/releases)
 
 <img src=".github/preview.png" alt="semantic-git preview" width="720">
 
@@ -33,8 +35,8 @@ so the right message is the quickest one to write.
 
 ```sh
 git fe⇥                           # fetch  feat  feed
-git feat "add dark mode"          # feat: add dark mode
-git feed "add rss"                # feed: add rss
+git feat add dark mode            # feat: add dark mode
+git feed add rss                  # feed: add rss
 ```
 
 The types are yours, listed in `.semantic-git.json`: there are no built-in ones, and
@@ -81,7 +83,8 @@ flowchart LR
 
 - **Locally**, `git feat` and `git fix` write the message, and the commit hook
   stops any other (its own hook, or one line in Husky's).
-- **In CI**, one line checks every commit of a pull request, and its title:
+- **In CI**, one line checks every commit of a pull request, and its title. A hook
+  can be skipped (`git commit --no-verify`); the CI check can't, so use both:
 
   ```yaml
   - uses: MarcLlobet/semantic-git@v0
@@ -150,14 +153,3 @@ runs on `npm install` anyway). Details are in the
 - [Check pull requests](docs/guide/ci.md): the one-line GitHub Action
 - [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)
-
-## Contributing
-
-Want to help? Awesome. Have a look at [CONTRIBUTING.md](CONTRIBUTING.md). Changes
-are listed on the [releases page](https://github.com/MarcLlobet/semantic-git/releases)
-and in [CHANGELOG.md](CHANGELOG.md). Every pull request that touches the docs gets
-its own preview.
-
-## License
-
-[MIT](https://github.com/MarcLlobet/semantic-git/blob/main/LICENSE). Do what you like with it.

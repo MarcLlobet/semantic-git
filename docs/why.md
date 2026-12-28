@@ -24,7 +24,7 @@ Follow one change from start to end.
 
 ```sh
 git switch -c ABC-123/login
-git feat "add login"
+git feat add login
 ```
 
 ```text

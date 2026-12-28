@@ -59,8 +59,8 @@ With `feat`, `fix`, `chore` and `test` in `types`:
 
 | Command                    | Branch                       | Commit message                                  |
 | -------------------------- | ---------------------------- | ----------------------------------------------- |
-| `git feat "add dark mode"` | `main`                       | `feat: add dark mode`                           |
-| `git fix "handle null"`    | `ABC-123/fix-login-redirect` | `fix(ABC-123): handle null`                     |
+| `git feat add dark mode` | `main`                       | `feat: add dark mode`                           |
+| `git fix handle null`    | `ABC-123/fix-login-redirect` | `fix(ABC-123): handle null`                     |
 | `git chore`                | `ABC-123/fix-login-redirect` | `chore(ABC-123): fix login redirect`            |
 | `git fix -a "handle null"` | `ABC-123/fix-login-redirect` | `fix(ABC-123): handle null` (and stages changes) |
 

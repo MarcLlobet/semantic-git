@@ -8,7 +8,7 @@ Start the branch name with your ticket key:
 
 ```sh
 git switch -c ABC-123/fix-login-redirect
-git fix "handle null" --dry-run
+git fix handle null --dry-run
 ```
 
 ```text
@@ -20,7 +20,7 @@ works with Jira and Linear style keys (`ABC-123`).
 
 The key can be followed by `/`, `_` or `-`:
 
-| Branch                          | `git fix "handle null"` writes |
+| Branch                          | `git fix handle null` writes |
 | ------------------------------- | ------------------------------ |
 | `ABC-123/fix-login-redirect`    | `fix(ABC-123): handle null`    |
 | `XY-56789_another-good-example` | `fix(XY-56789): handle null`   |
