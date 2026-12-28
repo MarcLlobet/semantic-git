@@ -7,7 +7,7 @@ title: Preview a message
 Not sure what a command will write? Add `--dry-run`:
 
 ```sh
-git fix "handle empty cart" --dry-run
+git fix handle empty cart --dry-run
 ```
 
 ```text

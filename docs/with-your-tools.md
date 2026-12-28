@@ -29,7 +29,7 @@ same file, so the list of types is written once.
 | --- | --- | --- | --- |
 | [commitlint](guide/commitlint.md) | Rejects a wrong message after you write it | A command per type, so you write the right one in the first place | `module.exports = require("semantic-git/commitlint")`: commitlint checks the types the commands write |
 | [Husky](guide/hooks.md), lefthook | Runs your hooks | Nothing to replace | Keep your hook; semantic-git doesn't install one over it |
-| commitizen | Asks questions to build a message | One command, no prompt: `git fix "handle null"` | Pick one way to write commits; both write Conventional Commits |
+| commitizen | Asks questions to build a message | One command, no prompt: `git fix handle null` | Pick one way to write commits; both write Conventional Commits |
 | An Action on PR titles | Checks the title of the pull request | The same list as your machine | Keep it, or use [semantic-git's Action](guide/ci.md), which also says which release the PR calls for |
 | [semantic-release](guide/semantic-release.md) | Publishes releases | Each type's release and section, from the same file | `{ "extends": "semantic-git/semantic-release" }` |
 | [release-please](guide/release-please.md), [commit-and-tag-version](guide/commit-and-tag-version.md) | Release pull requests, changelogs | The sections of the changelog | One line or one command |

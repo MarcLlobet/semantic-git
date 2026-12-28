@@ -9,7 +9,7 @@ commit with `git feat`:
 
 ```sh
 git add .
-git feat "add login"
+git feat add login
 ```
 
 ```text
@@ -30,7 +30,7 @@ c0d089e feat: add login
 For a bug fix, there's `git fix`:
 
 ```sh
-git fix "handle empty cart"   # fix: handle empty cart
+git fix handle empty cart   # fix: handle empty cart
 ```
 
 You get one command per type in your `.semantic-git.json`. The starter has two, `feat`

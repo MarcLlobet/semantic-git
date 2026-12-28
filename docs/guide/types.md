@@ -35,7 +35,7 @@ git semantic setup
 ```
 
 ```sh
-git docs "explain install" --dry-run
+git docs explain install --dry-run
 ```
 
 ```text

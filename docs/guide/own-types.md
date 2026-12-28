@@ -16,7 +16,7 @@ A type doesn't have to be one of the usual ones. Any word works:
 
 ```sh
 git semantic setup
-git feed "add rss" --dry-run
+git feed add rss --dry-run
 ```
 
 ```text
