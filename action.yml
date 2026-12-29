@@ -1,4 +1,4 @@
-name: semantic-git check
+name: semantic-git
 description: Checks that the commits and the title of a pull request use the commit types of your .semantic-git.json, the same list as on your machine.
 author: Marc Llobet
 branding:
