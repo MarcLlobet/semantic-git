@@ -1,15 +1,21 @@
 ---
-title: Let the branch write it
+title: Write the message from the branch
 ---
 
-# Let the branch write it
+# Write the message from the branch
 
-On a ticket branch, you can leave the message out:
+**You'll get:** commits with no typing, because the branch name is the message.
 
-```sh
-git switch -c ABC-123/fix-login-redirect
-git fix --dry-run
-```
+## Steps
+
+1. On a ticket branch, leave the message out:
+
+   ```sh
+   git switch -c ABC-123/fix-login-redirect
+   git fix --dry-run
+   ```
+
+## What you'll see
 
 ```text
 fix(ABC-123): fix login redirect

@@ -1,31 +1,37 @@
 ---
-title: commit-and-tag-version
+title: Use it with commit-and-tag-version
 ---
 
-# commit-and-tag-version
+# Use it with commit-and-tag-version
+
+**You'll get:** a `CHANGELOG.md` whose sections come from your types.
 
 [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version)
 bumps the version, writes `CHANGELOG.md` and tags, on your machine, when you run it.
 semantic-git gives it the sections of the changelog.
 
-## Set it up
+## Steps
 
-```sh
-npm install --save-dev commit-and-tag-version
-```
+1. Install it:
 
-```js
-// .versionrc.js
-module.exports = require("semantic-git/conventional-changelog");
-```
+   ```sh
+   npm install --save-dev commit-and-tag-version
+   ```
 
-Then release as usual:
+2. Point its config at semantic-git:
 
-```sh
-npx commit-and-tag-version
-```
+   ```js
+   // .versionrc.js
+   module.exports = require("semantic-git/conventional-changelog");
+   ```
 
-## What it takes, and what it doesn't
+3. Release as usual:
+
+   ```sh
+   npx commit-and-tag-version
+   ```
+
+## What you'll see
 
 `CHANGELOG.md` follows your types: your descriptions as section titles, and types
 with no release hidden. Other tools of the conventional-changelog family read the

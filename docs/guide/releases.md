@@ -1,17 +1,25 @@
 ---
-title: Which release
+title: Set the release level
 ---
 
-# Which release
+# Set the release level
 
-Each type says which release its commits call for, and what its section of the
-changelog is called:
+**You'll get:** each type with its release, for your release tool to read.
 
-```json
-"feat": { "description": "Features", "release": "minor" },
-"fix": { "description": "Bug fixes", "release": "patch" },
-"docs": { "description": "Documentation" }
-```
+## Steps
+
+1. Give each type a `release` (`none`, `patch`, `minor` or `major`). The
+   `description` is the title of its section of the changelog:
+
+   ```json
+   "feat": { "description": "Features", "release": "minor" },
+   "fix": { "description": "Bug fixes", "release": "patch" },
+   "docs": { "description": "Documentation" }
+   ```
+
+## What you'll see
+
+Each type says which release its commits call for:
 
 | `release`         | A commit of this type…                   | From 1.4.2 |
 | ----------------- | ---------------------------------------- | ---------- |

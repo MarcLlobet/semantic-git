@@ -47,7 +47,7 @@ keeps what came before.
 
 ### Changed
 
-- **The GitHub Action has no inputs.** `uses: MarcLlobet/semantic-git@v0` checks the
+- **The GitHub Action has no inputs.** `uses: MarcLlobet/semantic-git@v1` checks the
   commits and the title of a pull request, and fetches the commits it needs, so
   `actions/checkout` needs no `fetch-depth`. Remove `commits`, `title` and `range`
   from your workflow: they are no longer read.

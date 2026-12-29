@@ -35,7 +35,6 @@ export default withMermaid(
         {
           text: "Get started",
           items: [
-            { text: "Two halves, one file", link: "/two-doors" },
             { text: "What you can drop", link: "/drop" },
             { text: "With the tools you already have", link: "/with-your-tools" },
             { text: "Locally, in CI, or both", link: "/guide/local-or-ci" },
@@ -47,45 +46,45 @@ export default withMermaid(
         {
           text: "The basics",
           items: [
-            { text: "1. Your first commit", link: "/guide/first-commit" },
+            { text: "1. Make your first commit", link: "/guide/first-commit" },
             { text: "2. Preview a message", link: "/guide/preview" },
             { text: "3. Choose your types", link: "/guide/types" },
-            { text: "4. Your own words", link: "/guide/own-types" },
-            { text: "5. Wrong messages are stopped", link: "/guide/stopped" },
+            { text: "4. Add your own types", link: "/guide/own-types" },
+            { text: "5. Block wrong messages", link: "/guide/stopped" },
           ],
         },
         {
           text: "Tickets",
           items: [
-            { text: "6. Tickets from the branch", link: "/guide/tickets" },
-            { text: "7. Let the branch write it", link: "/guide/branch-message" },
+            { text: "6. Add the ticket from the branch", link: "/guide/tickets" },
+            { text: "7. Write the message from the branch", link: "/guide/branch-message" },
             { text: "8. Require a ticket", link: "/guide/require-ticket" },
           ],
         },
         {
           text: "More",
           items: [
-            { text: "9. Options for git commit", link: "/guide/git-options" },
+            { text: "9. Pass options to git commit", link: "/guide/git-options" },
             { text: "10. Skip bots", link: "/guide/bots" },
           ],
         },
         {
           text: "Your team",
           items: [
-            { text: "11. Your team", link: "/guide/team" },
-            { text: "12. Check pull requests", link: "/guide/ci" },
-            { text: "13. Husky and other hooks", link: "/guide/hooks" },
+            { text: "11. Share it with your team", link: "/guide/team" },
+            { text: "12. Check pull requests in CI", link: "/guide/ci" },
+            { text: "13. Check commits with Husky", link: "/guide/hooks" },
           ],
         },
         {
           text: "Releases and tools",
           items: [
-            { text: "14. Which release", link: "/guide/releases" },
-            { text: "15. semantic-release", link: "/guide/semantic-release" },
-            { text: "16. release-please", link: "/guide/release-please" },
-            { text: "17. commit-and-tag-version", link: "/guide/commit-and-tag-version" },
-            { text: "18. commitlint", link: "/guide/commitlint" },
-            { text: "19. Releases in pull requests", link: "/guide/release-in-ci" },
+            { text: "14. Set the release level", link: "/guide/releases" },
+            { text: "15. Use it with semantic-release", link: "/guide/semantic-release" },
+            { text: "16. Use it with release-please", link: "/guide/release-please" },
+            { text: "17. Use it with commit-and-tag-version", link: "/guide/commit-and-tag-version" },
+            { text: "18. Use it with commitlint", link: "/guide/commitlint" },
+            { text: "19. See the release in a pull request", link: "/guide/release-in-ci" },
           ],
         },
         {

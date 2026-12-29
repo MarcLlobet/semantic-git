@@ -1,31 +1,38 @@
 ---
-title: Your team
+title: Share it with your team
 ---
 
-# Your team
+# Share it with your team
 
-You commit two files: `.semantic-git.json` and `package.json`. When a teammate clones the
-repo and installs:
+**You'll get:** teammates with the same commands and the same hook, without doing anything.
 
-```sh
-npm install
-```
+## Steps
+
+1. Commit two files: `.semantic-git.json` and `package.json`. The starter added this
+   to your `package.json`:
+
+   ```json
+   {
+     "scripts": {
+       "prepare": "git semantic setup"
+     }
+   }
+   ```
+
+2. A teammate clones the repo and installs, as they always do:
+
+   ```sh
+   npm install
+   ```
+
+   `npm install` runs `prepare`.
+
+## What you'll see
 
 ```text
 ✔ installed commit-msg hook: .git/hooks/commit-msg
 + added: git feat
 + added: git fix
-```
-
-They have the same commands and the same hook as you, without doing anything. The
-starter added this to your `package.json`, and `npm install` runs it:
-
-```json
-{
-  "scripts": {
-    "prepare": "git semantic setup"
-  }
-}
 ```
 
 When you change the list, your teammates get the new commands on their next

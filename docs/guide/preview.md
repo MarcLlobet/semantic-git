@@ -4,11 +4,17 @@ title: Preview a message
 
 # Preview a message
 
-Not sure what a command will write? Add `--dry-run`:
+**You'll get:** the message a command would write, without making a commit.
 
-```sh
-git fix handle empty cart --dry-run
-```
+## Steps
+
+1. Add `--dry-run` to any command:
+
+   ```sh
+   git fix handle empty cart --dry-run
+   ```
+
+## What you'll see
 
 ```text
 fix: handle empty cart

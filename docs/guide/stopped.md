@@ -1,27 +1,37 @@
 ---
-title: Wrong messages are stopped
+title: Block wrong messages
 ---
 
-# Wrong messages are stopped
+# Block wrong messages
 
-The starter installs a commit hook. It checks every commit, including the ones you
-make with plain `git commit`:
+**You'll get:** a commit hook that refuses any message that isn't in your list.
 
-```sh
-git commit -m "fixed stuff"
-```
+The starter already installs it. It checks every commit, including the ones you
+make with plain `git commit`.
+
+## Steps
+
+1. Try a message that isn't in the list:
+
+   ```sh
+   git commit -m "fixed stuff"
+   ```
+
+2. Try a type you didn't list:
+
+   ```sh
+   git commit -m "chore: tidy up"
+   ```
+
+## What you'll see
+
+The commit isn't made:
 
 ```text
 ✖ Invalid commit message: "fixed stuff"
   expected: <type>(<scope>): <description>
   types:    feat fix
   example:  feat(ABC-123): handle empty cart
-```
-
-The commit isn't made. A type you didn't list is stopped too:
-
-```sh
-git commit -m "chore: tidy up"
 ```
 
 ```text

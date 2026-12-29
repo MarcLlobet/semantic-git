@@ -1,32 +1,34 @@
 ---
-title: semantic-release
+title: Use it with semantic-release
 ---
 
-# semantic-release
+# Use it with semantic-release
+
+**You'll get:** versions and release notes that follow your types.
 
 [semantic-release](https://semantic-release.gitbook.io/) publishes a release on
 every merge to `main`: it picks the version from the commits, writes the notes, tags
 and publishes. semantic-git gives it your types.
 
-## Set it up
+## Steps
 
-Install it with the preset that reads Conventional Commits:
+1. Install it with the preset that reads Conventional Commits:
 
-```sh
-npm install --save-dev semantic-release conventional-changelog-conventionalcommits@9
-```
+   ```sh
+   npm install --save-dev semantic-release conventional-changelog-conventionalcommits@9
+   ```
 
-Point its config at semantic-git:
+2. Point its config at semantic-git:
 
-```json
-// .releaserc.json
-{ "extends": "semantic-git/semantic-release" }
-```
+   ```json
+   // .releaserc.json
+   { "extends": "semantic-git/semantic-release" }
+   ```
 
 That's semantic-release's usual setup (npm and GitHub releases), with the version and
 the notes coming from your types.
 
-## What it does with your types
+## What you'll see
 
 With these types:
 

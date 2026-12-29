@@ -87,10 +87,10 @@ flowchart LR
   can be skipped (`git commit --no-verify`); the CI check can't, so use both:
 
   ```yaml
-  - uses: MarcLlobet/semantic-git@v0
+  - uses: MarcLlobet/semantic-git@v1
   ```
 
-Use one half or both ([why that beats either alone](docs/two-doors.md)): the commands and the hook on your machine, the check in CI.
+Use one half or both: the commands and the hook on your machine, the check in CI.
 They only share the file. See [locally, in CI, or both](docs/guide/local-or-ci.md),
 and [what you can drop](docs/drop.md) (Husky for this, commitlint, a title Action)
 and what you can't.
@@ -155,6 +155,6 @@ runs on `npm install` anyway). Details are in the
 - [Guide](docs/guide/first-commit.md): every feature, one page at a time
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Commands](docs/usage.md): every command, option and example
-- [Check pull requests](docs/guide/ci.md): the one-line GitHub Action
+- [Check pull requests in CI](docs/guide/ci.md): the one-line GitHub Action
 - [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)

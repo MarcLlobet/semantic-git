@@ -1,21 +1,28 @@
 ---
-title: release-please
+title: Use it with release-please
 ---
 
-# release-please
+# Use it with release-please
+
+**You'll get:** the sections of release-please's changelog, taken from your types.
 
 [release-please](https://github.com/googleapis/release-please) keeps a pull request
 open with the next version and its changelog, and releases when you merge it. It
 reads `release-please-config.json`, so semantic-git writes your types into it.
 
-## Set it up
+## Steps
 
-With release-please already set up, write the sections of its changelog from your
-types:
+1. With release-please already set up, write the sections of its changelog from your
+   types:
 
-```sh
-node node_modules/semantic-git/lib/integrations/release-please.js
-```
+   ```sh
+   node node_modules/semantic-git/lib/integrations/release-please.js
+   ```
+
+2. Commit `release-please-config.json`. Run the command again when you change your
+   types.
+
+## What you'll see
 
 ```text
 ✔ wrote the changelog-sections of release-please-config.json from .semantic-git.json
@@ -34,8 +41,6 @@ It adds `changelog-sections` and keeps everything else in the file:
   ]
 }
 ```
-
-Run it again when you change your types, and commit both files.
 
 ## What it takes, and what it doesn't
 

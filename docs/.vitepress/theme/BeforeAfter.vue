@@ -1,99 +1,139 @@
-<!-- The usual stack next to semantic-git: what you install, and what it weighs. -->
+<!-- What the package gives you, from one file, and what it weighs. -->
+<script setup lang="ts">
+const does = [
+  { h: "git feat, git fix…", t: "One command per type, with the ticket from the branch." },
+  { h: "A commit-msg hook", t: "Rejects a wrong message. Installs by itself, or plugs into your Husky." },
+  { h: "A check for pull requests", t: "One line in CI, for every commit and the title." },
+  { h: "One list of types", t: "Each with its release level, for your release tool to read." },
+];
+</script>
+
 <template>
-  <div class="ba">
-    <section class="card">
-      <h3>The usual stack</h3>
-      <ul>
-        <li>husky</li>
-        <li>commitlint</li>
-        <li>config-conventional</li>
-        <li>a title Action</li>
-        <li>4 lists of types</li>
+  <section class="all" aria-labelledby="all-title">
+    <h2 id="all-title">All of this in one small package</h2>
+    <div class="main">
+      <p class="who">semantic-git <span class="file">.semantic-git.json</span></p>
+      <ul class="does">
+        <li v-for="d in does" :key="d.h">
+          <span class="tick" aria-hidden="true">✔</span>
+          <div>
+            <strong>{{ d.h }}</strong>
+            <span>{{ d.t }}</span>
+          </div>
+        </li>
       </ul>
-      <p class="stat"><strong>72</strong> packages · <strong>28 MB</strong></p>
-    </section>
-    <section class="card win">
-      <h3>semantic-git</h3>
-      <ul>
-        <li class="one">.semantic-git.json</li>
-      </ul>
-      <p class="stat"><strong>0</strong> dependencies · <strong>18 kB</strong></p>
-    </section>
-    <p class="note">
-      Husky, @commitlint/cli and config-conventional in a new project, measured with npm 11.
-    </p>
-  </div>
+      <p class="stat">
+        <strong>0</strong> dependencies · <strong>18.1 kB</strong> packed
+        <span class="sub">55.5 kB unpacked, 16 files (npm pack)</span>
+      </p>
+      <p class="links">
+        <a href="./installation">Get started</a>
+        <a href="./drop">What you can drop</a>
+      </p>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-.ba {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin: 24px 0;
+.all {
+  max-width: 1080px;
+  margin: 72px auto 24px;
+  padding: 0 24px;
+  font-family: var(--vp-font-family-base);
 }
-.card {
-  border: 1px solid var(--sg-term-line);
-  border-radius: 8px;
-  padding: 18px 20px;
-  background: var(--sg-term-bg);
-}
-.card.win {
-  border-color: var(--sg-teal);
-}
-h3 {
-  margin: 0 0 12px;
+h2 {
+  margin: 0 0 24px;
   border: 0;
   padding: 0;
-  font-size: 15px;
-  letter-spacing: 0;
-  color: var(--vp-c-text-2);
+  text-align: center;
+  font-size: 28px;
+  letter-spacing: -0.02em;
 }
-.win h3 {
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  border: 1.5px solid var(--sg-teal);
+  border-radius: 10px;
+  padding: 24px 28px 22px;
+  background: var(--sg-term-bg);
+}
+.who {
+  margin: 0 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--sg-teal);
 }
-ul {
+.file {
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--vp-c-text-2);
+}
+.does {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  gap: 12px;
 }
-li {
+.does li {
   margin: 0;
-  padding: 2px 10px;
-  border: 1px solid var(--sg-term-line);
-  border-radius: 999px;
-  font-family: var(--vp-font-family-mono);
-  font-size: 13px;
-  color: var(--vp-c-text-1);
+  display: flex;
+  gap: 12px;
 }
-li.one {
-  border-color: var(--sg-teal);
+.tick {
   color: var(--sg-teal);
   font-weight: 700;
+  line-height: 1.5;
+}
+.does strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.does span:not(.tick) {
+  display: block;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
 }
 .stat {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   color: var(--vp-c-text-2);
 }
 .stat strong {
-  font-size: 28px;
+  font-size: 26px;
   color: var(--vp-c-text-1);
 }
-.win .stat strong {
+.main .stat strong {
   color: var(--sg-teal);
 }
-.note {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 13px;
+.links {
+  margin: 14px 0 0;
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+.links a {
+  color: var(--sg-teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+.links a:hover {
+  text-decoration: underline;
+}
+.sub {
+  display: block;
+  font-size: 12px;
   color: var(--vp-c-text-3);
 }
-@media (max-width: 639px) {
-  .ba {
-    grid-template-columns: 1fr;
+@media (max-width: 759px) {
+  .main {
+    padding: 20px;
   }
 }
 </style>
