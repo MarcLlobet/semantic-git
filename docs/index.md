@@ -20,7 +20,10 @@ hero:
 
 <script setup>
 import BeforeAfter from "./.vitepress/theme/BeforeAfter.vue";
+import Story from "./.vitepress/theme/Story.vue";
 </script>
+
+<Story />
 
 ## Two doors. One file.
 
