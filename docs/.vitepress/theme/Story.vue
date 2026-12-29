@@ -114,6 +114,8 @@ const workflowLines: Seg[][] = [
   [{ t: "on:", c: "dim" }],
   [{ t: "  pull_request:", c: "dim" }],
   [{ t: "    types: [opened, edited, synchronize]", c: "dim" }],
+  [{ t: "permissions:", c: "dim" }],
+  [{ t: "  contents: read", c: "dim" }],
   [{ t: "jobs:", c: "dim" }],
   [{ t: "  check:", c: "dim" }],
   [{ t: "    runs-on: ubuntu-latest", c: "dim" }],
