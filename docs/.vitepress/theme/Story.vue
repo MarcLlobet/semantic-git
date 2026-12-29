@@ -89,7 +89,7 @@ const steps: Step[] = [
   },
   {
     title: "Merge",
-    text: "The version and the release notes come from the same file your commits were checked against.",
+    text: "semantic-git doesn't publish. Your release tool (semantic-release, release-please…) reads the same file to pick the version and write the notes.",
     card: "pr",
   },
 ];
@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
                 </div>
                 <Transition name="rise">
                   <div v-if="phase === 2" class="release">
-                    <div class="ln dim">semantic-release</div>
+                    <div class="ln dim">semantic-release · reads .semantic-git.json</div>
                     <div class="ln">The next release version is <span class="ok">1.5.0</span></div>
                     <div class="ln type">### Features</div>
                     <div class="ln">* <strong>ABC-123:</strong> new feature</div>
