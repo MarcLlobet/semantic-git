@@ -6,9 +6,9 @@ title: With the tools you already have
 
 If you care about commit messages, you probably have a setup for them already:
 commitlint in a Husky hook, an Action that checks pull request titles,
-semantic-release or release-please. **Keep all of it.** semantic-git doesn't
-replace any of these tools: it adds the part they don't have, a git command for
-each of your types.
+semantic-release or release-please. **You can keep all of it.** semantic-git adds
+the part they don't have, a git command for each of your types. And if some of them
+only repeat your list of types, [you can drop them](drop.md).
 
 ```sh
 git fe⇥
