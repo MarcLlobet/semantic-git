@@ -1,24 +1,35 @@
 ---
-title: Tickets from the branch
+title: Add the ticket from the branch
 ---
 
-# Tickets from the branch
+# Add the ticket from the branch
 
-Start the branch name with your ticket key:
+**You'll get:** the ticket key in the scope of every message, with nothing to type.
 
-```sh
-git switch -c ABC-123/fix-login-redirect
-git fix handle null --dry-run
-```
+## Steps
+
+1. Start the branch name with your ticket key:
+
+   ```sh
+   git switch -c ABC-123/fix-login-redirect
+   ```
+
+2. Commit with a command, here previewed:
+
+   ```sh
+   git fix handle null --dry-run
+   ```
+
+There's nothing to configure, and it works with Jira and Linear style keys
+(`ABC-123`).
+
+## What you'll see
 
 ```text
 fix(ABC-123): handle null
 ```
 
-The key goes in the scope, between brackets. There's nothing to configure, and it
-works with Jira and Linear style keys (`ABC-123`).
-
-The key can be followed by `/`, `_` or `-`:
+The key goes in the scope, between brackets. It can be followed by `/`, `_` or `-`:
 
 | Branch                          | `git fix handle null` writes |
 | ------------------------------- | ------------------------------ |

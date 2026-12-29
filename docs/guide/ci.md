@@ -1,28 +1,38 @@
 ---
-title: Check pull requests
+title: Check pull requests in CI
 ---
 
-# Check pull requests
+# Check pull requests in CI
+
+**You'll get:** a check on every pull request, for its commits and its title.
 
 The hook catches most mistakes on your machine. CI catches the rest: a teammate
 without the hook, a `git commit --no-verify`, a commit made on GitHub, or a pull
 request title.
 
-```yaml
-name: Semantic git
-on:
-  pull_request:
-    types: [opened, edited, synchronize, reopened]
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: MarcLlobet/semantic-git@v0
-```
+## Steps
 
-The last line is all there is. It checks every commit of the pull request, and its
-title, which a squash merge uses as the commit message. It reads the same
+1. Add a workflow, for example `.github/workflows/semantic-git.yml`:
+
+   ```yaml
+   name: Semantic git
+   on:
+     pull_request:
+       types: [opened, edited, synchronize, reopened]
+   jobs:
+     check:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v7
+         - uses: MarcLlobet/semantic-git@v0
+   ```
+
+2. Commit it, and open a pull request.
+
+## What you'll see
+
+A check named **Semantic git / check** on the pull request. It checks every commit,
+and the title, which a squash merge uses as the commit message. It reads the same
 `.semantic-git.json`, so what passes on your machine passes here.
 
 ```mermaid

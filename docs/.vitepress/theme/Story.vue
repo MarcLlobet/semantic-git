@@ -12,8 +12,8 @@ type Step = { title: string; text: string; term?: Entry[]; card?: "config" | "hu
 
 const steps: Step[] = [
   {
-    title: "Start a branch with a ticket",
-    text: "The ticket key goes in the branch name. semantic-git reads it from there, so nobody types it twice.",
+    title: "Start the way you always do",
+    text: "A new branch, some work to do. semantic-git steps in when the commit begins. Scroll to see how.",
     term: [{ cmd: "git checkout -b ABC-123/new-feature", out: [[{ t: "Switched to a new branch 'ABC-123/new-feature'", c: "dim" }]] }],
   },
   {
@@ -53,7 +53,7 @@ const steps: Step[] = [
     ],
   },
   {
-    title: "Guard plain git commit too",
+    title: "Local commit name checks",
     text: "A Husky commit-msg hook runs the same check on any commit, so a message typed by hand can't slip through.",
     card: "husky",
     term: [
@@ -204,6 +204,7 @@ onBeforeUnmount(() => {
           <span class="n">{{ i + 1 }}</span>
           <h3>{{ s.title }}</h3>
           <p>{{ s.text }}</p>
+          <span v-if="i === 0 && active < 1" class="hint" aria-hidden="true">Scroll <span class="arrow">↓</span></span>
         </li>
       </ol>
 
@@ -356,6 +357,22 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 17px;
   color: var(--vp-c-text-2);
+}
+
+.hint {
+  margin-top: 18px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  color: var(--sg-teal);
+}
+.hint .arrow {
+  display: inline-block;
+  animation: nudge 1.4s ease-in-out infinite;
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(5px);
+  }
 }
 
 .stage {
@@ -606,7 +623,8 @@ onBeforeUnmount(() => {
   .rise-enter-active {
     transition: none;
   }
-  .cursor {
+  .cursor,
+  .hint .arrow {
     animation: none;
   }
 }

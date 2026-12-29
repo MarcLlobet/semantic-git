@@ -1,23 +1,28 @@
 ---
-title: Options for git commit
+title: Pass options to git commit
 ---
 
-# Options for git commit
+# Pass options to git commit
 
-Anything that starts with `-` goes to `git commit`. To stage your changes and commit
-in one go, use `-a`, as with `git commit -a`:
+**You'll get:** every `git commit` option, on your `git <type>` commands.
 
-```sh
-git fix -a "handle null"
-```
+Anything that starts with `-` goes to `git commit`.
 
-Others work the same way:
+## Steps
 
-```sh
-git feat --amend                 # change the last commit
-git fix --no-verify "wip"        # skip the commit hook, this once
-git feat -S "add login"          # sign the commit
-```
+1. To stage your changes and commit in one go, use `-a`, as with `git commit -a`:
+
+   ```sh
+   git fix -a "handle null"
+   ```
+
+2. Others work the same way:
+
+   ```sh
+   git feat --amend                 # change the last commit
+   git fix --no-verify "wip"        # skip the commit hook, this once
+   git feat -S "add login"          # sign the commit
+   ```
 
 ## A message that starts with a dash
 

@@ -1,27 +1,31 @@
 ---
-title: Your own words
+title: Add your own types
 ---
 
-# Your own words
+# Add your own types
 
-A type doesn't have to be one of the usual ones. Any word works:
+**You'll get:** a command named after your own word, such as `git feed`.
 
-```json
-"types": {
-  "feat": { "description": "Features" },
-  "fix": { "description": "Bug fixes" },
-  "feed": { "description": "Changes to the content feed" }
-}
-```
+A type doesn't have to be one of the usual ones. Any word works.
 
-```sh
-git semantic setup
-git feed add rss --dry-run
-```
+## Steps
 
-```text
-feed: add rss
-```
+1. Add it to `types`:
+
+   ```json
+   "types": {
+     "feat": { "description": "Features" },
+     "fix": { "description": "Bug fixes" },
+     "feed": { "description": "Changes to the content feed" }
+   }
+   ```
+
+2. Generate the command and try it:
+
+   ```sh
+   git semantic setup
+   git feed add rss --dry-run
+   ```
 
 The description is optional, and a plain string is enough:
 
@@ -29,7 +33,13 @@ The description is optional, and a plain string is enough:
 "feed": "Changes to the content feed"
 ```
 
-It shows up in `git semantic types` and in the help of the command:
+## What you'll see
+
+```text
+feed: add rss
+```
+
+The description shows up in `git semantic types` and in the help of the command:
 
 ```sh
 git feed -h

@@ -155,6 +155,6 @@ runs on `npm install` anyway). Details are in the
 - [Guide](docs/guide/first-commit.md): every feature, one page at a time
 - [Installation](docs/installation.md): npm, script, clone, pinning, uninstalling
 - [Commands](docs/usage.md): every command, option and example
-- [Check pull requests](docs/guide/ci.md): the one-line GitHub Action
+- [Check pull requests in CI](docs/guide/ci.md): the one-line GitHub Action
 - [Configuration](docs/configuration.md): types, tickets, tools to skip
 - [Troubleshooting](docs/troubleshooting.md)

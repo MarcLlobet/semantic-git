@@ -1,40 +1,46 @@
 ---
-title: commitlint
+title: Use it with commitlint
 ---
 
-# commitlint
+# Use it with commitlint
+
+**You'll get:** commitlint checking against your types, instead of a list of its own.
 
 [commitlint](https://commitlint.js.org/) checks commit messages, often from a Husky
-hook. If your team already has it, it can check against your types instead of a list
-of its own, so you can bring in semantic-git without changing what works.
+hook. If your team already has it, you can bring in semantic-git without changing
+what works.
 
-## Set it up
+## Steps
 
-```js
-// commitlint.config.js
-module.exports = require("semantic-git/commitlint");
-```
+1. Point its config at semantic-git:
 
-It's `require`, not `extends`: commitlint adds `commitlint-config-` to names in
-`extends`.
+   ```js
+   // commitlint.config.js
+   module.exports = require("semantic-git/commitlint");
+   ```
 
-With your own rules on top:
+   It's `require`, not `extends`: commitlint adds `commitlint-config-` to names in
+   `extends`.
 
-```js
-module.exports = {
-  ...require("semantic-git/commitlint"),
-  // your rules
-};
-```
+2. Or add your own rules on top:
 
-## What it checks
+   ```js
+   module.exports = {
+     ...require("semantic-git/commitlint"),
+     // your rules
+   };
+   ```
+
+3. Try it:
+
+   ```sh
+   echo "chore: update deps" | npx commitlint
+   ```
+
+## What you'll see
 
 The same as semantic-git's hook: the types in your list pass, with or without a scope
 or a `!`, and anything else fails:
-
-```sh
-echo "chore: update deps" | npx commitlint
-```
 
 ```text
 ✖   type must be one of [feat, fix, feed, docs] [type-enum]
@@ -43,4 +49,4 @@ echo "chore: update deps" | npx commitlint
 The tests check that semantic-git and commitlint accept and reject the same
 messages.
 
-Next: [Releases in pull requests](./release-in-ci.md).
+Next: [See the release in a pull request](./release-in-ci.md).

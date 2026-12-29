@@ -1,18 +1,37 @@
 ---
-title: Husky and other hooks
+title: Check commits with Husky
 ---
 
-# Husky and other hooks
+# Check commits with Husky
 
-Already using Husky? semantic-git doesn't replace your `commit-msg` hook. Add one
-line to `.husky/commit-msg`:
+**You'll get:** the same check as semantic-git's hook, run by the hook manager you already use.
 
-```sh
-git semantic check-message "$1"
+Already using Husky? semantic-git doesn't replace your `commit-msg` hook.
+
+## Steps
+
+1. Add one line to `.husky/commit-msg`:
+
+   ```sh
+   git semantic check-message "$1"
+   ```
+
+2. Commit with a message that isn't in your list, to see it work:
+
+   ```sh
+   git commit -m "Add new stuff"
+   ```
+
+## What you'll see
+
+```text
+✖ Invalid commit message: "Add new stuff"
+  expected: <type>(<scope>): <description>
+  types:    feat fix
 ```
 
-It's the same check as the hook semantic-git installs. With lefthook, simple-git-hooks
-or any other hook manager, call that same line from your `commit-msg` hook.
+With lefthook, simple-git-hooks or any other hook manager, call that same line from
+your `commit-msg` hook.
 
 To let semantic-git install its own hook over yours instead:
 

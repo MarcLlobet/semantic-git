@@ -4,6 +4,8 @@ title: Locally, in CI, or both
 
 # Locally, in CI, or both
 
+**You'll get:** to know which half you need, and the steps for each.
+
 semantic-git is two separate halves that read the same committed
 `.semantic-git.json`. Use one, or both. Neither needs the other.
 
@@ -55,7 +57,7 @@ jobs:
 
 Nobody has to install anything: the Action reads the committed file. On any other CI,
 `npx git-semantic check origin/main..HEAD` does the same. See
-[Check pull requests](./ci.md).
+[Check pull requests in CI](./ci.md).
 
 ## Both
 
@@ -78,6 +80,6 @@ where it was made. CI catches what the hook can't: a teammate who hasn't run
 
 If you already run hooks with Husky, lefthook or similar, keep them. Call
 semantic-git's check from your own `commit-msg` hook instead of installing a second
-one: [Husky and other hooks](./hooks.md).
+one: [Check commits with Husky](./hooks.md).
 
 Next: [What you can drop](../drop.md).

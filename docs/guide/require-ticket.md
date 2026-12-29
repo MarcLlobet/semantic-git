@@ -4,18 +4,25 @@ title: Require a ticket
 
 # Require a ticket
 
-Does your team want every commit to name a ticket? Add this to
-`.semantic-git.json`:
+**You'll get:** every commit has to name a ticket, or it's stopped.
 
-```json
-"ticket": { "required": true }
-```
+## Steps
 
-Now a commit without a ticket is stopped:
+1. Add this to `.semantic-git.json`:
 
-```sh
-git commit -m "fix: no ticket"
-```
+   ```json
+   "ticket": { "required": true }
+   ```
+
+2. Try a commit without a ticket:
+
+   ```sh
+   git commit -m "fix: no ticket"
+   ```
+
+## What you'll see
+
+The commit is stopped:
 
 ```text
 ✖ Missing ticket in commit message: "fix: no ticket"
