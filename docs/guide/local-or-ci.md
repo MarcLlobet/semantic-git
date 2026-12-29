@@ -28,8 +28,8 @@ You get `git feat`, `git fix`, and a hook that rejects messages that aren't in y
 list. `init` adds `prepare` to `package.json`, so teammates get the same on
 `npm install`. Nothing runs in CI.
 
-Don't want the hook? Run `git semantic sync` instead of `setup`: it only generates the
-commands.
+Don't want the hook? Set `"prepare": "git semantic sync"` in `package.json` instead
+of `setup`: `sync` only generates the commands.
 
 ## Only in CI
 
