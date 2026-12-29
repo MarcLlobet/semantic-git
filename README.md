@@ -87,7 +87,7 @@ flowchart LR
   - uses: MarcLlobet/semantic-git@v0
   ```
 
-Use one half or both: the commands and the hook on your machine, the check in CI.
+Use one half or both ([why that beats either alone](docs/two-doors.md)): the commands and the hook on your machine, the check in CI.
 They only share the file. See [locally, in CI, or both](docs/guide/local-or-ci.md),
 and [what you can drop](docs/drop.md) (Husky for this, commitlint, a title Action)
 and what you can't.

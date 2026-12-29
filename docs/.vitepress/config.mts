@@ -35,6 +35,7 @@ export default withMermaid(
         {
           text: "Get started",
           items: [
+            { text: "Two halves, one file", link: "/two-doors" },
             { text: "What you can drop", link: "/drop" },
             { text: "With the tools you already have", link: "/with-your-tools" },
             { text: "Locally, in CI, or both", link: "/guide/local-or-ci" },
