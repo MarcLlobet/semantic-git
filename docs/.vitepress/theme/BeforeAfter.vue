@@ -1,4 +1,5 @@
 <!-- What the package gives you, from one file, and what it weighs. -->
+<script setup lang="ts">
 const does = [
   { h: "git feat, git fix…", t: "One command per type, with the ticket from the branch." },
   { h: "A commit-msg hook", t: "Rejects a wrong message. Installs by itself, or plugs into your Husky." },
