@@ -87,7 +87,7 @@ flowchart LR
   can be skipped (`git commit --no-verify`); the CI check can't, so use both:
 
   ```yaml
-  - uses: MarcLlobet/semantic-git@v0
+  - uses: MarcLlobet/semantic-git@v1
   ```
 
 Use one half or both: the commands and the hook on your machine, the check in CI.

@@ -17,7 +17,7 @@ The [GitHub Action](./ci.md) says it for you.
    ```yaml
    steps:
      - uses: actions/checkout@v7
-     - uses: MarcLlobet/semantic-git@v0
+     - uses: MarcLlobet/semantic-git@v1
        id: semantic
      - if: steps.semantic.outputs.release == 'major'
        run: echo "This pull request breaks something: ask for a second review"

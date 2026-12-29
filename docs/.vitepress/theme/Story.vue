@@ -119,7 +119,7 @@ const workflowLines: Seg[][] = [
   [{ t: "    runs-on: ubuntu-latest", c: "dim" }],
   [{ t: "    steps:", c: "dim" }],
   [{ t: "      - uses: actions/checkout@v7", c: "dim" }],
-  [{ t: "      - uses: " }, { t: "MarcLlobet/semantic-git@v0", c: "ok" }],
+  [{ t: "      - uses: " }, { t: "MarcLlobet/semantic-git@v1", c: "ok" }],
 ];
 
 const active = ref(-1);

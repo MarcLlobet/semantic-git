@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: MarcLlobet/semantic-git@v0
+      - uses: MarcLlobet/semantic-git@v1
 ```
 
 Nobody has to install anything: the Action reads the committed file. On any other CI,

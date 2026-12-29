@@ -70,7 +70,7 @@ Being honest about the limits helps you decide:
    what you allow today.
 2. Replace the `commit-msg` check: remove commitlint from your hook and call
    `git semantic check-message "$1"` (or drop Husky if that was its only hook).
-3. Replace the title Action with `uses: MarcLlobet/semantic-git@v0`.
+3. Replace the title Action with `uses: MarcLlobet/semantic-git@v1`.
 4. Remove the packages you no longer use from `package.json`. If a release tool
    needs the types, [point it at the same file](./guide/releases.md).
 

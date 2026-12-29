@@ -24,7 +24,7 @@ request title.
        runs-on: ubuntu-latest
        steps:
          - uses: actions/checkout@v7
-         - uses: MarcLlobet/semantic-git@v0
+         - uses: MarcLlobet/semantic-git@v1
    ```
 
 2. Commit it, and open a pull request.
