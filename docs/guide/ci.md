@@ -19,6 +19,8 @@ request title.
    on:
      pull_request:
        types: [opened, edited, synchronize, reopened]
+   permissions:
+     contents: read
    jobs:
      check:
        runs-on: ubuntu-latest
