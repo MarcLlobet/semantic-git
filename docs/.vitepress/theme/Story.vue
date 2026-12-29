@@ -8,37 +8,40 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 type Seg = { t: string; c?: string };
 type Entry = { cmd: string; out?: Seg[][] };
-type Step = { title: string; text: string; term?: Entry[]; card?: "config" | "workflow" | "pr" };
+type Step = { title: string; text: string; term?: Entry[]; card?: "config" | "husky" | "workflow" | "pr" };
 
 const steps: Step[] = [
   {
     title: "Start a branch with a ticket",
-    text: "The ticket is in the name.",
+    text: "The ticket key goes in the branch name. semantic-git reads it from there, so nobody types it twice.",
     term: [{ cmd: "git checkout -b ABC-123/new-feature", out: [[{ t: "Switched to a new branch 'ABC-123/new-feature'", c: "dim" }]] }],
   },
   {
     title: "Try the command",
-    text: "There is none yet. Git has never heard of feat.",
+    text: "Your commit types aren't git commands yet. Git has never heard of feat.",
     term: [{ cmd: "git feat", out: [[{ t: "git: 'feat' is not a git command.", c: "bad" }]] }],
   },
   {
-    title: "Write your types",
-    text: "One file. feat is a minor release.",
+    title: "Set it up with one command",
+    text: "init writes the default config, feat and fix. It also installs the commit hook and turns each type into a git command.",
     card: "config",
     term: [
       { cmd: "npm i -D semantic-git", out: [[{ t: "added 1 package", c: "dim" }]] },
       {
-        cmd: "npx git-semantic setup",
+        cmd: "npx git-semantic init",
         out: [
+          [{ t: "✔ created .semantic-git.json with feat and fix", c: "ok" }],
+          [{ t: '✔ added "git semantic setup" to prepare', c: "ok" }],
           [{ t: "✔ installed commit-msg hook", c: "ok" }],
           [{ t: "+ added: git feat", c: "ok" }],
+          [{ t: "+ added: git fix", c: "ok" }],
         ],
       },
     ],
   },
   {
-    title: "Now it works",
-    text: "The ticket and the words come from the branch.",
+    title: "Now the command works",
+    text: "git feat writes the message: the type, the ticket from the branch and the words from its name.",
     term: [
       {
         cmd: "git feat",
@@ -50,40 +53,60 @@ const steps: Step[] = [
     ],
   },
   {
-    title: "Add the check",
-    text: "One line in a workflow.",
-    card: "workflow",
-  },
-  {
-    title: "Push a careless title",
-    text: "Blocked. The commits are fine; the title isn't.",
-    card: "pr",
+    title: "Guard plain git commit too",
+    text: "A Husky commit-msg hook runs the same check on any commit, so a message typed by hand can't slip through.",
+    card: "husky",
     term: [
       {
-        cmd: "git add .github && git feat",
-        out: [[{ t: 'git commit -m "' }, { t: "feat(ABC-123):", c: "ok" }, { t: ' new feature"' }]],
+        cmd: 'git commit -m "Add new stuff"',
+        out: [
+          [{ t: '✖ Invalid commit message: "Add new stuff"', c: "bad" }],
+          [{ t: "  expected: <type>(<scope>): <description>", c: "dim" }],
+          [{ t: "  types:    feat fix", c: "dim" }],
+          [{ t: "husky - commit-msg script failed (code 1)", c: "dim" }],
+        ],
       },
+    ],
+  },
+  {
+    title: "Add the check to CI",
+    text: "One line in a workflow checks every commit of a pull request, and its title. Nobody can skip it with --no-verify.",
+    card: "workflow",
+    term: [
+      { cmd: "git add .github .husky && git feat", out: [[{ t: 'git commit -m "' }, { t: "feat(ABC-123):", c: "ok" }, { t: ' new feature"' }]] },
       { cmd: "git push -u origin HEAD", out: [[{ t: "branch 'ABC-123/new-feature' set up to track 'origin/…'", c: "dim" }]] },
     ],
   },
   {
+    title: "Open the pull request with a careless title",
+    text: "Every commit passes. The pull request title doesn't, and it becomes the commit on main. The check blocks it.",
+    card: "pr",
+  },
+  {
     title: "Fix the title",
-    text: "Green. And it knows the release: minor.",
+    text: "The check turns green, and it already knows the release this pull request calls for: minor.",
     card: "pr",
   },
   {
     title: "Merge",
-    text: "Version and release notes, from the same file.",
+    text: "The version and the release notes come from the same file your commits were checked against.",
     card: "pr",
   },
 ];
 
 const configLines: Seg[][] = [
   [{ t: "{", c: "dim" }],
+  [{ t: '  "$schema"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"https://marcllobet.github.io/semantic-git/schema.json"', c: "dim" }, { t: ",", c: "dim" }],
   [{ t: '  "types"', c: "dim" }, { t: ": {", c: "dim" }],
-  [{ t: '    "feat"', c: "type" }, { t: ": { ", c: "dim" }, { t: '"description"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"Features"', c: "dim" }, { t: ", ", c: "dim" }, { t: '"release"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"minor"', c: "ok" }, { t: " }", c: "dim" }],
-  [{ t: "  }", c: "dim" }],
+  [{ t: '    "feat"', c: "type" }, { t: ": { ", c: "dim" }, { t: '"description"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"Features"', c: "dim" }, { t: ", ", c: "dim" }, { t: '"release"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"minor"', c: "ok" }, { t: " },", c: "dim" }],
+  [{ t: '    "fix"', c: "type" }, { t: ": { ", c: "dim" }, { t: '"description"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"Bug fixes"', c: "dim" }, { t: ", ", c: "dim" }, { t: '"release"', c: "dim" }, { t: ": ", c: "dim" }, { t: '"patch"', c: "ok" }, { t: " }", c: "dim" }],
+  [{ t: "  },", c: "dim" }],
+  [{ t: '  "skip"', c: "dim" }, { t: ": [", c: "dim" }, { t: '"dependabot"', c: "dim" }, { t: "]", c: "dim" }],
   [{ t: "}", c: "dim" }],
+];
+
+const huskyLines: Seg[][] = [
+  [{ t: "git semantic check-message " }, { t: '"$1"', c: "ok" }],
 ];
 
 const workflowLines: Seg[][] = [
@@ -113,7 +136,9 @@ const card = computed(() => {
   return null;
 });
 // 0: a careless title, 1: the right one, 2: merged
-const phase = computed(() => Math.max(0, active.value - 5));
+const phase = computed(() => Math.max(0, active.value - 6));
+// From the pull request on, the terminal makes room for what matters there.
+const showTerm = computed(() => card.value !== "pr");
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -167,7 +192,6 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="story" aria-label="From a branch to a release">
-    <h2 class="story-title">From a branch to a release</h2>
     <div class="grid">
       <ol class="steps">
         <li
@@ -195,6 +219,10 @@ onBeforeUnmount(() => {
                 <p class="file">.semantic-git.json</p>
                 <div v-for="(l, i) in configLines" :key="i" class="ln"><span v-for="(p, k) in l" :key="k" :class="p.c">{{ p.t }}</span></div>
               </div>
+              <div v-else-if="card === 'husky'" key="husky" class="pane">
+                <p class="file">.husky/commit-msg</p>
+                <div v-for="(l, i) in huskyLines" :key="i" class="ln"><span v-for="(p, k) in l" :key="k" :class="p.c">{{ p.t }}</span></div>
+              </div>
               <div v-else-if="card === 'workflow'" key="workflow" class="pane">
                 <p class="file">.github/workflows/semantic-git.yml</p>
                 <div v-for="(l, i) in workflowLines" :key="i" class="ln"><span v-for="(p, k) in l" :key="k" :class="p.c">{{ p.t }}</span></div>
@@ -207,6 +235,13 @@ onBeforeUnmount(() => {
                 <Transition name="fade" mode="out-in">
                   <div :key="phase >= 1" class="pr-title">{{ phase >= 1 ? "feat(ABC-123): new feature" : "Add new stuff" }}</div>
                 </Transition>
+                <p class="sect">Commits · 1</p>
+                <div class="commit">
+                  <span class="ok">✔</span>
+                  <span class="msg">feat(ABC-123): new feature</span>
+                  <span class="dim">d41dff8</span>
+                </div>
+                <p class="sect">Checks</p>
                 <div class="check" :class="phase === 0 ? 'fail' : 'pass'">
                   <span class="icon">{{ phase === 0 ? "✖" : "✔" }}</span>
                   <div>
@@ -214,7 +249,7 @@ onBeforeUnmount(() => {
                     <Transition name="fade" mode="out-in">
                       <div v-if="phase === 0" key="bad" class="detail bad">
                         <div class="ln">✖ Invalid commit message: "Add new stuff"</div>
-                        <div class="ln dim">  types: feat</div>
+                        <div class="ln dim">  types: feat fix</div>
                       </div>
                       <div v-else key="good" class="detail ok">This pull request calls for a minor release.</div>
                     </Transition>
@@ -233,7 +268,7 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div class="pane term">
+        <div v-if="showTerm" class="pane term">
           <p class="file">terminal</p>
           <div class="lines">
             <template v-for="(e, i) in done" :key="i">
@@ -251,18 +286,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .story {
-  margin: 64px auto 24px;
+  margin: 8px auto 24px;
   max-width: 1080px;
   padding: 0 24px;
   font-family: var(--vp-font-family-base);
-}
-.story-title {
-  margin: 0 0 8px;
-  border: 0;
-  padding: 0;
-  text-align: center;
-  font-size: 28px;
-  letter-spacing: -0.02em;
 }
 .grid {
   display: grid;
@@ -486,6 +513,24 @@ onBeforeUnmount(() => {
 }
 .detail {
   margin-top: 2px;
+}
+.sect {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+}
+.commit {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--sg-term-line);
+  border-radius: 6px;
+}
+.commit .msg {
+  flex: 1;
+  min-width: 0;
 }
 .release {
   margin-top: 10px;

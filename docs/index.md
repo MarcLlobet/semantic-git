@@ -1,21 +1,6 @@
 ---
 layout: home
 title: semantic-git
-
-hero:
-  name: semantic-git
-  text: Your commit types, as git commands.
-  tagline: One file. Your machine and your CI play by the same rules.
-  actions:
-    - theme: brand
-      text: Get started
-      link: /installation
-    - theme: alt
-      text: Read the guide
-      link: /guide/first-commit
-    - theme: alt
-      text: GitHub
-      link: https://github.com/MarcLlobet/semantic-git
 ---
 
 <script setup>
@@ -25,31 +10,7 @@ import Story from "./.vitepress/theme/Story.vue";
 
 <Story />
 
-## Two doors. One file.
-
-```mermaid
-flowchart LR
-  file[".semantic-git.json"]
-  local["Your machine<br>git feat · commit hook"]
-  ci["Your pull request<br>one line in CI"]
-  file --> local
-  file --> ci
-```
-
-Use either, or both. [How they fit together →](./two-doors.md)
-
-## Less to install
-
 <BeforeAfter />
-
-[What you can drop →](./drop.md)
-
-## Start
-
-```sh
-npm install --save-dev semantic-git
-npx git-semantic init
-```
 
 <div class="badges">
 
