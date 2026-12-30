@@ -140,6 +140,8 @@ const card = computed(() => {
 // 0: a careless title, 1: the right one, 2: merged
 const phase = computed(() => Math.max(0, active.value - 6));
 // From the pull request on, the terminal makes room for what matters there.
+// What the caption of the stage says (on a phone, the steps' own text is a spacer).
+const current = computed(() => steps[Math.max(active.value, 0)]);
 const showTerm = computed(() => card.value !== "pr");
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -180,9 +182,8 @@ onMounted(async () => {
         if (e.isIntersecting) active.value = stepEls.value.indexOf(e.target as HTMLElement);
       }
     },
-    // The line that decides the step: the middle of the screen, or lower on a phone,
-    // where the stage covers the top.
-    { rootMargin: window.matchMedia("(max-width: 859px)").matches ? "-80% 0px -18% 0px" : "-45% 0px -50% 0px" },
+    // The line that decides the step: the middle of the screen.
+    { rootMargin: "-45% 0px -50% 0px" },
   );
   stepEls.value.forEach((el) => observer?.observe(el));
 });
@@ -206,13 +207,18 @@ onBeforeUnmount(() => {
           <span class="n">{{ i + 1 }}</span>
           <h3>{{ s.title }}</h3>
           <p>{{ s.text }}</p>
-          <span v-if="i === 0 && active < 1" class="hint" aria-hidden="true">Scroll <span class="arrow">↓</span></span>
         </li>
       </ol>
 
       <div class="stage" aria-hidden="true">
         <div class="progress">
           <span v-for="(s, i) in steps" :key="i" :class="{ on: i <= active }"></span>
+        </div>
+
+        <div class="caption">
+          <span class="count">{{ Math.max(active, 0) + 1 }} / {{ steps.length }}</span>
+          <h3>{{ current.title }}</h3>
+          <p>{{ current.text }}</p>
         </div>
 
         <div class="slot" :class="{ open: card }">
@@ -282,6 +288,7 @@ onBeforeUnmount(() => {
             <div v-else-if="done.length === 0" class="ln"><span class="dim">$</span> <span class="cursor">▍</span></div>
           </div>
         </div>
+        <span class="hint" :class="{ gone: active >= 1 }" aria-hidden="true">Scroll <span class="arrow">↓</span></span>
       </div>
     </div>
   </section>
@@ -362,10 +369,17 @@ onBeforeUnmount(() => {
 }
 
 .hint {
-  margin-top: 18px;
+  text-align: center;
+  transition: opacity 0.4s ease;
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
   color: var(--sg-teal);
+}
+.hint.gone {
+  opacity: 0;
+}
+.caption {
+  display: none;
 }
 .hint .arrow {
   display: inline-block;
@@ -586,8 +600,20 @@ onBeforeUnmount(() => {
   transform: translateY(14px);
 }
 
-/* A phone: the stage sticks to the top, the steps scroll under it. */
+/*
+  A phone: same markup. The stage fills the screen and carries the title and text of
+  the current step; the steps are only the distance to scroll, still there for a screen reader.
+*/
 @media (max-width: 859px) {
+  .story {
+    --stage-h: calc(100vh - var(--vp-nav-height, 56px) - 8px);
+    padding: 0 16px;
+  }
+  @supports (height: 100svh) {
+    .story {
+      --stage-h: calc(100svh - var(--vp-nav-height, 56px) - 8px);
+    }
+  }
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -595,18 +621,62 @@ onBeforeUnmount(() => {
   .stage {
     order: -1;
     z-index: 2;
-    padding: 12px 0 8px;
+    height: var(--stage-h);
+    /* the steps start under the stage, not after it */
+    margin-bottom: calc(-1 * var(--stage-h));
+    padding: 10px 0 8px;
     background: var(--vp-c-bg);
-    height: min(500px, 62vh);
     top: var(--vp-nav-height, 56px);
     font-size: 12px;
   }
-  .step {
-    min-height: 46vh;
-    padding-left: 48px;
+  .caption {
+    display: block;
+    min-height: 8.6em;
   }
-  .step h3 {
+  .caption .count {
+    font-family: var(--vp-font-family-mono);
+    font-size: 12px;
+    color: var(--sg-teal);
+  }
+  .caption h3 {
+    margin: 2px 0 4px;
+    border: 0;
+    padding: 0;
+    font-family: var(--vp-font-family-base);
     font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .caption p {
+    margin: 0;
+    font-family: var(--vp-font-family-base);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--vp-c-text-2);
+  }
+  /* as tall as what it prints, and no taller than the room left */
+  .term {
+    flex: 0 1 auto;
+    min-height: 170px;
+  }
+  .lines {
+    flex: 0 1 auto;
+  }
+  .step {
+    min-height: 52vh;
+    padding: 0;
+    opacity: 1;
+  }
+  .step:last-child {
+    margin-bottom: 30vh;
+  }
+  .step > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
