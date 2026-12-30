@@ -88,3 +88,12 @@
   line-height: 1.5;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+/* A phone: VitePress lets a code block bleed to the edges. Inside a list item (the
+   steps of the guide) that pushes it past the right edge, so it keeps to the column. */
+@media (max-width: 639px) {
+  .vp-doc li div[class*="language-"] {
+    margin: 12px 0;
+    border-radius: 8px;
+  }
+}
