@@ -54,7 +54,7 @@
     "test:tools": "bats -r tests/tools"
   },
   "devDependencies": {
-    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource/commit-mono": "^5.3.1",
     "ajv": "^8.20.0",
     "bats": "^1.11.0",
